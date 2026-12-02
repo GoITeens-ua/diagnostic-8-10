@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>GoITeens — Веб-практика · Minecraft «Акваріум»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FEC830;--yl:#FFF5D0;--navy:#2E43A4;--navy2:#1D2E7A;
+  --bg:#181A20;--panel:#23262F;--panel2:#2D313D;--brd:#383D4D;
+  --tx:#F3F4F6;--muted:#9CA3AF;--ok:#52A535;--ok2:#3F8427;--err:#EF4444;--accent:#3B82F6;
+  --mc-player:#0078D7;--mc-blocks:#D85E00;--mc-mobs:#8E44AD;--mc-loops:#107C10;
+  --r:10px;--tr:.15s ease
+}
+html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);user-select:none;-webkit-user-select:none}
+
+/* ── DEVICE GUARD ── */
+#deviceGuard{
+  display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1D2E7A,#111827);
+  color:#fff;padding:28px;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:16px
+}
+#deviceGuard .dg-ic{font-size:56px}
+#deviceGuard h1{font-size:22px;color:#FEC830}
+#deviceGuard p{font-size:15px;line-height:1.55;max-width:360px;color:#E5E7EB}
+@media (max-width:650px){
+  #deviceGuard{display:flex}
+  #appRoot,#pinGate{display:none!important}
+}
+
+/* ── PIN GATE (STUDENT ONLY — NO MIK BYPASS) ── */
+#pinGate{
+  display:none;position:fixed;inset:0;z-index:500;background:radial-gradient(circle at top,#1E4620,#111827);
+  align-items:center;justify-content:center;padding:20px
+}
+#pinGate.on{display:flex}
+.pin-card{
+  background:#fff;color:#1A1A1A;border-radius:20px;padding:30px 28px;max-width:420px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)
+}
+.pin-badge{display:inline-block;background:var(--y);color:#000;font-weight:800;padding:4px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.pin-card h2{font-size:22px;color:#1E4620;margin-bottom:8px}
+.pin-card p{font-size:14px;color:#6E6E6E;margin-bottom:18px;line-height:1.45}
+.pin-input{
+  width:180px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;
+  letter-spacing:8px;padding:10px 14px;border:2.5px solid #CBD5E1;border-radius:12px;outline:none;margin-bottom:12px
+}
+.pin-input:focus{border-color:var(--ok)}
+.pin-err{color:var(--err);font-size:13px;font-weight:600;min-height:20px;margin-bottom:10px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr);white-space:nowrap}
+.btn-y{background:var(--y);color:#111}.btn-y:hover{background:#eeb81e}
+.btn-ok{background:var(--ok);color:#fff;box-shadow:0 3px 0 #2E641C}.btn-ok:hover{background:var(--ok2)}.btn-ok:active{transform:translateY(2px);box-shadow:0 1px 0 #2E641C}
+.btn-dark{background:var(--panel2);color:var(--tx);border:1.5px solid var(--brd)}.btn-dark:hover{border-color:#64748B}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+
+/* ── MAIN LAYOUT ── */
+#appRoot{display:flex;flex-direction:column;height:100vh}
+
+/* Top bar */
+.topbar{
+  height:52px;background:#1E222B;border-bottom:2px solid #2E3440;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;flex-shrink:0
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.logo-pill{background:var(--y);color:#000;font-weight:800;padding:3px 9px;border-radius:7px;font-size:12.5px}
+.tb-title{font-weight:700;font-size:14px;color:#fff}
+.sync-pill{
+  display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;
+  background:rgba(82,165,53,.2);color:#A3E635;border:1px solid #4D7C0F
+}
+.sync-pill.on{display:inline-flex}
+.sync-pill.wait{background:rgba(254,200,48,.15);color:#FDE047;border-color:#A16207}
+.tb-center{display:flex;align-items:center;gap:8px}
+.tb-right{display:flex;align-items:center;gap:8px}
+
+/* Step guide strip */
+.step-bar{
+  background:#191D24;border-bottom:1.5px solid var(--brd);padding:7px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0
+}
+.steps-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.step-pill{
+  background:var(--panel2);color:var(--muted);border:1.5px solid transparent;border-radius:99px;
+  padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--tr)
+}
+.step-pill.active{background:var(--yl);color:var(--navy);border-color:var(--y);font-weight:700}
+.step-pill.done{color:#A3E635;border-color:#3F6212}
+.step-hint-box{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#E5E7EB;flex-shrink:0}
+.step-hint-box strong{color:var(--y)}
+
+/* Workspace */
+.workspace{flex:1;display:flex;min-height:0;position:relative}
+
+/* ── MAKECODE LEFT: TOOLBOX CATEGORIES + BLOCKS ── */
+.mc-toolbox{
+  width:240px;background:#20242D;border-right:1.5px solid var(--brd);
+  display:flex;flex-direction:column;flex-shrink:0;min-height:0
+}
+.mc-cat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px;border-bottom:1px solid var(--brd)}
+.mc-cat-btn{
+  border:none;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;opacity:.75;transition:var(--tr);font-family:inherit
+}
+.mc-cat-btn:hover{opacity:.95}
+.mc-cat-btn.active{opacity:1;box-shadow:0 0 0 2.5px #fff}
+.cat-blocks{background:var(--mc-blocks)}
+.cat-mobs{background:var(--mc-mobs)}
+.cat-loops{background:var(--mc-loops)}
+.cat-presets{background:var(--mc-player)}
+
+.mc-tray{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tray-lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.tray-block{
+  border-radius:10px;padding:10px 11px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;
+  border-bottom:3px solid rgba(0,0,0,.3);transition:var(--tr);display:flex;flex-direction:column;gap:3px
+}
+.tray-block:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.tray-block:active{transform:translateY(1px)}
+.tray-block small{font-size:10.5px;font-weight:500;opacity:.88}
+
+/* ── MAKECODE CENTER-LEFT: CODE WORKSPACE ── */
+.mc-editor{
+  flex:1.05;background:#1A1E26;
+  background-image:radial-gradient(#2D3443 1.2px,transparent 1.2px);background-size:20px 20px;
+  border-right:1.5px solid var(--brd);display:flex;flex-direction:column;min-width:300px;min-height:0;overflow:hidden
+}
+.ed-hdr{
+  padding:8px 12px;background:rgba(24,26,32,.85);border-bottom:1px solid var(--brd);
+  display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700
+}
+.ed-scroll{flex:1;overflow-y:auto;padding:14px}
+
+/* MakeCode Hat Block ("при команді у чаті") */
+.hat-wrap{
+  background:rgba(0,120,215,.12);border:2px solid var(--mc-player);border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 24px rgba(0,0,0,.3)
+}
+.hat-top{
+  background:var(--mc-player);color:#fff;padding:10px 14px;font-weight:700;font-size:13.5px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.hat-pill{
+  background:rgba(0,0,0,.25);padding:3px 9px;border-radius:99px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#FFE600
+}
+.hat-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:110px}
+.hat-empty{
+  border:2px dashed #475569;border-radius:10px;padding:24px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.45
+}
+
+/* Individual Code Blocks */
+.code-blk{
+  border-radius:10px;padding:9px 10px;color:#fff;border-bottom:3px solid rgba(0,0,0,.32);
+  display:flex;flex-direction:column;gap:7px;position:relative;transition:var(--tr)
+}
+.code-blk.type-fill,.code-blk.type-place{background:var(--mc-blocks)}
+.code-blk.type-mob{background:var(--mc-mobs)}
+.code-blk.type-loop{background:var(--mc-loops)}
+.blk-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700}
+.blk-ctrl{display:flex;gap:3px}
+.blk-ic{
+  background:rgba(0,0,0,.22);border:none;color:#fff;border-radius:6px;width:24px;height:24px;
+  cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center
+}
+.blk-ic:hover{background:rgba(0,0,0,.45)}
+
+.blk-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.blk-sel,.blk-num{
+  background:#fff;color:#111;border:none;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;
+  font-family:inherit;outline:none
+}
+.blk-num{width:46px;text-align:center;font-family:'IBM Plex Mono',monospace;padding:4px 3px}
+.coord-grp{
+  display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.22);padding:3px 6px;border-radius:7px;font-size:11px
+}
+.coord-grp span{opacity:.85;font-family:'IBM Plex Mono',monospace}
+
+/* ── 3D WORLD STAGE ── */
+.stage-3d{
+  flex:1.15;position:relative;background:linear-gradient(180deg,#74B9FF 0%,#A2D5FF 55%,#D4ECFF 100%);
+  overflow:hidden;min-width:280px
+}
+#threeContainer{width:100%;height:100%;cursor:grab;touch-action:none}
+#threeContainer:active{cursor:grabbing}
+.world-hud{
+  position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:10
+}
+.world-badge{
+  background:rgba(17,24,39,.82);color:#fff;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;
+  backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);display:inline-flex;align-items:center;gap:6px
+}
+.live-badge-3d{
+  display:none;position:absolute;top:12px;right:12px;background:rgba(22,163,74,.92);color:#fff;
+  padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;z-index:12;box-shadow:0 4px 12px rgba(0,0,0,.3)
+}
+.live-badge-3d.on{display:inline-flex;align-items:center;gap:5px}
+.cam-controls{
+  position:absolute;bottom:14px;right:14px;display:flex;gap:6px;z-index:10
+}
+.cam-btn{
+  background:rgba(17,24,39,.82);color:#fff;border:1.5px solid rgba(255,255,255,.2);border-radius:9px;
+  padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)
+}
+.cam-btn:hover{background:var(--accent)}
+
+/* ── RIGHT DOCK (MIK ONLY) ── */
+.mik-dock{
+  display:none;width:276px;background:var(--panel);border-left:1.5px solid var(--brd);
+  flex-direction:column;flex-shrink:0;overflow-y:auto;padding:12px;gap:10px
+}
+.mik-dock.on{display:flex}
+.mik-pin-box{
+  background:linear-gradient(135deg,#1D2E7A,#2E43A4);border:1.5px solid #60A5FA;border-radius:12px;padding:11px;
+  display:flex;flex-direction:column;gap:8px
+}
+.mik-pin-row{display:flex;align-items:center;justify-content:space-between}
+.mik-pin-code{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:800;color:var(--y);letter-spacing:3px}
+.mik-conn-status{
+  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;text-align:center;
+  background:rgba(0,0,0,.28);color:#FDE047
+}
+.mik-conn-status.live{background:rgba(22,163,74,.28);color:#86EFAC;border:1px solid #22C55E}
+.mik-say{background:#FFF5D0;color:#2D1B00;border-left:4px solid var(--y);border-radius:0 9px 9px 0;padding:10px;font-size:12.5px;line-height:1.45;font-weight:600}
+.mik-watch{background:var(--panel2);border:1px solid var(--brd);border-radius:9px;padding:9px;font-size:12px;line-height:1.45;color:#D1D5DB}
+.mik-step-nav{display:flex;gap:6px;margin-top:4px}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;
+  border:1.5px solid var(--y);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;
+  z-index:999;display:none;box-shadow:0 10px 25px rgba(0,0,0,.4)
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ DEVICE GUARD ═══ -->
+<div id="deviceGuard">
+  <div class="dg-ic">💻 📱</div>
+  <h1>Відкрийте практику на комп'ютері або планшеті</h1>
+  <p>Програмування у Minecraft (MakeCode + 3D-світ) потребує великого екрана.</p>
+  <p style="font-size:13px;color:#9CA3AF">Якщо ви на планшеті — поверніть його горизонтально 🔄</p>
+</div>
+
+<!-- ═══ PIN GATE (STUDENT ONLY) ═══ -->
+<div id="pinGate">
+  <div class="pin-card">
+    <div class="pin-badge">GoITeens · Пробна практика</div>
+    <h2>⛏️ Minecraft: Акваріум</h2>
+    <p id="pinSubtitle">Введи 4-значний код доступу, який продиктував твій викладач GoITeens:</p>
+    <input type="tel" maxlength="4" class="pin-input" id="pinInput" placeholder="••••" oninput="if(this.value.length===4)verifyPin()">
+    <div class="pin-err" id="pinErr"></div>
+    <button class="btn btn-ok" style="width:100%;padding:12px" onclick="verifyPin()">Увійти у світ Minecraft →</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="appRoot">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="logo-pill">GoITeens</span>
+      <span class="tb-title">⛏️ Minecraft MakeCode · Акваріум</span>
+      <span class="sync-pill" id="studentSyncPill">🟢 Зв'язок з викладачем</span>
+    </div>
+
+    <div class="tb-center">
+      <button class="btn btn-ok" onclick="runCode(true)">▶ Запустити код</button>
+      <button class="btn btn-dark btn-sm" onclick="clearWorldOnly()">🧹 Очистити світ</button>
+    </div>
+
+    <div class="tb-right">
+      <button class="btn btn-y btn-sm" onclick="saveWorldPhoto()">📸 Фото акваріума</button>
+    </div>
+  </div>
+
+  <!-- 6-Step Quest Progress Bar -->
+  <div class="step-bar">
+    <div class="steps-list" id="stepsList"></div>
+    <div class="step-hint-box" id="stepHintBox"></div>
+  </div>
+
+  <div class="workspace">
+    <!-- 1. MakeCode Toolbox -->
+    <div class="mc-toolbox">
+      <div class="mc-cat-tabs">
+        <button class="mc-cat-btn cat-blocks active" id="cat-blocks" onclick="selectCat('blocks')">🧱 Блоки</button>
+        <button class="mc-cat-btn cat-mobs" id="cat-mobs" onclick="selectCat('mobs')">🐠 Моби</button>
+        <button class="mc-cat-btn cat-loops" id="cat-loops" onclick="selectCat('loops')">🔁 Цикли</button>
+        <button class="mc-cat-btn cat-presets" id="cat-presets" onclick="selectCat('presets')">✨ Декор</button>
+      </div>
+      <div class="mc-tray" id="mcTray"></div>
+    </div>
+
+    <!-- 2. MakeCode Code Editor -->
+    <div class="mc-editor">
+      <div class="ed-hdr">
+        <span>🧩 Робоча зона MakeCode</span>
+        <button class="btn btn-dark btn-sm" onclick="clearAllBlocks()">🗑️ Очистити код</button>
+      </div>
+      <div class="ed-scroll">
+        <div class="hat-wrap">
+          <div class="hat-top">
+            <span>💬 при команді у чаті</span>
+            <span class="hat-pill">"акваріум"</span>
+          </div>
+          <div class="hat-body" id="codeList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 3D Voxel World -->
+    <div class="stage-3d">
+      <div class="world-hud">
+        <div class="world-badge">🧊 Блоків: <span id="statBlocks">0</span> &nbsp;|&nbsp; 🐠 Рибок: <span id="statMobs">0</span></div>
+        <div class="world-badge" style="font-size:10.5px;opacity:.88">🖱️ Тягни мишкою/пальцем, щоб крутити 3D-світ</div>
+      </div>
+      <div class="live-badge-3d" id="liveBadge3d">🔴 Код учня LIVE</div>
+      <div id="threeContainer"></div>
+      <div class="cam-controls">
+        <button class="cam-btn" onclick="zoomCam(-2.5)" title="Ближче">➕</button>
+        <button class="cam-btn" onclick="zoomCam(2.5)" title="Далі">➖</button>
+        <button class="cam-btn" onclick="resetCam()" title="Скинути камеру">🎯</button>
+      </div>
+    </div>
+
+    <!-- 4. MIK Presenter Dock (MIK Mode Only) -->
+    <div class="mik-dock" id="mikDock">
+      <div class="mik-pin-box">
+        <div class="mik-pin-row">
+          <span style="font-size:11px;font-weight:700;color:#BFDBFE">PIN-КОД (діє 2 год):</span>
+          <span class="mik-pin-code" id="mikPinDisplay">----</span>
+        </div>
+        <div class="mik-conn-status" id="mikConnStatus">⏳ Створюємо кімнату…</div>
+        <button class="btn btn-y btn-sm" style="width:100%" onclick="copyStudentLink()">📋 Скопіювати посилання для учня</button>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px" id="mikStepTitle">Крок 1 з 6</div>
+      <div class="mik-say" id="mikSayBox"></div>
+      <div class="mik-watch" id="mikWatchBox"></div>
+
+      <div class="mik-step-nav">
+        <button class="btn btn-dark btn-sm" style="flex:1" onclick="changeStep(-1)">← Назад</button>
+        <button class="btn btn-ok btn-sm" style="flex:1" onclick="changeStep(1)">Далі →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   1. DYNAMIC 2-HOUR PIN + SECRET MIK KEY + PEERJS LIVE SYNC
+═══════════════════════════════════════════════════════════ */
+const MIK_SECRET_KEY = 'goit2026';
+
+function getPinForHourOffset(offsetHours) {
+  const d = new Date(Date.now() + offsetHours * 3600 * 1000);
+  const seed = d.getUTCFullYear() * 1000000 + (d.getUTCMonth() + 1) * 10000 + d.getUTCDate() * 100 + d.getUTCHours();
+  const hash = Math.abs((seed * 2654435761) ^ 0x5A3C91) % 9000 + 1000;
+  return String(hash);
+}
+function isValidPin(code) {
+  const clean = String(code || '').trim();
+  if (!/^\d{4}$/.test(clean)) return false;
+  return clean === getPinForHourOffset(0) || clean === getPinForHourOffset(-1);
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+let isMikMode = urlParams.get('mik') === MIK_SECRET_KEY;
+let roomParam = urlParams.get('room') || '';
+
+let peer = null;
+let activeConn = null;
+let mikRoomId = '';
+
+function initMikPeer() {
+  if (typeof Peer === 'undefined') return;
+  const pin = getPinForHourOffset(0);
+  mikRoomId = 'goitmc-' + pin + '-' + Math.random().toString(36).slice(2, 6);
+  peer = new Peer(mikRoomId);
+
+  peer.on('open', () => {
+    const stEl = document.getElementById('mikConnStatus');
+    stEl.textContent = '🟡 Очікуємо підключення учня…';
+    stEl.classList.remove('live');
+  });
+
+  peer.on('connection', (conn) => {
+    activeConn = conn;
+    conn.on('open', () => {
+      const stEl = document.getElementById('mikConnStatus');
+      stEl.textContent = '🟢 Учень підключений (LIVE)';
+      stEl.classList.add('live');
+      showToast('🎉 Учень підключився! Ви бачите його код і 3D-світ у реальному часі.');
+      conn.send({ type: 'step', step: curStep });
+    });
+
+    conn.on('data', (data) => {
+      if (data && data.type === 'state' && Array.isArray(data.blocks)) {
+        document.getElementById('liveBadge3d').classList.add('on');
+        codeBlocks = data.blocks;
+        renderCodeWorkspace();
+        if (data.run) runCode(false);
+      }
+    });
+
+    conn.on('close', () => {
+      const stEl = document.getElementById('mikConnStatus');
+      stEl.textContent = '🟡 Учень відключився';
+      stEl.classList.remove('live');
+      document.getElementById('liveBadge3d').classList.remove('on');
+    });
+  });
+}
+
+function initStudentPeer(targetRoomId) {
+  if (!targetRoomId || typeof Peer === 'undefined') return;
+  const pill = document.getElementById('studentSyncPill');
+  pill.className = 'sync-pill on wait';
+  pill.textContent = '🟡 Підключення до викладача…';
+
+  peer = new Peer();
+  peer.on('open', () => {
+    const conn = peer.connect(targetRoomId, { reliable: true });
+    activeConn = conn;
+    conn.on('open', () => {
+      pill.className = 'sync-pill on';
+      pill.textContent = '🟢 Зв\'язок з викладачем';
+      syncStateToMik(false);
+    });
+    conn.on('data', (data) => {
+      if (data && data.type === 'step' && typeof data.step === 'number') {
+        goStep(data.step, true);
+        showToast(`👉 Викладач перейшов на Крок ${data.step + 1}: ${STEPS[data.step].title}`);
+      }
+    });
+    conn.on('close', () => {
+      pill.className = 'sync-pill on wait';
+      pill.textContent = '🟡 Викладач відключився';
+    });
+  });
+}
+
+function syncStateToMik(didRun) {
+  if (isMikMode || !activeConn || !activeConn.open) return;
+  try {
+    activeConn.send({ type: 'state', blocks: codeBlocks, run: !!didRun });
+  } catch (e) {}
+}
+
+function initAccess() {
+  if (isMikMode) {
+    document.getElementById('mikDock').classList.add('on');
+    document.getElementById('mikPinDisplay').textContent = getPinForHourOffset(0);
+    renderStepUI();
+    initMikPeer();
+    return;
+  }
+  const urlPin = urlParams.get('pin');
+  if (urlPin) {
+    if (isValidPin(urlPin)) {
+      document.getElementById('pinGate').classList.remove('on');
+      if (roomParam) initStudentPeer(roomParam);
+      return;
+    } else {
+      document.getElementById('pinSubtitle').textContent = 'Час пробної сесії вичерпано — зверніться до вашого менеджера GoITeens або введіть новий 4-значний код:';
+    }
+  }
+  document.getElementById('pinGate').classList.add('on');
+}
+
+function verifyPin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (isValidPin(val)) {
+    document.getElementById('pinGate').classList.remove('on');
+    showToast('🎉 Ласкаво просимо у Minecraft MakeCode!');
+    if (roomParam) initStudentPeer(roomParam);
+  } else {
+    document.getElementById('pinErr').textContent = 'Невірний або застарілий код. Перевір цифри!';
+  }
+}
+
+function copyStudentLink() {
+  const pin = getPinForHourOffset(0);
+  const roomPart = mikRoomId ? ('&room=' + encodeURIComponent(mikRoomId)) : '';
+  const link = window.location.origin + window.location.pathname + '?pin=' + pin + roomPart;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => showToast(`✅ Посилання з кодом ${pin} скопійовано! Кидайте в чат Meet.`));
+  } else {
+    prompt('Скопіюйте посилання для учня:', link);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   2. 6-STEP QUEST DATA («АКВАРІУМ З ТРОПІЧНИМИ РИБКАМИ»)
+═══════════════════════════════════════════════════════════ */
+const STEPS = [
+  {
+    title: '1. Дно з піску',
+    shortHint: 'У категорії 🧱 Блоки натисни «Заповнити піском (дно)» і натисни ▶ Запустити код!',
+    say: '«Сьогодні ми побудуємо справжній 3D-акваріум у Minecraft за допомогою коду! Замість того щоб ставити сотні блоків руками, дамо команду комп\'ютеру. Натисни зліва у "Блоках" на "Заповнити піском (дно)", а потім зелену кнопку "Запустити код"!»',
+    watch: 'Покажіть дитині координати X, Y, Z: X і Z — це ширина й довжина (від -4 до 4), а Y — висота (0 — це сама земля).'
+  },
+  {
+    title: '2. Скляні стіни',
+    shortHint: 'Додай блок «Скляні стіни акваріума» (режим: Порожній всередині) і запусти код!',
+    say: '«Круто! Тепер потрібні прозорі стіни, щоб бачити рибок. Додай блок "Скляні стіни акваріума" — зверни увагу, що висота Y тепер від 1 до 5, а режим стоїть "Порожній", щоб всередині залишилося місце для води!»',
+    watch: 'Можна поекспериментувати: попросити дитину змінити висоту Y з 5 на 6 або 7 і подивитися, як акваріум виросте.'
+  },
+  {
+    title: '3. Наливаємо воду',
+    shortHint: 'Додай блок «Наповнити водою» (від -3 до 3, щоб вода була всередині скла) і запусти!',
+    say: '«Час наповнити акваріум! Додай блок "Наповнити водою". Чому координати від -3 до 3, а не -4 до 4? Бо на -4 вже стоїть наше скло! Запускай код і подивись, як вода заповнить акваріум!»',
+    watch: 'Дитина розуміє логіку вкладених координат у 3D-просторі — це ключова навичка курсу Minecraft.'
+  },
+  {
+    title: '4. Підсвітка і декор',
+    shortHint: 'Відкрий категорію ✨ Декор — додай Морський ліхтар, Корали або Водорості всередину!',
+    say: '«Щоб акваріум виглядав яскраво, відкрий синю вкладку "Декор" і додай усередину Морський ліхтар для підсвітки, корали та водорості. Запусти код і покрути камеру навколо!»',
+    watch: 'Запропонуйте дитині самій змінити координати X або Z у корала, щоб поставити його в інший кут.'
+  },
+  {
+    title: '5. Запускаємо рибок (Цикл)',
+    shortHint: 'Відкрий 🔁 Цикли → додай «Повторити 8 разів: Тропічна рибка» і запусти код!',
+    say: '«А тепер головна магія програмування — цикли! Замість того щоб 10 разів додавати по одній рибці, відкрий зелену вкладку "Цикли" і додай блок "Повторити". Запускай — і дивись, як рибки оживають!»',
+    watch: 'Попросіть дитину змінити число в циклі (наприклад, на 15) або додати ще один блок із вкладки "Моби" (Черепаху чи Аксолотля)!'
+  },
+  {
+    title: '6. Фінал і фото',
+    shortHint: 'Покрути свій 3D-акваріум, поекспериментуй і натисни 📸 Фото акваріума зверху!',
+    say: '«Вау, який крутий живий акваріум ти запрограмував(ла) сам(а)! Покрути його з усіх боків і натисни "Фото акваріума", щоб зберегти на пам\'ять. На курсі ми так само створюємо цілі міста, міні-ігри та роботів-агентів!»',
+    watch: 'Ідеальний момент для переходу до презентації курсу Minecraft та продажу батькам.'
+  }
+];
+
+let curStep = 0;
+
+function renderStepUI() {
+  document.getElementById('stepsList').innerHTML = STEPS.map((s, i) => `
+    <div class="step-pill ${i===curStep?'active':i<curStep?'done':''}" onclick="goStep(${i})">${s.title}</div>
+  `).join('');
+  const s = STEPS[curStep];
+  document.getElementById('stepHintBox').innerHTML = `<strong>Крок ${curStep+1}:</strong> <span>${s.shortHint}</span>`;
+  if (isMikMode) {
+    document.getElementById('mikStepTitle').textContent = `Крок ${curStep+1} з ${STEPS.length} · ${s.title}`;
+    document.getElementById('mikSayBox').textContent = s.say;
+    document.getElementById('mikWatchBox').textContent = '👀 ' + s.watch;
+  }
+}
+function goStep(i, fromRemote) {
+  curStep = Math.max(0, Math.min(STEPS.length - 1, i));
+  renderStepUI();
+  if (isMikMode && !fromRemote && activeConn && activeConn.open) {
+    activeConn.send({ type: 'step', step: curStep });
+  }
+}
+function changeStep(d) { goStep(curStep + d); }
+
+/* ═══════════════════════════════════════════════════════════
+   3. MAKECODE BLOCK ENGINE
+═══════════════════════════════════════════════════════════ */
+const MATERIALS = [
+  { id: 'sand', name: '🟨 Пісок' },
+  { id: 'glass', name: '🔲 Скло' },
+  { id: 'water', name: '🟦 Вода' },
+  { id: 'lantern', name: '💡 Морський ліхтар' },
+  { id: 'coral_pink', name: '🪸 Рожевий корал' },
+  { id: 'coral_orange', name: '🪸 Помаранчевий корал' },
+  { id: 'kelp', name: '🌿 Водорості' },
+  { id: 'gold', name: '🌟 Золотий блок' },
+  { id: 'stone', name: '🪨 Камінь' }
+];
+
+const MOBS = [
+  { id: 'fish', name: '🐠 Тропічна рибка' },
+  { id: 'axolotl', name: '🩷 Аксолотль' },
+  { id: 'turtle', name: '🐢 Морська черепаха' }
+];
+
+const TOOLBOX = {
+  blocks: [
+    {
+      label: '🟨 Заповнити піском (дно)',
+      sub: 'X: -4..4, Y: 0..0, Z: -4..4',
+      color: 'var(--mc-blocks)',
+      template: { type: 'fill', mat: 'sand', x1: -4, y1: 0, z1: -4, x2: 4, y2: 0, z2: 4, mode: 'solid' }
+    },
+    {
+      label: '🔲 Скляні стіни акваріума',
+      sub: 'X: -4..4, Y: 1..5, Z: -4..4 (порожній)',
+      color: 'var(--mc-blocks)',
+      template: { type: 'fill', mat: 'glass', x1: -4, y1: 1, z1: -4, x2: 4, y2: 5, z2: 4, mode: 'hollow' }
+    },
+    {
+      label: '🟦 Наповнити водою',
+      sub: 'X: -3..3, Y: 1..4, Z: -3..3',
+      color: 'var(--mc-blocks)',
+      template: { type: 'fill', mat: 'water', x1: -3, y1: 1, z1: -3, x2: 3, y2: 4, z2: 3, mode: 'solid' }
+    },
+    {
+      label: '🧱 Поставити 1 блок',
+      sub: 'Вказати точні X, Y, Z',
+      color: 'var(--mc-blocks)',
+      template: { type: 'place', mat: 'gold', x: 0, y: 1, z: 0 }
+    }
+  ],
+  mobs: [
+    {
+      label: '🐠 Створити Тропічну рибку',
+      sub: '1 рибка всередині акваріума',
+      color: 'var(--mc-mobs)',
+      template: { type: 'mob', mob: 'fish', count: 1 }
+    },
+    {
+      label: '🩷 Створити Аксолотля',
+      sub: 'Рідкісний милий моб у воді',
+      color: 'var(--mc-mobs)',
+      template: { type: 'mob', mob: 'axolotl', count: 1 }
+    },
+    {
+      label: '🐢 Створити Черепаху',
+      sub: 'Плаває в акваріумі',
+      color: 'var(--mc-mobs)',
+      template: { type: 'mob', mob: 'turtle', count: 1 }
+    }
+  ],
+  loops: [
+    {
+      label: '🔁 Повторити 8 разів: Рибки',
+      sub: 'Цикл спавнить цілу зграю рибок!',
+      color: 'var(--mc-loops)',
+      template: { type: 'loop', count: 8, mob: 'fish' }
+    },
+    {
+      label: '🔁 Повторити 3 рази: Черепахи',
+      sub: 'Цикл додає кількох черепах',
+      color: 'var(--mc-loops)',
+      template: { type: 'loop', count: 3, mob: 'turtle' }
+    }
+  ],
+  presets: [
+    {
+      label: '💡 Морський ліхтар (центр)',
+      sub: 'Підсвічує акваріум на дні (0, 1, 0)',
+      color: 'var(--mc-player)',
+      template: { type: 'place', mat: 'lantern', x: 0, y: 1, z: 0 }
+    },
+    {
+      label: '🪸 Рожевий корал',
+      sub: 'Декор на дні (-2, 1, -2)',
+      color: 'var(--mc-player)',
+      template: { type: 'place', mat: 'coral_pink', x: -2, y: 1, z: -2 }
+    },
+    {
+      label: '🌿 Водорості (стовпчик)',
+      sub: 'Високі водорості у кутку (2, 1..3, 2)',
+      color: 'var(--mc-player)',
+      template: { type: 'fill', mat: 'kelp', x1: 2, y1: 1, z1: 2, x2: 2, y2: 3, z2: 2, mode: 'solid' }
+    }
+  ]
+};
+
+let currentCat = 'blocks';
+let codeBlocks = [];
+
+function selectCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.mc-cat-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cat-' + cat).classList.add('active');
+  const items = TOOLBOX[cat] || [];
+  document.getElementById('mcTray').innerHTML =
+    `<div class="tray-lbl">Натисни на блок, щоб додати у код:</div>` +
+    items.map((it, idx) => `
+      <div class="tray-block" style="background:${it.color}" onclick="addCodeBlock('${cat}', ${idx})">
+        <span>+ ${it.label}</span>
+        <small>${it.sub}</small>
+      </div>
+    `).join('');
+}
+
+function addCodeBlock(cat, idx) {
+  const tpl = TOOLBOX[cat][idx].template;
+  codeBlocks.push(JSON.parse(JSON.stringify(tpl)));
+  renderCodeWorkspace();
+  syncStateToMik(false);
+}
+
+function removeCodeBlock(i) {
+  codeBlocks.splice(i, 1);
+  renderCodeWorkspace();
+  syncStateToMik(false);
+}
+
+function moveCodeBlock(i, dir) {
+  const t = i + dir;
+  if (t < 0 || t >= codeBlocks.length) return;
+  const [it] = codeBlocks.splice(i, 1);
+  codeBlocks.splice(t, 0, it);
+  renderCodeWorkspace();
+  syncStateToMik(false);
+}
+
+function updateBlockField(i, key, val, isNum) {
+  if (!codeBlocks[i]) return;
+  if (isNum) {
+    let n = parseInt(val, 10);
+    if (isNaN(n)) n = 0;
+    if (key === 'count') n = Math.max(1, Math.min(30, n));
+    else if (key === 'y1' || key === 'y2' || key === 'y') n = Math.max(0, Math.min(8, n));
+    else n = Math.max(-6, Math.min(6, n));
+    codeBlocks[i][key] = n;
+  } else {
+    codeBlocks[i][key] = val;
+  }
+  syncStateToMik(false);
+}
+
+function clearAllBlocks() {
+  codeBlocks = [];
+  renderCodeWorkspace();
+  clearWorldOnly();
+  syncStateToMik(true);
+}
+
+function matOptions(selected) {
+  return MATERIALS.map(m => `<option value="${m.id}" ${m.id===selected?'selected':''}>${m.name}</option>`).join('');
+}
+function mobOptions(selected) {
+  return MOBS.map(m => `<option value="${m.id}" ${m.id===selected?'selected':''}>${m.name}</option>`).join('');
+}
+
+function renderCodeWorkspace() {
+  const wrap = document.getElementById('codeList');
+  if (!codeBlocks.length) {
+    wrap.innerHTML = `<div class="hat-empty">🧩 Тут поки порожньо.<br>Натисни на блок зліва (наприклад, <strong>«Заповнити піском»</strong>), щоб зібрати свою першу програму!</div>`;
+    return;
+  }
+  wrap.innerHTML = codeBlocks.map((b, i) => {
+    const ctrls = `<div class="blk-ctrl">
+      <button class="blk-ic" onclick="moveCodeBlock(${i},-1)" title="Вище">⬆️</button>
+      <button class="blk-ic" onclick="moveCodeBlock(${i},1)" title="Нижче">⬇️</button>
+      <button class="blk-ic" onclick="removeCodeBlock(${i})" title="Видалити">✕</button>
+    </div>`;
+
+    if (b.type === 'fill') {
+      return `<div class="code-blk type-fill">
+        <div class="blk-top"><span>🧱 заповнити блоками</span>${ctrls}</div>
+        <div class="blk-row">
+          <select class="blk-sel" onchange="updateBlockField(${i},'mat',this.value,false)">${matOptions(b.mat)}</select>
+          <select class="blk-sel" onchange="updateBlockField(${i},'mode',this.value,false)">
+            <option value="solid" ${b.mode==='solid'?'selected':''}>Суцільний</option>
+            <option value="hollow" ${b.mode==='hollow'?'selected':''}>Порожній (стіни)</option>
+          </select>
+        </div>
+        <div class="blk-row">
+          <span class="coord-grp"><span>від X</span><input type="number" class="blk-num" value="${b.x1}" onchange="updateBlockField(${i},'x1',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y1}" onchange="updateBlockField(${i},'y1',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z1}" onchange="updateBlockField(${i},'z1',this.value,true)"></span>
+          <span class="coord-grp"><span>до X</span><input type="number" class="blk-num" value="${b.x2}" onchange="updateBlockField(${i},'x2',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y2}" onchange="updateBlockField(${i},'y2',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z2}" onchange="updateBlockField(${i},'z2',this.value,true)"></span>
+        </div>
+      </div>`;
+    }
+    if (b.type === 'place') {
+      return `<div class="code-blk type-place">
+        <div class="blk-top"><span>🧱 поставити блок</span>${ctrls}</div>
+        <div class="blk-row">
+          <select class="blk-sel" onchange="updateBlockField(${i},'mat',this.value,false)">${matOptions(b.mat)}</select>
+          <span class="coord-grp"><span>X</span><input type="number" class="blk-num" value="${b.x}" onchange="updateBlockField(${i},'x',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y}" onchange="updateBlockField(${i},'y',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z}" onchange="updateBlockField(${i},'z',this.value,true)"></span>
+        </div>
+      </div>`;
+    }
+    if (b.type === 'mob') {
+      return `<div class="code-blk type-mob">
+        <div class="blk-top"><span>🐠 створити моба</span>${ctrls}</div>
+        <div class="blk-row">
+          <select class="blk-sel" onchange="updateBlockField(${i},'mob',this.value,false)">${mobOptions(b.mob)}</select>
+          <span>у центрі акваріума</span>
+        </div>
+      </div>`;
+    }
+    if (b.type === 'loop') {
+      return `<div class="code-blk type-loop">
+        <div class="blk-top"><span>🔁 повторити цикл</span>${ctrls}</div>
+        <div class="blk-row">
+          <span>повторити</span>
+          <input type="number" class="blk-num" value="${b.count}" min="1" max="30" onchange="updateBlockField(${i},'count',this.value,true)">
+          <span>разів → створити</span>
+          <select class="blk-sel" onchange="updateBlockField(${i},'mob',this.value,false)">${mobOptions(b.mob)}</select>
+        </div>
+      </div>`;
+    }
+    return '';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. THREE.JS 3D VOXEL WORLD + ANIMATED FISH
+═══════════════════════════════════════════════════════════ */
+let scene, camera, renderer, worldGroup, mobGroup;
+let camTheta = 0.72, camPhi = 0.92, camRadius = 18;
+let animatedMobs = [];
+let buildTimerIds = [];
+
+const MAT_THREE = {
+  sand: new THREE.MeshLambertMaterial({ color: 0xE6D395 }),
+  glass: new THREE.MeshPhongMaterial({ color: 0xDCF2FF, transparent: true, opacity: 0.28, shininess: 90, depthWrite: false }),
+  water: new THREE.MeshPhongMaterial({ color: 0x1E90FF, transparent: true, opacity: 0.44, shininess: 60, depthWrite: false }),
+  lantern: new THREE.MeshLambertMaterial({ color: 0x99FFEE, emissive: 0x33CCB8, emissiveIntensity: 0.75 }),
+  coral_pink: new THREE.MeshLambertMaterial({ color: 0xF472B6 }),
+  coral_orange: new THREE.MeshLambertMaterial({ color: 0xFB923C }),
+  kelp: new THREE.MeshLambertMaterial({ color: 0x22C55E }),
+  gold: new THREE.MeshPhongMaterial({ color: 0xFACC15, shininess: 80 }),
+  stone: new THREE.MeshLambertMaterial({ color: 0x94A3B8 })
+};
+const CUBE_GEO = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+const GLASS_EDGE_MAT = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.45 });
+const GLASS_EDGES_GEO = new THREE.EdgesGeometry(CUBE_GEO);
+
+function init3D() {
+  const container = document.getElementById('threeContainer');
+  scene = new THREE.Scene();
+
+  camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 200);
+  updateCameraPos();
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const amb = new THREE.AmbientLight(0xffffff, 0.72);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.75);
+  dir.position.set(14, 24, 12);
+  scene.add(dir);
+
+  // Minecraft Grass Ground Plane
+  const groundGeo = new THREE.BoxGeometry(15, 0.4, 15);
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0x5D9B3A });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.position.set(0, -0.7, 0);
+  scene.add(ground);
+
+  const grid = new THREE.GridHelper(14, 14, 0x3B6E22, 0x4C852D);
+  grid.position.set(0, -0.49, 0);
+  scene.add(grid);
+
+  worldGroup = new THREE.Group();
+  mobGroup = new THREE.Group();
+  scene.add(worldGroup);
+  scene.add(mobGroup);
+
+  // Orbit Camera Controls (Mouse + Touch)
+  let dragging = false, prevX = 0, prevY = 0;
+  container.addEventListener('pointerdown', (e) => {
+    dragging = true; prevX = e.clientX; prevY = e.clientY;
+    container.setPointerCapture(e.pointerId);
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - prevX, dy = e.clientY - prevY;
+    prevX = e.clientX; prevY = e.clientY;
+    camTheta -= dx * 0.008;
+    camPhi = Math.max(0.25, Math.min(1.42, camPhi - dy * 0.008));
+    updateCameraPos();
+  });
+  container.addEventListener('pointerup', () => { dragging = false; });
+  container.addEventListener('pointercancel', () => { dragging = false; });
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoomCam(e.deltaY > 0 ? 1.5 : -1.5);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    if (!container.clientWidth || !container.clientHeight) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  animate3D();
+}
+
+function updateCameraPos() {
+  camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+  camera.position.y = camRadius * Math.cos(camPhi) + 2.2;
+  camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+  camera.lookAt(0, 2.2, 0);
+}
+function zoomCam(delta) {
+  camRadius = Math.max(9, Math.min(30, camRadius + delta));
+  updateCameraPos();
+}
+function resetCam() {
+  camTheta = 0.72; camPhi = 0.92; camRadius = 18;
+  updateCameraPos();
+}
+
+function clearWorldOnly() {
+  buildTimerIds.forEach(id => clearTimeout(id));
+  buildTimerIds = [];
+  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  while (mobGroup.children.length) mobGroup.remove(mobGroup.children[0]);
+  animatedMobs = [];
+  document.getElementById('statBlocks').textContent = '0';
+  document.getElementById('statMobs').textContent = '0';
+}
+
+function createVoxelMob(kind) {
+  const g = new THREE.Group();
+  if (kind === 'fish') {
+    const palette = [0xFF6B35, 0xFFE600, 0xFF3399, 0x00E5FF, 0xA855F7];
+    const c1 = palette[Math.floor(Math.random() * palette.length)];
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.22), new THREE.MeshLambertMaterial({ color: c1 }));
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.1), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+    tail.position.x = -0.35;
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.24), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+    eye.position.set(0.16, 0.05, 0);
+    g.add(body, tail, eye);
+  } else if (kind === 'axolotl') {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.26, 0.32), new THREE.MeshLambertMaterial({ color: 0xF9A8D4 }));
+    const gills = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.52), new THREE.MeshLambertMaterial({ color: 0xEC4899 }));
+    gills.position.x = 0.22;
+    g.add(body, gills);
+  } else {
+    // Sea turtle
+    const shell = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.56), new THREE.MeshLambertMaterial({ color: 0x16A34A }));
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.24), new THREE.MeshLambertMaterial({ color: 0x4ADE80 }));
+    head.position.set(0.42, 0, 0);
+    g.add(shell, head);
+  }
+
+  const bounds = { x: 2.3, yMin: 1.5, yMax: 3.6, z: 2.3 };
+  g.position.set(
+    (Math.random() * 2 - 1) * bounds.x,
+    bounds.yMin + Math.random() * (bounds.yMax - bounds.yMin),
+    (Math.random() * 2 - 1) * bounds.z
+  );
+  const angle = Math.random() * Math.PI * 2;
+  const speed = 0.014 + Math.random() * 0.016;
+  mobGroup.add(g);
+  animatedMobs.push({ mesh: g, vx: Math.cos(angle) * speed, vz: Math.sin(angle) * speed, phase: Math.random() * 10, bounds });
+}
+
+function runCode(shouldSync) {
+  clearWorldOnly();
+  if (!codeBlocks.length) {
+    showToast('Спочатку додай хоча б один блок у код зліва!');
+    return;
+  }
+
+  // Compute final voxel map (so overlapping blocks replace cleanly)
+  const voxelMap = new Map();
+  const mobsToSpawn = [];
+
+  codeBlocks.forEach(b => {
+    if (b.type === 'fill') {
+      const xMin = Math.min(b.x1, b.x2), xMax = Math.max(b.x1, b.x2);
+      const yMin = Math.min(b.y1, b.y2), yMax = Math.max(b.y1, b.y2);
+      const zMin = Math.min(b.z1, b.z2), zMax = Math.max(b.z1, b.z2);
+      for (let y = yMin; y <= yMax; y++) {
+        for (let x = xMin; x <= xMax; x++) {
+          for (let z = zMin; z <= zMax; z++) {
+            if (b.mode === 'hollow') {
+              const isEdge = (x === xMin || x === xMax || z === zMin || z === zMax);
+              if (!isEdge) continue;
+            }
+            voxelMap.set(`${x},${y},${z}`, { x, y, z, mat: b.mat });
+          }
+        }
+      }
+    } else if (b.type === 'place') {
+      voxelMap.set(`${b.x},${b.y},${b.z}`, { x: b.x, y: b.y, z: b.z, mat: b.mat });
+    } else if (b.type === 'mob') {
+      mobsToSpawn.push(b.mob);
+    } else if (b.type === 'loop') {
+      for (let k = 0; k < (b.count || 1); k++) mobsToSpawn.push(b.mob);
+    }
+  });
+
+  // Group voxels by Y layer for satisfying bottom-to-top build animation
+  const byY = {};
+  voxelMap.forEach(v => {
+    if (!byY[v.y]) byY[v.y] = [];
+    byY[v.y].push(v);
+  });
+  const yLevels = Object.keys(byY).map(Number).sort((a, b) => a - b);
+
+  let builtCount = 0;
+  yLevels.forEach((y, idx) => {
+    const tid = setTimeout(() => {
+      byY[y].forEach(v => {
+        const mesh = new THREE.Mesh(CUBE_GEO, MAT_THREE[v.mat] || MAT_THREE.stone);
+        mesh.position.set(v.x, v.y, v.z);
+        if (v.mat === 'glass') {
+          const edges = new THREE.LineSegments(GLASS_EDGES_GEO, GLASS_EDGE_MAT);
+          mesh.add(edges);
+        }
+        worldGroup.add(mesh);
+        builtCount++;
+      });
+      document.getElementById('statBlocks').textContent = builtCount;
+    }, idx * 140);
+    buildTimerIds.push(tid);
+  });
+
+  // Spawn mobs right after blocks finish building
+  const mobDelay = yLevels.length * 140 + 120;
+  const mobTid = setTimeout(() => {
+    mobsToSpawn.forEach(m => createVoxelMob(m));
+    document.getElementById('statMobs').textContent = mobsToSpawn.length;
+    if (shouldSync) showToast(`🚀 Код виконано! Блоків: ${voxelMap.size}, мобів: ${mobsToSpawn.length}`);
+  }, mobDelay);
+  buildTimerIds.push(mobTid);
+
+  if (shouldSync) syncStateToMik(true);
+}
+
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  const t = Date.now() * 0.003;
+  animatedMobs.forEach(m => {
+    m.mesh.position.x += m.vx;
+    m.mesh.position.z += m.vz;
+    m.mesh.position.y += Math.sin(t + m.phase) * 0.004;
+
+    if (m.mesh.position.x > m.bounds.x || m.mesh.position.x < -m.bounds.x) m.vx *= -1;
+    if (m.mesh.position.z > m.bounds.z || m.mesh.position.z < -m.bounds.z) m.vz *= -1;
+    m.mesh.rotation.y = Math.atan2(-m.vz, m.vx);
+  });
+  renderer.render(scene, camera);
+}
+
+function saveWorldPhoto() {
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.download = 'GoITeens_Minecraft_Aquarium.png';
+  a.href = url;
+  a.click();
+  showToast('📸 Фото твого 3D-акваріума збережено!');
+}
+
+/* ── INIT APP ── */
+selectCat('blocks');
+renderCodeWorkspace();
+renderStepUI();
+init3D();
+initAccess();
+</script>
+</body>
+</html>
