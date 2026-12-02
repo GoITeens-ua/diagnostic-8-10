@@ -12,7 +12,7 @@
   --y:#FEC830;--yl:#FFF5D0;--navy:#2E43A4;--navy2:#1D2E7A;--aqua:#479FDE;
   --tx:#1A1A1A;--muted:#6E6E6E;--bg:#F4F6FB;--card:#FFFFFF;--surf:#F5F6FA;--surf2:#EAECEF;
   --brd:#E2E6F0;--ok:#70A828;--okl:#EBF7DA;--err:#E05744;--warn:#E58845;--warnl:#FFF4E5;
-  --lilac:#653CD9;--lilacl:#F3EFFF;
+  --lilac:#653CD9;--lilacl:#F3EFFF;--teal:#0D9488;--teall:#CCFBF1;
   --r:12px;--rl:18px;
   --sh:0 4px 20px rgba(46,67,164,.08);
   --tr:.18s cubic-bezier(.4,0,.2,1)
@@ -98,6 +98,16 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .final-left-col{display:flex;flex-direction:column;gap:14px}
 .panel{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:15px 17px;box-shadow:var(--sh)}
 .panel h3{font-size:13.5px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+
+/* ── ART TABLET PICKER (HIGH CONTRAST) ── */
+.art-box{display:none;margin-top:12px;background:#FFF7ED;border:2px solid #F97316;border-radius:12px;padding:12px 13px}
+.art-box.shake{animation:shk .35s ease;border-color:var(--err)}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.art-box-title{font-size:12px;font-weight:800;color:#9A3412;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.art-script{background:#fff;border-left:3.5px solid #F97316;border-radius:0 8px 8px 0;padding:8px 10px;font-size:12.5px;line-height:1.45;color:#431407;margin-bottom:10px}
+.art-chip{flex:1;min-width:110px;border:2px solid #F97316;background:#fff;border-radius:10px;padding:9px 11px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;color:#9A3412;transition:var(--tr)}
+.art-chip:hover{background:#FFEDD5}
+.art-chip.sel{background:#0D9488;border-color:#0F766E;color:#fff;box-shadow:0 3px 10px rgba(13,148,136,.28)}
 
 .preview-panel{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
 .preview-panel-hdr{background:#EEF2FF;padding:9px 15px;border-bottom:1.5px solid #C7D2FE;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)}
@@ -401,12 +411,16 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="mini-metrics" id="mikBars"></div>
           <div class="mini-totals" id="mikTotals"></div>
 
-          <div id="artDeviceBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1.5px solid var(--brd)">
-            <div class="fl">🎨 Уточніть планшет для «Малювання»:</div>
-            <div class="chips">
-              <div class="chip-btn sel" id="art-ipad" onclick="setArtDevice('ipad')">iPad → Procreate</div>
-              <div class="chip-btn" id="art-android" onclick="setArtDevice('android')">Android → Sketchbook</div>
+          <div id="artDeviceBox" class="art-box">
+            <div class="art-box-title">🎨 Обов'язково уточніть планшет перед показом *</div>
+            <div class="art-script">
+              🗣️ <strong>Скажіть клієнту:</strong> «Поки система формує результати, уточню ще один технічний момент: якщо вдома є планшет — це iPad чи Android? Це допоможе точніше налаштувати рекомендацію під ваш пристрій».
             </div>
+            <div class="chips">
+              <div class="art-chip" id="art-ipad" onclick="setArtDevice('ipad')">🍎 iPad → Procreate</div>
+              <div class="art-chip" id="art-android" onclick="setArtDevice('android')">🤖 Android → Sketchbook</div>
+            </div>
+            <div class="ferr" id="errArtDevice">⚠️ Спочатку оберіть планшет (iPad або Android), щоб показати результат клієнту!</div>
           </div>
         </div>
 
@@ -466,11 +480,11 @@ const st = {
   date: new Date().toLocaleDateString('uk-UA'),
   slide: 0,
   revealed: false,
-  mood: 'open',
+  mood: null, // null initially — MIK chooses only if needed
   tags: { err: 0, hint: 0, focus: 0, shy: 0 },
   slideTags: {},
   softOn: false,
-  artDevice: 'ipad',
+  artDevice: null, // null initially — mandatory if mainKey === 'art'
   sc: { alg1: 0, sp1: 0, vis1: 0, alg2: 0, vis2: 0, cr1: 0 },
   att: { alg1: 0, sp1: 0, alg2: 0, vis2: 0 },
   cmds4: [], run4: false, alg1Done: false,
@@ -514,13 +528,31 @@ function decodePdfState(str) {
 function buildSmartLink() {
   const payload = {
     n: st.name, s: st.surname, a: st.age, g: st.gender, d: st.date,
-    p: st.pct, k: st.mainKey, ad: st.artDevice,
+    p: st.pct, k: st.mainKey, ad: st.artDevice || 'ipad',
     so: st.softOn ? 1 : 0, ss: st.softStartMode ? 1 : 0,
     ct: st.conflictType, t: st.tags
   };
   return window.location.origin + window.location.pathname + '?pdf=' + encodePdfState(payload);
 }
+
+function checkArtDeviceSelected() {
+  if (st.mainKey === 'art' && !st.artDevice) {
+    const err = document.getElementById('errArtDevice');
+    const box = document.getElementById('artDeviceBox');
+    if (err) err.classList.add('on');
+    if (box) {
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return false;
+  }
+  return true;
+}
+
 function copySmartLink() {
+  if (!checkArtDeviceSelected()) return;
   const link = buildSmartLink();
   if (navigator.clipboard) {
     navigator.clipboard.writeText(link).then(() => alert('✅ Розумне посилання скопійовано! За ним завжди можна відкрити профіль та зберегти PDF.'));
@@ -794,7 +826,7 @@ function getNotes(idx) {
   const notes = [
     {
       say: `«Привіт, ${st.name}! Сьогодні ми пограємо у 6 коротких завдань. Тут немає правильних чи неправильних відповідей — просто кажи вголос, що обираєш, а я буду натискати на екрані. ${ready}?»`,
-      watch: `Створіть легку атмосферу. Відмітьте загальний настрій ${declineFirstName(st.name)} на старті — чи легко йде на контакт.`,
+      watch: `Створіть легку атмосферу. За бажанням відмітьте настрій ${declineFirstName(st.name)} на старті — чи легко йде на контакт.`,
       isIntro: true
     },
     {
@@ -923,7 +955,7 @@ function renderNotesTags(isIntro) {
   const lbl = document.getElementById('noteTagsLbl');
   const box = document.getElementById('noteTags');
   if (isIntro) {
-    lbl.textContent = '😊 Загальний настрій на старті';
+    lbl.textContent = '😊 Загальний настрій на старті (опційно)';
     box.innerHTML = `
       <button class="beh-tag ${st.mood==='open'?'on':''}" onclick="setMood('open')"><span>😊 Легко йде на контакт</span></button>
       <button class="beh-tag ${st.mood==='shy'?'on':''}" onclick="setMood('shy')"><span>🤫 Соромиться / напружен${gForm('ий','а')}</span><span class="cnt">+1</span></button>`;
@@ -943,9 +975,14 @@ function renderNotesTags(isIntro) {
 }
 
 function setMood(m) {
-  if (st.mood === 'shy' && m === 'open') st.tags.shy = Math.max(0, st.tags.shy - 1);
-  if (st.mood === 'open' && m === 'shy') st.tags.shy++;
-  st.mood = m;
+  if (st.mood === m) {
+    if (m === 'shy') st.tags.shy = Math.max(0, st.tags.shy - 1);
+    st.mood = null;
+  } else {
+    if (st.mood === 'shy') st.tags.shy = Math.max(0, st.tags.shy - 1);
+    if (m === 'shy') st.tags.shy++;
+    st.mood = m;
+  }
   renderNotesTags(true);
 }
 
@@ -1173,7 +1210,11 @@ const COURSE_META = {
   scratch:  { clean:'Scratch', crm:'Scratch (7–8 років)', desc:"М'який старт у програмуванні через мультфільми, анімовані історії та прості ігри." },
   minecraft:{ clean:'Minecraft', crm:()=> st.age<=8?'Minecraft Kids (8 років)':'Minecraft Junior (9–11 років)', desc:'Розвиток логіки, просторового мислення та основ програмування через створення власних світів у Minecraft.' },
   roblox:   { clean:'Roblox', crm:'Roblox Kids (8–10 років)', desc:'Перехід від гри до створення власних 3D-світів, оббі та ігрових механік у Roblox Studio.' },
-  art:      { clean:()=> st.artDevice==='ipad'?'Малювання Procreate':'Малювання Sketchbook', crm:()=> `${st.artDevice==='ipad'?'Procreate':'Sketchbook'} ${st.age<=9?'Kids (8–9)':'Jun (10–12)'}`, desc:'Розвиток візуального мислення та художнього смаку через створення персонажів та ілюстрацій.' },
+  art:      {
+    clean:()=> st.artDevice==='ipad' ? 'Малювання Procreate' : st.artDevice==='android' ? 'Малювання Sketchbook' : 'Малювання (оберіть планшет)',
+    crm:()=> st.artDevice ? `${st.artDevice==='ipad'?'Procreate':'Sketchbook'} ${st.age<=9?'Kids (8–9)':'Jun (10–12)'}` : 'Малювання (уточніть планшет)',
+    desc:'Розвиток візуального мислення та художнього смаку через створення персонажів та ілюстрацій.'
+  },
   design:   { clean:'Дизайн', crm:'Design Junior (10–12 років)', desc:'Створення власного стилю, обкладинок, оформлення соцмереж та першого сайту-портфоліо.' },
   frontend: { clean:'Frontend', crm:'Frontend Junior (10–12 років)', desc:'Створення справжніх вебсайтів: від структури сторінки до інтерактивних елементів.' },
   ai:       { clean:'AI Creator', crm:'AI Creator (10–15 років)', desc:'Створення зображень, відео та креативних digital-проєктів за допомогою сучасних AI-інструментів.' }
@@ -1250,7 +1291,10 @@ function renderFinalMik() {
     <div class="mt-card it"><span class="l">🎮 IT-готовність</span><span class="v">${st.pct.it}%</span></div>
     <div class="mt-card art"><span class="l">🎨 Творчий профіль</span><span class="v">${st.pct.art}%</span></div>`;
 
-  document.getElementById('artDeviceBox').style.display = st.mainKey === 'art' ? 'block' : 'none';
+  const artBox = document.getElementById('artDeviceBox');
+  artBox.style.display = st.mainKey === 'art' ? 'block' : 'none';
+  document.getElementById('art-ipad').classList.toggle('sel', st.artDevice === 'ipad');
+  document.getElementById('art-android').classList.toggle('sel', st.artDevice === 'android');
 
   let adv = '';
   if (st.conflictType === 'soft_mc') {
@@ -1278,8 +1322,8 @@ function renderFinalMik() {
 
 function setArtDevice(d) {
   st.artDevice = d;
-  document.getElementById('art-ipad').classList.toggle('sel', d==='ipad');
-  document.getElementById('art-android').classList.toggle('sel', d==='android');
+  document.getElementById('errArtDevice').classList.remove('on');
+  document.getElementById('artDeviceBox').classList.remove('shake');
   renderFinalMik();
   if (st.revealed) { syncClient(); syncToSheet(); }
 }
@@ -1289,12 +1333,14 @@ function toggleSoftSkills() {
   if (st.revealed) { syncClient(); syncToSheet(); }
 }
 function revealToClient() {
+  if (!checkArtDeviceSelected()) return;
   st.revealed = true;
   renderFinalMik();
   syncClient();
   syncToSheet();
 }
 function openDemoPractice() {
+  if (!checkArtDeviceSelected()) return;
   alert(`Відкриваємо веб-демо практику для курсу «${getCourseTitle(st.mainKey, false)}».\n(Сюди підставимо пряме посилання на ваш веб-симулятор).`);
 }
 
@@ -1313,6 +1359,7 @@ function buildClientProfileHTML(showNextBanner) {
   const ready = gForm('готовий', 'готова');
   const coped = gForm('впорався', 'впоралась');
   const showed = gForm('проявив', 'проявила');
+  const felt = gForm('почувався', 'почувалась');
 
   const skills = [
     { l:'🧩 Алгоритмічне мислення', p:st.pct.algo, c:'#2E43A4' },
@@ -1338,16 +1385,16 @@ function buildClientProfileHTML(showNextBanner) {
   ];
 
   let softReasons = [];
-  if (st.tags.err > 0) softReasons.push('спокійніше реагувати на помилки та не боятися пробувати знову');
-  if (st.tags.hint > 0) softReasons.push('впевненіше приймати рішення самостійно');
-  if (st.tags.focus > 0) softReasons.push('довше утримувати фокус на цікавих завданнях');
-  if (st.tags.shy > 0) softReasons.push('вільніше проявляти себе у спілкуванні');
+  if (st.tags.err > 0) softReasons.push('спокійніше ставитися до помилок');
+  if (st.tags.hint > 0) softReasons.push('впевненіше приймати рішення');
+  if (st.tags.focus > 0) softReasons.push('краще тримати фокус');
+  if (st.tags.shy > 0) softReasons.push('вільніше спілкуватися');
   const softText = softReasons.length
-    ? `Під час діагностики ми помітили зони росту, які варто підтримати паралельно з основним навчанням: навчитися ${softReasons.join(', ')}. Для гармонійного розвитку ${genFirst} рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`
-    : `Щоб навчання приносило ${pronDat} ще більше впевненості, самостійності та задоволення від роботи в команді, рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`;
+    ? `Під час квесту ми помітили зони росту: <b>${softReasons.join(', ')}</b>. Рекомендуємо доповнити навчання <b>«Курсом життєвих навичок»</b>, щоб ${st.name} ${felt} ще впевненіше.`
+    : `Рекомендуємо доповнити навчання <b>«Курсом життєвих навичок»</b> — для розвитку впевненості, самостійності та легкої роботи в команді.`;
 
   const compBlock = st.softStartMode
-    ? `<div class="cp-comp urgent"><h3>🚀 Рекомендований крок перед стартом (безкоштовно в LMS)</h3><p><b>«Комп'ютерна грамотність: впевнений старт»</b> (8 коротких відеоуроків). Щоб ${st.name} ${gForm('почувався','почувалась')} впевнено вже з першого заняття, ми наполегливо рекомендуємо пройти цей підготовчий курс до початку основної програми.</p></div>`
+    ? `<div class="cp-comp urgent"><h3>🚀 Рекомендований крок перед стартом (безкоштовно в LMS)</h3><p><b>«Комп'ютерна грамотність: впевнений старт»</b> (8 коротких відеоуроків). Щоб ${st.name} ${felt} впевнено вже з першого заняття, ми наполегливо рекомендуємо пройти цей підготовчий курс до початку основної програми.</p></div>`
     : `<div class="cp-comp"><h3>🎁 Подарунок до навчання: «Комп'ютерна грамотність: впевнений старт»</h3><p>Безкоштовний асинхронний курс у LMS (8 коротких уроків), який доступний усім нашим учням — допоможе ${pronDat} ще легше орієнтуватися в браузері, Google Meet та на навчальній платформі.</p></div>`;
 
   const nextBanner = showNextBanner ? `
@@ -1406,6 +1453,7 @@ function buildClientProfileHTML(showNextBanner) {
 }
 
 function savePDF() {
+  if (st.slide === 8 && !checkArtDeviceSelected()) return;
   const orig = document.title;
   document.title = `GoITeens — Профіль ${st.name} ${st.surname}`;
   document.getElementById('print-root').innerHTML = buildClientProfileHTML(false);
