@@ -48,9 +48,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 /* ── STATE 1: SETUP ── */
 .setup-card{max-width:640px;margin:20px auto;background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:28px;box-shadow:var(--sh)}
 .setup-card h1{font-size:24px;color:var(--navy);margin-bottom:6px}
-.setup-card p.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-.fg{margin-bottom:16px}
-.fl{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.setup-card p.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
 .fi{width:100%;padding:10px 14px;border:2px solid var(--brd);border-radius:10px;font-size:15px;font-family:inherit;outline:none;transition:var(--tr)}
 .fi:focus{border-color:var(--navy)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -85,11 +85,12 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
 /* ── STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ── */
 .final-top-bar{background:#fff;border:2px solid var(--navy);border-radius:var(--rl);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
-.final-top-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.final-top-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .crm-pill{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);padding:5px 11px;border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700}
 .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:700}
 .status-pill.wait{background:var(--warnl);color:#9A3412;border:1.5px solid #FDBA74}
 .status-pill.shown{background:var(--okl);color:#3F6212;border:1.5px solid #A3E635}
+.status-pill.cloud{background:#F0F9FF;color:#0369A1;border:1.5px solid #BAE6FD}
 .final-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 .final-grid{display:grid;grid-template-columns:0.85fr 1.35fr;gap:16px;align-items:start}
@@ -233,6 +234,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cp-next-txt{flex:1;min-width:240px;font-size:12.5px;line-height:1.45;color:#1F2937}
 .cp-next-txt strong{display:block;color:var(--navy);font-size:13.5px;margin-bottom:2px}
 
+/* ── SMART LINK ARCHIVE VIEWER ── */
+.archive-bar{max-width:940px;margin:0 auto 14px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
+
 .wait-screen{text-align:center;padding:56px 24px}
 .spinner{width:46px;height:46px;border:4px solid var(--yl);border-top-color:var(--navy);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -251,19 +255,34 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 </head>
 <body>
 
-<div class="topbar">
+<div class="topbar" id="mainTopbar">
   <div class="tb-left">
-    <div class="logo-badge"><span class="logo-pill">GoITeens</span> Пульт МІКа</div>
+    <div class="logo-badge"><span class="logo-pill">GoITeens</span> <span id="topbarTitle">Пульт МІКа</span></div>
     <div class="client-pill" id="clientPill"></div>
   </div>
-  <div class="tb-right">
+  <div class="tb-right" id="topbarActions">
     <button class="btn btn-s btn-sm" id="btnSplit" style="display:none" onclick="toggleSplit()">👁️ Екран клієнта поруч</button>
     <button class="btn btn-o btn-sm" id="btnOpenWin" style="display:none" onclick="openClientWindow()">🖥️ Вікно клієнта</button>
-    <button class="btn btn-s btn-sm" onclick="if(confirm('Почати нову діагностику?'))location.reload()">↺ Спочатку</button>
+    <button class="btn btn-s btn-sm" onclick="if(confirm('Почати нову діагностику?'))location.href=location.origin+location.pathname">↺ Спочатку</button>
   </div>
 </div>
 
 <div class="shell">
+
+  <!-- ═══ STATE 0: ARCHIVE SMART-LINK VIEWER (?pdf=...) ═══ -->
+  <section class="state" id="st-archive">
+    <div class="archive-bar no-print">
+      <div>
+        <div style="font-weight:700;color:var(--navy);font-size:15px">📄 Збережений профіль діагностики</div>
+        <div style="font-size:12px;color:var(--muted)">Відкрито за розумним посиланням із Google Таблиці</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
+        <button class="btn btn-s btn-sm" onclick="location.href=location.origin+location.pathname">← Нова діагностика</button>
+      </div>
+    </div>
+    <div id="archiveProfileBody"></div>
+  </section>
 
   <!-- ═══ STATE 1: SETUP ═══ -->
   <section class="state active" id="st-setup">
@@ -271,14 +290,20 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
       <h1>Налаштування діагностики (8–10 років)</h1>
       <p class="sub">Заповніть дані учня до початку демонстрації екрану.</p>
 
+      <div class="fg">
+        <label class="fl">МІК / Менеджер (для Google Таблиці) *</label>
+        <input class="fi" id="inMik" type="text" placeholder="Ваше ім'я (запам'ятається автоматично)" oninput="document.getElementById('errMik').classList.remove('on')">
+        <div class="ferr" id="errMik">Вкажіть ім'я МІКа</div>
+      </div>
+
       <div class="row2">
         <div class="fg">
-          <label class="fl">Ім'я *</label>
+          <label class="fl">Ім'я учня *</label>
           <input class="fi" id="inName" type="text" placeholder="Наприклад: Софія" oninput="autoDetectGender()">
           <div class="ferr" id="errName">Вкажіть ім'я</div>
         </div>
         <div class="fg">
-          <label class="fl">Прізвище *</label>
+          <label class="fl">Прізвище учня *</label>
           <input class="fi" id="inSurname" type="text" placeholder="Наприклад: Коваленко">
           <div class="ferr" id="errSurname">Вкажіть прізвище</div>
         </div>
@@ -359,16 +384,17 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
       <div class="final-top-info">
         <span class="crm-pill" id="crmBadge">CRM: —</span>
         <span class="status-pill wait" id="clientStatusPill">⏳ Клієнт на екрані очікування</span>
+        <span class="status-pill cloud" id="sheetStatusPill" style="display:none"></span>
       </div>
       <div class="final-top-actions">
         <button class="btn btn-s btn-sm" onclick="backToSlides()">← До слайдів</button>
         <button class="btn btn-ok" id="btnReveal" onclick="revealToClient()">🚀 Показати результат клієнту</button>
         <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
+        <button class="btn btn-s btn-sm" onclick="copySmartLink()" title="Скопіювати розумне посилання на профіль">🔗 Посилання</button>
       </div>
     </div>
 
     <div class="final-grid">
-      <!-- Left (~40%): Exact % + Sales Card -->
       <div class="final-left-col">
         <div class="panel">
           <h3>📊 Точні % (бачить ТІЛЬКИ МІК)</h3>
@@ -400,7 +426,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
         </div>
       </div>
 
-      <!-- Right (~60%): Live Client Profile Preview -->
       <div class="preview-panel">
         <div class="preview-panel-hdr">
           <span>👁️ ПОПЕРЕДНІЙ ПЕРЕГЛЯД: Який профіль побачить клієнт</span>
@@ -427,14 +452,21 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
 <script>
 /* ═══════════════════════════════════════════════════════════
+   GOOGLE SHEETS WEBHOOK URL
+═══════════════════════════════════════════════════════════ */
+const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwItefdgryxNZc9WUrjr2vmvYc4_HlTo5upVQyErRXDi6Qz8YiI5dm4ZO73ygbWhhL0/exec';
+
+/* ═══════════════════════════════════════════════════════════
    STATE & CONFIG
 ═══════════════════════════════════════════════════════════ */
 const st = {
+  sessionId: 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+  mik: '',
   name: '', surname: '', age: null, gender: null, device: 'pc',
   date: new Date().toLocaleDateString('uk-UA'),
-  slide: 0, // 0..7 (8 slides), 8 = final
+  slide: 0,
   revealed: false,
-  mood: 'open', // 'open' | 'shy'
+  mood: 'open',
   tags: { err: 0, hint: 0, focus: 0, shy: 0 },
   slideTags: {},
   softOn: false,
@@ -461,6 +493,90 @@ const G4 = { robot: [4,1], batt: [1,4], walls: [[3,2],[2,3]] };
 const GT3 = { robot: [4,1], batt: [1,4], walls: [[2,2]] };
 const PROG3 = ['U','U','U','D','R','R'], PROG3_ERR = 3, PROG3_FIX = 'R';
 const ARR = { U:'↑', D:'↓', L:'←', R:'→' };
+
+/* ═══════════════════════════════════════════════════════════
+   SMART LINK ENCODE / DECODE & GOOGLE SHEETS SYNC
+═══════════════════════════════════════════════════════════ */
+function encodePdfState(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodePdfState(str) {
+  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function buildSmartLink() {
+  const payload = {
+    n: st.name, s: st.surname, a: st.age, g: st.gender, d: st.date,
+    p: st.pct, k: st.mainKey, ad: st.artDevice,
+    so: st.softOn ? 1 : 0, ss: st.softStartMode ? 1 : 0,
+    ct: st.conflictType, t: st.tags
+  };
+  return window.location.origin + window.location.pathname + '?pdf=' + encodePdfState(payload);
+}
+function copySmartLink() {
+  const link = buildSmartLink();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => alert('✅ Розумне посилання скопійовано! За ним завжди можна відкрити профіль та зберегти PDF.'));
+  } else {
+    prompt('Скопіюйте розумне посилання:', link);
+  }
+}
+
+async function syncToSheet() {
+  const pill = document.getElementById('sheetStatusPill');
+  if (!SHEET_WEBHOOK_URL) {
+    if (pill) { pill.style.display = 'inline-flex'; pill.textContent = '⚙️ Таблиця ще не підключена'; }
+    return;
+  }
+  if (pill) { pill.style.display = 'inline-flex'; pill.textContent = '☁️ Зберігаємо в таблицю…'; }
+
+  const devMap = { pc: 'Є ПК / ноут', buy: 'Готові придбати', tablet: 'Тільки планшет' };
+  const tagParts = [];
+  if (st.tags.err) tagParts.push(`боїться помилки: ${st.tags.err}`);
+  if (st.tags.hint) tagParts.push(`чекає підказки: ${st.tags.hint}`);
+  if (st.tags.focus) tagParts.push(`фокус: ${st.tags.focus}`);
+  if (st.tags.shy) tagParts.push(`соромиться: ${st.tags.shy}`);
+
+  const rowPayload = {
+    sessionId: st.sessionId,
+    timestamp: new Date().toLocaleString('uk-UA'),
+    mik: st.mik || '—',
+    fullName: `${st.name} ${st.surname}`,
+    age: st.age,
+    device: devMap[st.device] || st.device,
+    algo: st.pct.algo,
+    spat: st.pct.spat,
+    vis: st.pct.vis,
+    cre: st.pct.cre,
+    it: st.pct.it,
+    art: st.pct.art,
+    interest: st.interest ? getCourseTitle(st.interest, false) : '—',
+    crmCourse: getCourseTitle(st.mainKey, true),
+    softStart: st.softStartMode,
+    softSkills: st.softOn,
+    tagsText: tagParts.join(', ') || '—',
+    pdfLink: buildSmartLink()
+  };
+
+  try {
+    await fetch(SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(rowPayload)
+    });
+    if (pill) pill.textContent = '☁️ Збережено в таблицю';
+  } catch (e) {
+    if (pill) pill.textContent = '⚠️ Помилка запису в таблицю';
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════
    UKRAINIAN GENDER & DECLENSION HELPERS
@@ -587,14 +703,19 @@ function pickDev(d, el) {
 }
 
 function startSession(openWin) {
+  const mikVal = document.getElementById('inMik').value.trim();
   const n = document.getElementById('inName').value.trim();
   const s = document.getElementById('inSurname').value.trim();
   let ok = true;
+  if (!mikVal) { document.getElementById('errMik').classList.add('on'); ok = false; } else document.getElementById('errMik').classList.remove('on');
   if (!n) { document.getElementById('errName').classList.add('on'); ok = false; } else document.getElementById('errName').classList.remove('on');
   if (!s) { document.getElementById('errSurname').classList.add('on'); ok = false; } else document.getElementById('errSurname').classList.remove('on');
   if (!st.age) { document.getElementById('errAge').classList.add('on'); ok = false; } else document.getElementById('errAge').classList.remove('on');
   if (!st.gender) { document.getElementById('errGender').classList.add('on'); ok = false; } else document.getElementById('errGender').classList.remove('on');
   if (!ok) return;
+
+  st.mik = mikVal;
+  try { localStorage.setItem('goiteens_mik_name', mikVal); } catch(e){}
 
   st.name = n; st.surname = s;
   const devLbl = st.device === 'pc' ? 'ПК' : st.device === 'buy' ? 'Готові купити' : 'Тільки планшет';
@@ -653,7 +774,7 @@ function syncClient() {
     html = `<div class="wait-screen"><div class="spinner"></div><h2 class="t-h2">Готуємо персональний digital-профіль ${fullGenitiveName()}…</h2><p class="t-p">Ще кілька секунд — аналізуємо твої сильні сторони та підбираємо найкращий напрям!</p></div>`;
   } else {
     pct = 100;
-    html = buildClientProfileHTML();
+    html = buildClientProfileHTML(true);
   }
 
   if (splitOn) document.getElementById('splitBody').innerHTML = html;
@@ -874,7 +995,6 @@ function buildGrid(id, robot, batt, walls) {
 function mv(p, cmd){ let [r,c]=p; if(cmd==='U')r--; else if(cmd==='D')r++; else if(cmd==='L')c--; else c++; return [r,c]; }
 function setCell(id,r,c,cls,txt){ const e=document.getElementById(`${id}-${r}-${c}`); if(e){ e.className='cell '+cls; e.textContent=txt; } }
 
-// Task 1: Robot 4x4
 function addC4(d){ if(st.run4)return; st.cmds4.push(d); renderCmds4(); syncClient(); }
 function clearC4(){ st.cmds4=[]; buildGrid('grid4',G4.robot,G4.batt,G4.walls); renderCmds4(); const f=document.getElementById('fb1'); if(f)f.className='fb'; syncClient(); }
 function renderCmds4(){ const e=document.getElementById('cmds4'); if(e) e.innerHTML = st.cmds4.length ? st.cmds4.map(c=>`<span>${ARR[c]}</span>`).join(' ') : '<span style="font-size:12px;color:var(--muted)">Програма порожня…</span>'; }
@@ -903,7 +1023,6 @@ async function runG4(){
   st.run4=false;
 }
 
-// Task 2: Rotation 90°
 const ROT_O=[[1,0,0,0],[1,0,0,0],[1,1,1,0],[0,0,0,0]];
 const ROT_OPTS=[
   {l:'Варіант А',g:[[0,1,1,1],[0,1,0,0],[0,1,0,0],[0,0,0,0]],ok:true},
@@ -928,7 +1047,6 @@ function pickRot(i){
   }
 }
 
-// Task 3: Game Cover
 const COV_R=[
   {id:'hero',l:'👁️ Добре видно головного героя',g:true},
   {id:'title',l:'📝 Легко прочитати назву гри',g:true},
@@ -951,7 +1069,6 @@ function scoreCovers(){
   st.sc.vis1 = (st.covSel==='B'&&gCnt>=2&&!bad)?3:(st.covSel==='B')?2:(gCnt>=1?1:0);
 }
 
-// Task 4: Bug in Robot
 function buildBugSeq(){
   document.getElementById('progSeq').innerHTML = PROG3.map((c,i)=>`<div class="prog-cmd ${st.bugFixed&&i===PROG3_ERR?'fixed':st.bugSelIdx===i?'sel-err':''}" id="pc-${i}" onclick="selBug(${i})">${st.bugFixed&&i===PROG3_ERR?ARR[PROG3_FIX]:ARR[c]}</div>`).join('');
 }
@@ -993,7 +1110,6 @@ async function runBugAnim(){
   st.bugRunning=false;
 }
 
-// Task 5: Style Mismatch
 const STYLE_IT=[
   {id:'h',em:'🏚️',l:'Будиночок на дереві',w:false},{id:'m',em:'🍄',l:'Сяючий гриб',w:false},
   {id:'c',em:'💎',l:'Кристалічний ліхтар',w:false},{id:'b',em:'🌉',l:'Місток',w:false},
@@ -1013,7 +1129,6 @@ function pickStyle(i){
   }
 }
 
-// Task 6: Chasm
 const CHASM_IT=[
   {id:'br',em:'🧱',l:'Міст із блоків',ok:true},{id:'jp',em:'🚀',l:'Реактивний ранець',ok:true},
   {id:'rp',em:'🪢',l:'Мотузка',ok:true},{id:'tp',em:'🌀',l:'Телепорт',ok:true},
@@ -1036,7 +1151,6 @@ function scoreChasm(){
   st.sc.cr1 = g>=3?3:g===2?2:g===1?1:0;
 }
 
-// Task 7: Dynamic Interests (filtered by Age + Device)
 function buildInterests(){
   const all = [
     {k:'scratch', em:'🐱', l:'Мультфільми та ігри з блоків', ages:[8], devs:['pc','buy','tablet']},
@@ -1066,7 +1180,7 @@ const COURSE_META = {
 };
 
 function getCourseTitle(k, isCrm) {
-  const m = COURSE_META[k];
+  const m = COURSE_META[k] || COURSE_META.minecraft;
   const v = isCrm ? m.crm : m.clean;
   return typeof v === 'function' ? v() : v;
 }
@@ -1159,7 +1273,7 @@ function renderFinalMik() {
   document.getElementById('softChk').textContent = st.softOn ? '✓' : '';
   document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
 
-  document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML();
+  document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML(true);
 }
 
 function setArtDevice(d) {
@@ -1167,17 +1281,18 @@ function setArtDevice(d) {
   document.getElementById('art-ipad').classList.toggle('sel', d==='ipad');
   document.getElementById('art-android').classList.toggle('sel', d==='android');
   renderFinalMik();
-  if (st.revealed) syncClient();
+  if (st.revealed) { syncClient(); syncToSheet(); }
 }
 function toggleSoftSkills() {
   st.softOn = !st.softOn;
   renderFinalMik();
-  if (st.revealed) syncClient();
+  if (st.revealed) { syncClient(); syncToSheet(); }
 }
 function revealToClient() {
   st.revealed = true;
   renderFinalMik();
   syncClient();
+  syncToSheet();
 }
 function openDemoPractice() {
   alert(`Відкриваємо веб-демо практику для курсу «${getCourseTitle(st.mainKey, false)}».\n(Сюди підставимо пряме посилання на ваш веб-симулятор).`);
@@ -1189,9 +1304,9 @@ function lvlMeta(p) {
   return { lbl:'Початковий (старт з нуля)', cls:'low', w:24 };
 }
 
-function buildClientProfileHTML() {
+function buildClientProfileHTML(showNextBanner) {
   const cTitle = getCourseTitle(st.mainKey, false);
-  const cDesc = COURSE_META[st.mainKey].desc;
+  const cDesc = (COURSE_META[st.mainKey] || COURSE_META.minecraft).desc;
   const genFirst = declineFirstName(st.name);
   const pron = gForm('він', 'вона');
   const pronDat = gForm('йому', 'їй');
@@ -1235,6 +1350,19 @@ function buildClientProfileHTML() {
     ? `<div class="cp-comp urgent"><h3>🚀 Рекомендований крок перед стартом (безкоштовно в LMS)</h3><p><b>«Комп'ютерна грамотність: впевнений старт»</b> (8 коротких відеоуроків). Щоб ${st.name} ${gForm('почувався','почувалась')} впевнено вже з першого заняття, ми наполегливо рекомендуємо пройти цей підготовчий курс до початку основної програми.</p></div>`
     : `<div class="cp-comp"><h3>🎁 Подарунок до навчання: «Комп'ютерна грамотність: впевнений старт»</h3><p>Безкоштовний асинхронний курс у LMS (8 коротких уроків), який доступний усім нашим учням — допоможе ${pronDat} ще легше орієнтуватися в браузері, Google Meet та на навчальній платформі.</p></div>`;
 
+  const nextBanner = showNextBanner ? `
+    <div class="cp-next no-print">
+      <div class="cp-next-steps">
+        <span class="step-done">✅ 1. Діагностика</span>
+        <span class="step-arr">→</span>
+        <span class="step-now">🚀 2. Практика (зараз!)</span>
+      </div>
+      <div class="cp-next-txt">
+        <strong>🎮 Етап 1 пройдено! Час спробувати на практиці</strong>
+        <span>Зараз ми перейдемо до практичної частини, де ${st.name} спробує себе у напрямі <b>${cTitle}</b> та зробить свій перший крок у створенні проєкту!</span>
+      </div>
+    </div>` : '';
+
   return `<div class="cp-wrap">
     <div class="cp-hero">
       <div>
@@ -1273,28 +1401,54 @@ function buildClientProfileHTML() {
       ${st.softOn ? `<div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div>` : ''}
       ${compBlock}
     </div>
-
-    <div class="cp-next no-print">
-      <div class="cp-next-steps">
-        <span class="step-done">✅ 1. Діагностика</span>
-        <span class="step-arr">→</span>
-        <span class="step-now">🚀 2. Практика (зараз!)</span>
-      </div>
-      <div class="cp-next-txt">
-        <strong>🎮 Етап 1 пройдено! Час спробувати на практиці</strong>
-        <span>Зараз ми перейдемо до практичної частини, де ${st.name} спробує себе у напрямі <b>${cTitle}</b> та зробить свій перший крок у створенні проєкту!</span>
-      </div>
-    </div>
+    ${nextBanner}
   </div>`;
 }
 
 function savePDF() {
   const orig = document.title;
   document.title = `GoITeens — Профіль ${st.name} ${st.surname}`;
-  document.getElementById('print-root').innerHTML = buildClientProfileHTML();
+  document.getElementById('print-root').innerHTML = buildClientProfileHTML(false);
   window.print();
   setTimeout(() => { document.title = orig; }, 1500);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   INIT: CHECK SMART LINK (?pdf=...) OR LOAD SAVED MIK NAME
+═══════════════════════════════════════════════════════════ */
+(function initApp() {
+  const params = new URLSearchParams(window.location.search);
+  const pdfParam = params.get('pdf');
+  if (pdfParam) {
+    try {
+      const d = decodePdfState(pdfParam);
+      st.name = d.n || '';
+      st.surname = d.s || '';
+      st.age = d.a || 9;
+      st.gender = d.g || 'f';
+      st.date = d.d || st.date;
+      st.pct = d.p || st.pct;
+      st.mainKey = d.k || 'minecraft';
+      st.artDevice = d.ad || 'ipad';
+      st.softOn = !!d.so;
+      st.softStartMode = !!d.ss;
+      st.conflictType = d.ct || 'ok';
+      st.tags = d.t || { err:0, hint:0, focus:0, shy:0 };
+
+      document.getElementById('topbarTitle').textContent = 'Архів профілю';
+      document.getElementById('topbarActions').style.display = 'none';
+      document.getElementById('archiveProfileBody').innerHTML = buildClientProfileHTML(false);
+      showState('st-archive');
+      return;
+    } catch (e) {
+      console.error('Invalid PDF link', e);
+    }
+  }
+  try {
+    const savedMik = localStorage.getItem('goiteens_mik_name');
+    if (savedMik) document.getElementById('inMik').value = savedMik;
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
