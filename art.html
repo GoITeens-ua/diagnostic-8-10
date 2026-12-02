@@ -50,12 +50,33 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 .pin-input:focus{border-color:var(--navy)}
 .pin-err{color:var(--err);font-size:13px;font-weight:600;min-height:20px;margin-bottom:10px}
 
+/* ── SAVE MODAL (IPAD / TABLET GALLERY) ── */
+#saveModal{
+  display:none;position:fixed;inset:0;z-index:800;background:rgba(15,18,28,.82);
+  backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px
+}
+#saveModal.on{display:flex}
+.save-card{
+  background:#fff;color:#1A1A1A;border-radius:20px;padding:24px;max-width:430px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:12px
+}
+.save-card h2{font-size:20px;color:var(--navy)}
+.save-preview{
+  width:240px;height:240px;border-radius:12px;border:2px solid #E2E8F0;object-fit:contain;background:#fff;
+  -webkit-touch-callout:default!important;user-select:auto;-webkit-user-select:auto
+}
+.save-tip{
+  font-size:12.5px;color:#475569;line-height:1.45;background:#F1F5F9;padding:10px 12px;border-radius:10px;width:100%
+}
+.save-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+
 /* ── BUTTONS ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr);white-space:nowrap}
 .btn-y{background:var(--y);color:#111}.btn-y:hover{background:#eeb81e}
 .btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#5e911f}
 .btn-dark{background:var(--panel2);color:var(--tx);border:1.5px solid var(--brd)}.btn-dark:hover{border-color:#64748B}
 .btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-light{background:#E2E8F0;color:#1E293B}.btn-light:hover{background:#CBD5E1}
 .btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
 
 /* ── MAIN LAYOUT ── */
@@ -102,23 +123,65 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 /* Workspace */
 .workspace{flex:1;display:flex;min-height:0;position:relative}
 
-/* Left sidebar: Brush size + Opacity + Colors */
+/* Left sidebar: Touch-friendly Brush size + Opacity + Colors */
 .left-dock{
-  width:74px;background:var(--panel);border-right:1.5px solid var(--brd);
-  display:flex;flex-direction:column;align-items:center;padding:12px 6px;gap:12px;flex-shrink:0;overflow-y:auto
+  width:118px;background:var(--panel);border-right:1.5px solid var(--brd);
+  display:flex;flex-direction:column;align-items:center;padding:10px 8px;gap:12px;flex-shrink:0;overflow-y:auto
 }
-.slider-box{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
-.slider-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;text-align:center}
-.slider-val{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--y);font-weight:700}
-input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
+.ctrl-card{
+  width:100%;background:var(--panel2);border:1px solid var(--brd);border-radius:11px;
+  padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px
+}
+.ctrl-hdr{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px}
+.slider-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.slider-val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--y);font-weight:800}
 
-.palette{display:grid;grid-template-columns:repeat(2,24px);gap:6px;margin-top:4px}
-.swatch{
-  width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.25);transition:var(--tr)
+.step-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.adj-btn{
+  background:#1D2028;color:#fff;border:1.5px solid var(--brd);border-radius:8px;
+  height:30px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tr)
 }
-.swatch:hover{transform:scale(1.12)}
-.swatch.active{border-color:#fff;box-shadow:0 0 0 2.5px var(--accent)}
-.color-picker-wrap{width:34px;height:26px;border-radius:7px;overflow:hidden;border:2px solid var(--brd);margin-top:2px}
+.adj-btn:hover,.adj-btn:active{background:var(--accent);border-color:#93C5FD}
+
+.preset-row{display:flex;gap:4px;width:100%}
+.preset-btn{
+  flex:1;background:#1D2028;color:var(--muted);border:1.5px solid var(--brd);border-radius:7px;
+  padding:4px 2px;font-size:11px;font-weight:700;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:var(--tr)
+}
+.preset-btn.active{background:var(--y);color:#111;border-color:var(--y)}
+
+input[type=range].t-range{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
+  background:#14161C;outline:none;cursor:pointer;margin:4px 0
+}
+input[type=range].t-range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--y);border:2.5px solid #111;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer
+}
+input[type=range].t-range::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:var(--y);border:2.5px solid #111;cursor:pointer
+}
+
+/* Floating Brush Preview HUD (never covered by finger on iPad) */
+#brushHud{
+  display:none;position:absolute;top:16px;left:132px;z-index:60;
+  background:rgba(17,24,39,.94);border:2px solid var(--y);border-radius:16px;
+  padding:10px 16px;align-items:center;gap:12px;pointer-events:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.55)
+}
+#brushHud.on{display:flex}
+.hud-dot-wrap{width:54px;height:54px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hudDot{border-radius:50%;background:#111}
+.hud-txt{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:800;color:var(--y)}
+.hud-sub{font-size:11px;color:#D1D5DB;font-weight:600}
+
+.palette{display:grid;grid-template-columns:repeat(2,32px);gap:7px;margin-top:2px}
+.swatch{
+  width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.28);transition:var(--tr)
+}
+.swatch:hover{transform:scale(1.1)}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 3px var(--accent)}
+.color-picker-wrap{width:68px;height:30px;border-radius:8px;overflow:hidden;border:2px solid var(--brd);margin-top:2px}
 .color-picker-wrap input{width:150%;height:150%;margin:-25%;border:none;cursor:pointer}
 
 /* Center Canvas Stage */
@@ -158,7 +221,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
 .move-sep{width:1px;height:22px;background:var(--brd);margin:0 4px}
 .mb-btn{
   background:var(--panel2);color:#fff;border:1.5px solid var(--brd);border-radius:8px;
-  padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr)
+  padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--tr)
 }
 .mb-btn:hover{background:var(--accent);border-color:#93C5FD}
 .mb-btn:active{transform:scale(.95)}
@@ -244,6 +307,22 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
   </div>
 </div>
 
+<!-- ═══ SAVE TO GALLERY MODAL (IPAD / TABLET) ═══ -->
+<div id="saveModal" onclick="if(event.target===this)closeSaveModal()">
+  <div class="save-card">
+    <h2>🎉 Твоя Жужа готова!</h2>
+    <img id="savePreviewImg" class="save-preview" src="" alt="Жужа">
+    <div class="save-tip">
+      💡 <strong>Щоб зберегти в Галерею (Фото):</strong> натисни зелену кнопку нижче → обери <strong>«Зберегти зображення»</strong> (або просто затисни малюнок пальцем → «Зберегти у Фото»).
+    </div>
+    <div class="save-btns">
+      <button class="btn btn-ok" style="padding:12px;font-size:14px" id="btnNativeShare" onclick="shareToGallery()">📸 Зберегти в Галерею</button>
+      <button class="btn btn-light" style="padding:10px" onclick="forceFileDownload()">💾 Завантажити як файл PNG</button>
+      <button class="btn btn-light" style="padding:8px;font-size:12px" onclick="closeSaveModal()">Закрити</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ MAIN STUDIO APP ═══ -->
 <div id="appRoot">
   <div class="topbar">
@@ -263,7 +342,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
     </div>
 
     <div class="tb-right">
-      <button class="btn btn-ok btn-sm" onclick="downloadPNG()">💾 Зберегти PNG</button>
+      <button class="btn btn-ok btn-sm" onclick="handleSaveClick()">💾 Зберегти PNG</button>
     </div>
   </div>
 
@@ -274,21 +353,54 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
   </div>
 
   <div class="workspace">
-    <!-- Left Dock: Size, Opacity, Colors -->
+    <!-- Floating Brush HUD (visible while adjusting size/opacity) -->
+    <div id="brushHud">
+      <div class="hud-dot-wrap"><div id="hudDot"></div></div>
+      <div>
+        <div class="hud-txt" id="hudVal">14px</div>
+        <div class="hud-sub" id="hudSub">Прозорість 100%</div>
+      </div>
+    </div>
+
+    <!-- Left Dock: Touch-friendly Size, Opacity, Colors -->
     <div class="left-dock">
-      <div class="slider-box">
-        <span class="slider-lbl">Розмір</span>
-        <input type="range" class="v-range" id="sizeRange" min="2" max="70" value="14" oninput="updateBrushUI()">
-        <span class="slider-val" id="sizeVal">14px</span>
+      <!-- Brush Size Control -->
+      <div class="ctrl-card">
+        <div class="ctrl-hdr">
+          <span class="slider-lbl">Розмір</span>
+          <span class="slider-val" id="sizeVal">14px</span>
+        </div>
+        <div class="step-row">
+          <button class="adj-btn" onclick="nudgeSize(-2)" title="Менше">−</button>
+          <button class="adj-btn" onclick="nudgeSize(2)" title="Більше">+</button>
+        </div>
+        <input type="range" class="t-range" id="sizeRange" min="2" max="70" value="14" oninput="onSizeInput(this.value)">
+        <div class="preset-row">
+          <button class="preset-btn" id="sp-6" onclick="setBrushSize(6)">6</button>
+          <button class="preset-btn" id="sp-16" onclick="setBrushSize(16)">16</button>
+          <button class="preset-btn" id="sp-36" onclick="setBrushSize(36)">36</button>
+        </div>
       </div>
 
-      <div class="slider-box">
-        <span class="slider-lbl">Прозор.</span>
-        <input type="range" class="v-range" id="alphaRange" min="15" max="100" value="100" oninput="updateBrushUI()">
-        <span class="slider-val" id="alphaVal">100%</span>
+      <!-- Opacity Control -->
+      <div class="ctrl-card">
+        <div class="ctrl-hdr">
+          <span class="slider-lbl">Прозор.</span>
+          <span class="slider-val" id="alphaVal">100%</span>
+        </div>
+        <div class="step-row">
+          <button class="adj-btn" onclick="nudgeAlpha(-5)" title="Прозоріше">−</button>
+          <button class="adj-btn" onclick="nudgeAlpha(5)" title="Щільніше">+</button>
+        </div>
+        <input type="range" class="t-range" id="alphaRange" min="15" max="100" value="100" oninput="onAlphaInput(this.value)">
+        <div class="preset-row">
+          <button class="preset-btn" id="ap-75" onclick="setBrushAlpha(75)">75%</button>
+          <button class="preset-btn active" id="ap-100" onclick="setBrushAlpha(100)">100%</button>
+        </div>
       </div>
 
-      <div class="slider-lbl" style="margin-top:4px">Колір</div>
+      <!-- Colors -->
+      <div class="slider-lbl">Колір</div>
       <div class="palette" id="palette"></div>
       <div class="color-picker-wrap" title="Обрати будь-який колір">
         <input type="color" id="customColor" value="#FFE600" oninput="setColor(this.value)">
@@ -563,8 +675,8 @@ const STEPS = [
   },
   {
     title: '2. Смужки (Alpha Lock)',
-    shortHint: 'Увімкни 🔒 Alpha Lock на Шарі 1, обери чорний пензель (~35px) і намалюй 2 смужки!',
-    say: '«Тепер магія цифрового малювання! Натисни праворуч кнопку "Alpha Lock" (замочок) — вона не дасть фарбі вилізти за край бджілки. Візьми чорний пензель, збільш розмір і проведи 2 смужки!»',
+    shortHint: 'Увімкни 🔒 Alpha Lock на Шарі 1, обери чорний пензель (кнопка 36) і намалюй 2 смужки!',
+    say: '«Тепер магія цифрового малювання! Натисни праворуч кнопку "Alpha Lock" (замочок) — вона не дасть фарбі вилізти за край бджілки. Візьми чорний пензель, натисни ліворуч розмір 36 і проведи 2 смужки!»',
     watch: 'Це головний "вау-момент" уроку: дитина бачить, що смужки самі обрізаються рівно по контуру тіла.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b1"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b1)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g></svg>'
   },
@@ -577,22 +689,22 @@ const STEPS = [
   },
   {
     title: '4. Вусики й жало',
-    shortHint: 'Створи "+ Шар" для вусиків (чорний пензель 6px) та окремий шар для трикутного жала зліва.',
-    say: '«Супер! Тепер додамо новий шар, зменшимо чорний пензель і намалюємо милі вусики-завитки зверху та маленьке жало зліва позаду бджілки!»',
+    shortHint: 'Створи "+ Шар" для вусиків (чорний пензель, кнопка 6) та окремий шар для трикутного жала зліва.',
+    say: '«Супер! Тепер додамо новий шар, натиснемо ліворуч розмір 6 і намалюємо милі вусики-завитки зверху та маленьке жало зліва позаду бджілки!»',
     watch: 'Можна показати стрілочку ⬇️ на шарі, щоб сховати шар із жалом під тіло — точно як у Procreate.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b3"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b3)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/></svg>'
   },
   {
     title: '5. Щічки й крильця',
-    shortHint: 'Намалюй рожеві щічки, усмішку та блакитні крильця (Прозор. ~75%). Нахили їх через ✋ Рухати → ↺/↻!',
-    say: '«Залишились наймиліші деталі! Додай рожеві щічки, маленьку усмішку. Для крилець створи новий шар, візьми блакитний колір, зменш прозорість, намалюй еліпс і нахили його кнопками ↺ / ↻ в інструменті "Рухати"!»',
+    shortHint: 'Намалюй рожеві щічки, усмішку та блакитні крильця (кнопка 75% прозорості). Нахили їх через ✋ Рухати → ↺/↻!',
+    say: '«Залишились наймиліші деталі! Додай рожеві щічки, маленьку усмішку. Для крилець створи новий шар, візьми блакитний колір, натисни 75% прозорості, намалюй еліпс і нахили його кнопками ↺ / ↻ в інструменті "Рухати"!»',
     watch: 'Покажіть, як прозорість робить крильця легкими, а поворот (↺/↻) дозволяє красиво нахилити кожне крильце.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b4"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b4)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><ellipse cx="42" cy="28" rx="14" ry="9" transform="rotate(20 42 28)" fill="#60A5FA" opacity=".82"/><ellipse cx="54" cy="25" rx="13" ry="8" transform="rotate(-35 54 25)" fill="#93C5FD" opacity=".82"/><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/><ellipse cx="58" cy="59" rx="3.5" ry="2" fill="#F472B6"/><ellipse cx="77" cy="59" rx="3.5" ry="2" fill="#F472B6"/><path d="M65 59 Q68 63 71 59" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'
   },
   {
     title: '6. Фінал (PNG)',
     shortHint: 'Натисни зелену кнопку 💾 Зберегти PNG у верхньому правому куті — забирай свою Жужу!',
-    say: '«Вау, яка крута Жужа вийшла! Натискай зелену кнопку "Зберегти PNG" зверху — і картинка збережеться тобі на пам\'ять. Як тобі процес? Уяви, що на курсі ми створюємо цілі серії стікерів та ілюстрацій!»',
+    say: '«Вау, яка крута Жужа вийшла! Натискай зелену кнопку "Зберегти PNG" зверху — і збережи картинку собі в Галерею на пам\'ять. Як тобі процес? Уяви, що на курсі ми створюємо цілі серії стікерів та ілюстрацій!»',
     watch: 'Ідеальний момент для переходу до презентації курсу та продажу батькам.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b5"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b5)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><ellipse cx="42" cy="28" rx="14" ry="9" transform="rotate(20 42 28)" fill="#60A5FA" opacity=".82"/><ellipse cx="54" cy="25" rx="13" ry="8" transform="rotate(-35 54 25)" fill="#93C5FD" opacity=".82"/><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/><ellipse cx="58" cy="59" rx="3.5" ry="2" fill="#F472B6"/><ellipse cx="77" cy="59" rx="3.5" ry="2" fill="#F472B6"/><path d="M65 59 Q68 63 71 59" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'
   }
@@ -660,13 +772,55 @@ function setColor(c) {
   document.getElementById('customColor').value = c;
   buildPalette();
 }
-function updateBrushUI() {
-  brushSize = parseInt(document.getElementById('sizeRange').value, 10);
-  const aPct = parseInt(document.getElementById('alphaRange').value, 10);
-  brushAlpha = aPct / 100;
-  document.getElementById('sizeVal').textContent = brushSize + 'px';
-  document.getElementById('alphaVal').textContent = aPct + '%';
+
+/* ── TOUCH-FRIENDLY SIZE & OPACITY CONTROLS + FLOATING HUD ── */
+function showBrushHud() {
+  const hud = document.getElementById('brushHud');
+  const dot = document.getElementById('hudDot');
+  const dPx = Math.max(4, Math.min(48, Math.round(brushSize * 0.72)));
+  dot.style.width = dPx + 'px';
+  dot.style.height = dPx + 'px';
+  dot.style.background = brushColor === '#FFFFFF' ? '#CBD5E1' : brushColor;
+  dot.style.opacity = brushAlpha;
+  document.getElementById('hudVal').textContent = brushSize + 'px';
+  document.getElementById('hudSub').textContent = 'Прозорість ' + Math.round(brushAlpha * 100) + '%';
+  hud.classList.add('on');
+  clearTimeout(window._hudT);
+  window._hudT = setTimeout(() => hud.classList.remove('on'), 1200);
 }
+function syncBrushControlsUI() {
+  document.getElementById('sizeRange').value = brushSize;
+  document.getElementById('sizeVal').textContent = brushSize + 'px';
+  const aPct = Math.round(brushAlpha * 100);
+  document.getElementById('alphaRange').value = aPct;
+  document.getElementById('alphaVal').textContent = aPct + '%';
+
+  [6, 16, 36].forEach(v => {
+    const b = document.getElementById('sp-' + v);
+    if (b) b.classList.toggle('active', brushSize === v);
+  });
+  [75, 100].forEach(v => {
+    const b = document.getElementById('ap-' + v);
+    if (b) b.classList.toggle('active', aPct === v);
+  });
+}
+function setBrushSize(v) {
+  brushSize = Math.max(2, Math.min(70, parseInt(v, 10) || 14));
+  syncBrushControlsUI();
+  showBrushHud();
+}
+function nudgeSize(delta) { setBrushSize(brushSize + delta); }
+function onSizeInput(v) { setBrushSize(v); }
+
+function setBrushAlpha(pct) {
+  const clamped = Math.max(15, Math.min(100, parseInt(pct, 10) || 100));
+  brushAlpha = clamped / 100;
+  syncBrushControlsUI();
+  showBrushHud();
+}
+function nudgeAlpha(delta) { setBrushAlpha(Math.round(brushAlpha * 100) + delta); }
+function onAlphaInput(v) { setBrushAlpha(v); }
+
 function setTool(t) {
   currentTool = t;
   document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
@@ -888,7 +1042,6 @@ function floodFill(ctx, startX, startY, fillHex, alphaFloat, alphaLock) {
     if (y < SIZE-1 && !visited[p+SIZE] && match((p+SIZE)*4)) { visited[p+SIZE]=1; queue[tail++]=p+SIZE; }
   }
 
-  // Expand filled region by 2px into anti-aliased boundary pixels to remove white halo
   const expandOnce = (fromVal, toVal, strictEdge) => {
     for (let y = 1; y < SIZE - 1; y++) {
       const row = y * SIZE;
@@ -1039,18 +1192,62 @@ function drawEllipseShape(ctx, x1, y1, x2, y2, alphaLock) {
   ctx.restore();
 }
 
-function downloadPNG() {
+/* ── SAVE PNG: GALLERY SHARE ON IPAD/TABLET, DIRECT DOWNLOAD ON PC ── */
+let lastExportDataUrl = '';
+
+function isTouchTablet() {
+  return /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function handleSaveClick() {
   if (!viewingStudentLive) composite();
+  lastExportDataUrl = mainCanvas.toDataURL('image/png');
+  if (isTouchTablet()) {
+    document.getElementById('savePreviewImg').src = lastExportDataUrl;
+    document.getElementById('btnNativeShare').style.display = navigator.share ? 'inline-flex' : 'none';
+    document.getElementById('saveModal').classList.add('on');
+  } else {
+    forceFileDownload();
+  }
+}
+
+function closeSaveModal() {
+  document.getElementById('saveModal').classList.remove('on');
+}
+
+async function shareToGallery() {
+  try {
+    const blob = await new Promise(res => mainCanvas.toBlob(res, 'image/png'));
+    const file = new File([blob], 'GoITeens_Zhuzha.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Моя Жужа — GoITeens' });
+      showToast('🎉 Готово!');
+    } else {
+      showToast('Затисни картинку пальцем → «Зберегти у Фото»');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      showToast('Затисни картинку пальцем → «Зберегти у Фото»');
+    }
+  }
+}
+
+function forceFileDownload() {
+  if (!lastExportDataUrl) {
+    if (!viewingStudentLive) composite();
+    lastExportDataUrl = mainCanvas.toDataURL('image/png');
+  }
   const a = document.createElement('a');
   a.download = 'GoITeens_Zhuzha.png';
-  a.href = mainCanvas.toDataURL('image/png');
+  a.href = lastExportDataUrl;
   a.click();
   showToast('🎉 Малюнок Жужі збережено!');
 }
 
 /* ── INIT APP ── */
 buildPalette();
-updateBrushUI();
+syncBrushControlsUI();
 addLayer('Шар 1 (Тіло)');
 renderStepUI();
 initAccess();
