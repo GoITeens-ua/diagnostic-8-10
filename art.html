@@ -6,6 +6,7 @@
 <title>GoITeens — Веб-практика · Малювання «Жужа»</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -69,6 +70,12 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 .tb-left{display:flex;align-items:center;gap:10px}
 .logo-pill{background:var(--y);color:#000;font-weight:800;padding:3px 9px;border-radius:7px;font-size:12.5px}
 .tb-title{font-weight:700;font-size:14px;color:#fff}
+.sync-pill{
+  display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;
+  background:rgba(112,168,40,.18);color:#A3E635;border:1px solid #4D7C0F
+}
+.sync-pill.on{display:inline-flex}
+.sync-pill.wait{background:rgba(254,200,48,.15);color:#FDE047;border-color:#A16207}
 .tb-tools{display:flex;align-items:center;gap:6px}
 .tool-btn{
   background:var(--panel2);color:var(--tx);border:1.5px solid transparent;border-radius:9px;
@@ -125,6 +132,12 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
   background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.55);overflow:hidden;touch-action:none
 }
 #mainCanvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.live-badge-canvas{
+  display:none;position:absolute;top:10px;right:10px;background:rgba(22,163,74,.92);color:#fff;
+  padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;z-index:12;
+  box-shadow:0 4px 12px rgba(0,0,0,.35)
+}
+.live-badge-canvas.on{display:inline-flex;align-items:center;gap:5px}
 .ref-float{
   position:absolute;top:12px;left:12px;background:rgba(24,26,32,.88);border:1.5px solid var(--brd);
   border-radius:12px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -135,7 +148,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
 
 /* Right sidebar: Layers + MIK Panel */
 .right-dock{
-  width:270px;background:var(--panel);border-left:1.5px solid var(--brd);
+  width:276px;background:var(--panel);border-left:1.5px solid var(--brd);
   display:flex;flex-direction:column;flex-shrink:0;min-height:0
 }
 .dock-tabs{display:flex;border-bottom:1.5px solid var(--brd)}
@@ -175,6 +188,11 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
 }
 .mik-pin-row{display:flex;align-items:center;justify-content:space-between}
 .mik-pin-code{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:800;color:var(--y);letter-spacing:3px}
+.mik-conn-status{
+  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;text-align:center;
+  background:rgba(0,0,0,.28);color:#FDE047
+}
+.mik-conn-status.live{background:rgba(22,163,74,.28);color:#86EFAC;border:1px solid #22C55E}
 .mik-say{background:#FFF5D0;color:#2D1B00;border-left:4px solid var(--y);border-radius:0 9px 9px 0;padding:10px;font-size:12.5px;line-height:1.45;font-weight:600}
 .mik-watch{background:var(--panel2);border:1px solid var(--brd);border-radius:9px;padding:9px;font-size:12px;line-height:1.45;color:#D1D5DB}
 .mik-step-nav{display:flex;gap:6px;margin-top:4px}
@@ -216,6 +234,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
     <div class="tb-left">
       <span class="logo-pill">GoITeens</span>
       <span class="tb-title">🎨 Малювання: Жужа</span>
+      <span class="sync-pill" id="studentSyncPill">🟢 Зв'язок з викладачем</span>
     </div>
 
     <div class="tb-tools">
@@ -267,6 +286,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
         <div id="refSvgWrap"></div>
       </div>
       <div class="canvas-frame" id="canvasFrame">
+        <div class="live-badge-canvas" id="liveBadgeCanvas">🔴 Екран учня LIVE</div>
         <canvas id="mainCanvas" width="800" height="800"></canvas>
       </div>
     </div>
@@ -304,6 +324,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
             <span style="font-size:11px;font-weight:700;color:#BFDBFE">PIN-КОД (діє 2 год):</span>
             <span class="mik-pin-code" id="mikPinDisplay">----</span>
           </div>
+          <div class="mik-conn-status" id="mikConnStatus">⏳ Створюємо кімнату…</div>
           <button class="btn btn-y btn-sm" style="width:100%" onclick="copyStudentLink()">📋 Скопіювати посилання для учня</button>
         </div>
 
@@ -324,7 +345,7 @@ input[type=range].v-range{width:56px;accent-color:var(--y);cursor:pointer}
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   1. DYNAMIC 2-HOUR PIN GENERATOR (NO SERVER NEEDED)
+   1. DYNAMIC 2-HOUR PIN + PEERJS LIVE SYNC
 ═══════════════════════════════════════════════════════════ */
 function getPinForHourOffset(offsetHours) {
   const d = new Date(Date.now() + offsetHours * 3600 * 1000);
@@ -340,6 +361,105 @@ function isValidPin(code) {
 
 const urlParams = new URLSearchParams(window.location.search);
 let isMikMode = urlParams.get('mode') === 'mik';
+let roomParam = urlParams.get('room') || '';
+
+let peer = null;
+let activeConn = null;
+let mikRoomId = '';
+let viewingStudentLive = false;
+let lastSyncTime = 0;
+
+function initMikPeer() {
+  if (typeof Peer === 'undefined') {
+    document.getElementById('mikConnStatus').textContent = '⚠️ PeerJS недоступний';
+    return;
+  }
+  const pin = getPinForHourOffset(0);
+  mikRoomId = 'goitart-' + pin + '-' + Math.random().toString(36).slice(2, 6);
+  peer = new Peer(mikRoomId);
+
+  peer.on('open', () => {
+    const stEl = document.getElementById('mikConnStatus');
+    stEl.textContent = '🟡 Очікуємо підключення учня…';
+    stEl.classList.remove('live');
+  });
+
+  peer.on('connection', (conn) => {
+    activeConn = conn;
+    conn.on('open', () => {
+      const stEl = document.getElementById('mikConnStatus');
+      stEl.textContent = '🟢 Учень підключений (LIVE)';
+      stEl.classList.add('live');
+      showToast('🎉 Учень підключився! Ви бачите його холст у реальному часі.');
+      // Send current step to student
+      conn.send({ type: 'step', step: curStep });
+    });
+
+    conn.on('data', (data) => {
+      if (data && data.type === 'canvas' && data.dataUrl) {
+        viewingStudentLive = true;
+        document.getElementById('liveBadgeCanvas').classList.add('on');
+        const img = new Image();
+        img.onload = () => {
+          mainCtx.clearRect(0, 0, SIZE, SIZE);
+          mainCtx.drawImage(img, 0, 0, SIZE, SIZE);
+        };
+        img.src = data.dataUrl;
+      }
+    });
+
+    conn.on('close', () => {
+      const stEl = document.getElementById('mikConnStatus');
+      stEl.textContent = '🟡 Учень відключився';
+      stEl.classList.remove('live');
+      document.getElementById('liveBadgeCanvas').classList.remove('on');
+      viewingStudentLive = false;
+    });
+  });
+
+  peer.on('error', (err) => {
+    console.warn('PeerJS MIK error:', err);
+  });
+}
+
+function initStudentPeer(targetRoomId) {
+  if (!targetRoomId || typeof Peer === 'undefined') return;
+  const pill = document.getElementById('studentSyncPill');
+  pill.className = 'sync-pill on wait';
+  pill.textContent = '🟡 Підключення до викладача…';
+
+  peer = new Peer();
+  peer.on('open', () => {
+    const conn = peer.connect(targetRoomId, { reliable: true });
+    activeConn = conn;
+    conn.on('open', () => {
+      pill.className = 'sync-pill on';
+      pill.textContent = '🟢 Зв\'язок з викладачем';
+      sendCanvasToMik(true);
+    });
+    conn.on('data', (data) => {
+      if (data && data.type === 'step' && typeof data.step === 'number') {
+        goStep(data.step, true);
+        showToast(`👉 Викладач перейшов на Крок ${data.step + 1}: ${STEPS[data.step].title}`);
+      }
+    });
+    conn.on('close', () => {
+      pill.className = 'sync-pill on wait';
+      pill.textContent = '🟡 Викладач відключився';
+    });
+  });
+}
+
+function sendCanvasToMik(force) {
+  if (isMikMode || !activeConn || !activeConn.open) return;
+  const now = Date.now();
+  if (!force && now - lastSyncTime < 220) return;
+  lastSyncTime = now;
+  try {
+    const dataUrl = mainCanvas.toDataURL('image/jpeg', 0.65);
+    activeConn.send({ type: 'canvas', dataUrl });
+  } catch (e) {}
+}
 
 function initAccess() {
   if (isMikMode) {
@@ -350,6 +470,7 @@ function initAccess() {
   if (urlPin) {
     if (isValidPin(urlPin)) {
       document.getElementById('pinGate').classList.remove('on');
+      if (roomParam) initStudentPeer(roomParam);
       return;
     } else {
       document.getElementById('pinSubtitle').textContent = 'Час дії цього посилання вичерпано. Попроси у викладача новий 4-значний код:';
@@ -363,6 +484,7 @@ function verifyPin() {
   if (isValidPin(val)) {
     document.getElementById('pinGate').classList.remove('on');
     showToast('🎉 Ласкаво просимо до майстерні GoITeens!');
+    if (roomParam) initStudentPeer(roomParam);
   } else {
     document.getElementById('pinErr').textContent = 'Невірний або застарілий код. Перевір цифри!';
   }
@@ -379,11 +501,13 @@ function activateMikUI() {
   document.getElementById('mikPinDisplay').textContent = getPinForHourOffset(0);
   switchDock('mik');
   renderStepUI();
+  initMikPeer();
 }
 
 function copyStudentLink() {
   const pin = getPinForHourOffset(0);
-  const link = window.location.origin + window.location.pathname + '?pin=' + pin;
+  const roomPart = mikRoomId ? ('&room=' + encodeURIComponent(mikRoomId)) : '';
+  const link = window.location.origin + window.location.pathname + '?pin=' + pin + roomPart;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(link).then(() => showToast(`✅ Посилання з кодом ${pin} скопійовано! Кидайте в чат Meet.`));
   } else {
@@ -396,7 +520,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3000);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -462,7 +586,13 @@ function renderStepUI() {
     document.getElementById('mikWatchBox').textContent = '👀 ' + s.watch;
   }
 }
-function goStep(i) { curStep = Math.max(0, Math.min(STEPS.length - 1, i)); renderStepUI(); }
+function goStep(i, fromRemote) {
+  curStep = Math.max(0, Math.min(STEPS.length - 1, i));
+  renderStepUI();
+  if (isMikMode && !fromRemote && activeConn && activeConn.open) {
+    activeConn.send({ type: 'step', step: curStep });
+  }
+}
 function changeStep(d) { goStep(curStep + d); }
 function switchDock(tab) {
   document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active'));
@@ -529,6 +659,7 @@ function addLayer(customName) {
   activeLayerIdx = activeLayerIdx + 1;
   renderLayersUI();
   composite();
+  sendCanvasToMik(true);
 }
 function duplicateActiveLayer() {
   const src = layers[activeLayerIdx];
@@ -540,6 +671,7 @@ function duplicateActiveLayer() {
   setTool('move');
   renderLayersUI();
   composite();
+  sendCanvasToMik(true);
   showToast('📋 Шар продубльовано! Потягни його інструментом ✋ Рухати.');
 }
 function toggleAlphaLock() {
@@ -554,6 +686,7 @@ function toggleLayerVis(idx, ev) {
   layers[idx].visible = !layers[idx].visible;
   renderLayersUI();
   composite();
+  sendCanvasToMik(true);
 }
 function moveLayerOrder(idx, dir, ev) {
   ev.stopPropagation();
@@ -564,6 +697,7 @@ function moveLayerOrder(idx, dir, ev) {
   if (activeLayerIdx === idx) activeLayerIdx = target;
   renderLayersUI();
   composite();
+  sendCanvasToMik(true);
 }
 function deleteLayer(idx, ev) {
   ev.stopPropagation();
@@ -572,6 +706,7 @@ function deleteLayer(idx, ev) {
   activeLayerIdx = Math.max(0, Math.min(activeLayerIdx, layers.length - 1));
   renderLayersUI();
   composite();
+  sendCanvasToMik(true);
 }
 
 function renderLayersUI() {
@@ -583,7 +718,6 @@ function renderLayersUI() {
     alBtn.style.background = ''; alBtn.style.color = ''; alBtn.textContent = '🔒 Alpha Lock';
   }
 
-  // Show top layer first in UI (like Procreate)
   const list = document.getElementById('layerList');
   let html = '';
   for (let i = layers.length - 1; i >= 0; i--) {
@@ -605,6 +739,7 @@ function renderLayersUI() {
 }
 
 function composite(previewFn) {
+  if (viewingStudentLive) return;
   mainCtx.clearRect(0, 0, SIZE, SIZE);
   mainCtx.fillStyle = '#FFFFFF';
   mainCtx.fillRect(0, 0, SIZE, SIZE);
@@ -629,6 +764,7 @@ function undo() {
     l.ctx.putImageData(snap.data, 0, 0);
     composite();
     renderLayersUI();
+    sendCanvasToMik(true);
   }
 }
 
@@ -681,6 +817,7 @@ function getPos(e) {
 }
 
 mainCanvas.addEventListener('pointerdown', (e) => {
+  if (viewingStudentLive) return;
   e.preventDefault();
   mainCanvas.setPointerCapture(e.pointerId);
   const l = layers[activeLayerIdx];
@@ -695,6 +832,7 @@ mainCanvas.addEventListener('pointerdown', (e) => {
     floodFill(l.ctx, p.x, p.y, brushColor, brushAlpha);
     composite();
     renderLayersUI();
+    sendCanvasToMik(true);
     return;
   }
 
@@ -710,11 +848,12 @@ mainCanvas.addEventListener('pointerdown', (e) => {
   if (currentTool === 'brush' || currentTool === 'eraser') {
     drawStrokeSegment(l, p.x, p.y, p.x + 0.1, p.y + 0.1);
     composite();
+    sendCanvasToMik(false);
   }
 });
 
 mainCanvas.addEventListener('pointermove', (e) => {
-  if (!isDrawing) return;
+  if (!isDrawing || viewingStudentLive) return;
   e.preventDefault();
   const l = layers[activeLayerIdx];
   const p = getPos(e);
@@ -723,15 +862,18 @@ mainCanvas.addEventListener('pointermove', (e) => {
     drawStrokeSegment(l, lastX, lastY, p.x, p.y);
     lastX = p.x; lastY = p.y;
     composite();
+    sendCanvasToMik(false);
   } else if (currentTool === 'ellipse') {
     composite((ctx) => {
       drawEllipseShape(ctx, startX, startY, p.x, p.y, l.alphaLock);
     });
+    sendCanvasToMik(false);
   } else if (currentTool === 'move' && dragSnap) {
     const dx = p.x - startX, dy = p.y - startY;
     l.ctx.clearRect(0, 0, SIZE, SIZE);
     l.ctx.drawImage(dragSnap, dx, dy);
     composite();
+    sendCanvasToMik(false);
   }
 });
 
@@ -749,6 +891,7 @@ function endPointer(e) {
     mainCanvas.style.cursor = 'grab';
   }
   renderLayersUI();
+  sendCanvasToMik(true);
 }
 mainCanvas.addEventListener('pointerup', endPointer);
 mainCanvas.addEventListener('pointercancel', endPointer);
@@ -790,7 +933,7 @@ function drawEllipseShape(ctx, x1, y1, x2, y2, alphaLock) {
 }
 
 function downloadPNG() {
-  composite();
+  if (!viewingStudentLive) composite();
   const a = document.createElement('a');
   a.download = 'GoITeens_Zhuzha.png';
   a.href = mainCanvas.toDataURL('image/png');
