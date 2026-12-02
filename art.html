@@ -655,8 +655,9 @@ function createLayerObj(name) {
 }
 function addLayer(customName) {
   const l = createLayerObj(customName || ('Шар ' + layerCounter++));
-  layers.splice(activeLayerIdx + 1, 0, l);
-  activeLayerIdx = activeLayerIdx + 1;
+  const insertAt = layers.length === 0 ? 0 : activeLayerIdx + 1;
+  layers.splice(insertAt, 0, l);
+  activeLayerIdx = insertAt;
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
