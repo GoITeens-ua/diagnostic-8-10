@@ -224,6 +224,15 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cp-comp.urgent h3{color:#92400E}
 .cp-comp p{font-size:12px;line-height:1.48;color:#374151}
 
+/* ── NEXT STEP BANNER (SCREEN ONLY, HIDDEN IN PDF) ── */
+.cp-next{margin-top:12px;background:linear-gradient(135deg,#EEF2FF 0%,#FFF8DB 100%);border:2px solid var(--navy);border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.cp-next-steps{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:700;flex-shrink:0}
+.step-done{background:var(--okl);color:#3F6212;padding:4px 9px;border-radius:99px;border:1px solid #A3E635}
+.step-arr{color:var(--navy);font-weight:800}
+.step-now{background:var(--y);color:var(--navy);padding:4px 10px;border-radius:99px;border:1.5px solid #E5B21A}
+.cp-next-txt{flex:1;min-width:240px;font-size:12.5px;line-height:1.45;color:#1F2937}
+.cp-next-txt strong{display:block;color:var(--navy);font-size:13.5px;margin-bottom:2px}
+
 .wait-screen{text-align:center;padding:56px 24px}
 .spinner{width:46px;height:46px;border:4px solid var(--yl);border-top-color:var(--navy);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -286,11 +295,12 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="ferr" id="errAge">Оберіть вік</div>
         </div>
         <div class="fg">
-          <label class="fl">Стать (для відмінювання)</label>
+          <label class="fl">Стать (для відмінювання) *</label>
           <div class="chips" id="genderChips">
             <div class="chip-btn" id="g-f" onclick="pickGender('f')">👧 Дівчинка</div>
             <div class="chip-btn" id="g-m" onclick="pickGender('m')">👦 Хлопчик</div>
           </div>
+          <div class="ferr" id="errGender">Оберіть стать</div>
         </div>
       </div>
 
@@ -420,7 +430,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
    STATE & CONFIG
 ═══════════════════════════════════════════════════════════ */
 const st = {
-  name: '', surname: '', age: null, gender: 'f', device: 'pc',
+  name: '', surname: '', age: null, gender: null, device: 'pc',
   date: new Date().toLocaleDateString('uk-UA'),
   slide: 0, // 0..7 (8 slides), 8 = final
   revealed: false,
@@ -463,11 +473,18 @@ const FEMALE_NAMES = new Set([
   'анастасія','уляна','мирослава','лариса','надія','ольга','оля','рита','маргарита','лілія','ліза',
   'єлизавета','тоня','ніна','віра','роксолана','ярослава','богдана','соломія','веселина','кіра','майя','таїсія'
 ]);
-const MALE_EXCEPTIONS = new Set(['микита','нікіта','ілля','лука','сава','хома','кузьма','микола']);
+const MALE_EXCEPTIONS = new Set([
+  'микита','нікіта','ілля','лука','сава','хома','кузьма','микола',
+  'костя','діма','ваня','міша','вова','рома','юра','паша','даня','тьома','льоша',
+  'петя','вася','коля','толя','гриша','гріша','федя','боря','льоня','гена','стьопа',
+  'тіма','серьожа','сєрьожа','антоша','ілюша','гоша','кирюша','вітя','сеня','сєня','данилка','мишко'
+]);
+const UNISEX_NAMES = new Set(['саша','женя','валя','алекс','слава','шура']);
 
 function detectGender(name) {
   const n = (name || '').trim().toLowerCase();
-  if (!n) return 'f';
+  if (n.length < 2) return null;
+  if (UNISEX_NAMES.has(n)) return null;
   if (MALE_EXCEPTIONS.has(n)) return 'm';
   if (FEMALE_NAMES.has(n)) return 'f';
   if (n.endsWith('а') || n.endsWith('я')) return 'f';
@@ -486,6 +503,9 @@ function declineFirstName(name) {
     'володимир':'Володимира','ярослав':'Ярослава','тарас':'Тараса','сергій':'Сергія','юрій':'Юрія',
     'євген':'Євгена','женя':'Жені','олег':'Олега','костянтин':'Костянтина','антон':'Антона','данило':'Данила',
     'кирило':'Кирила','марко':'Марка','тимур':'Тимура','руслан':'Руслана','назар':'Назара','ілля':'Іллі',
+    'костя':'Кості','діма':'Діми','ваня':'Вані','міша':'Міші','вова':'Вови','рома':'Роми','юра':'Юри',
+    'паша':'Паші','даня':'Дані','тьома':'Тьоми','льоша':'Льоші','петя':'Петі','вася':'Васі','коля':'Колі',
+    'толя':'Толі','гриша':'Гриші','гріша':'Гріші','стьопа':'Стьопи','тіма':'Тіми','вітя':'Віті','саша':'Саші',
     'анна':'Анни','аня':'Ані','катерина':'Катерини','катя':'Каті','марія':'Марії','маша':'Маші',
     'олена':'Олени','ірина':'Ірини','тетяна':'Тетяни','юлія':'Юлії','вікторія':'Вікторії','віка':'Віки',
     'аліна':'Аліни','аліса':'Аліси','дарина':'Дарини','даша':'Даші','валерія':'Валерії','лера':'Лери',
@@ -544,13 +564,15 @@ function fullGenitiveName() {
    SETUP HANDLERS
 ═══════════════════════════════════════════════════════════ */
 function autoDetectGender() {
-  const val = document.getElementById('inName').value;
-  if (val.trim().length >= 2) pickGender(detectGender(val));
+  const val = document.getElementById('inName').value.trim();
+  if (val.length < 2) { pickGender(null); return; }
+  pickGender(detectGender(val));
 }
 function pickGender(g) {
   st.gender = g;
   document.getElementById('g-f').classList.toggle('sel', g === 'f');
   document.getElementById('g-m').classList.toggle('sel', g === 'm');
+  if (g) document.getElementById('errGender').classList.remove('on');
 }
 function pickAge(a, el) {
   st.age = a;
@@ -571,6 +593,7 @@ function startSession(openWin) {
   if (!n) { document.getElementById('errName').classList.add('on'); ok = false; } else document.getElementById('errName').classList.remove('on');
   if (!s) { document.getElementById('errSurname').classList.add('on'); ok = false; } else document.getElementById('errSurname').classList.remove('on');
   if (!st.age) { document.getElementById('errAge').classList.add('on'); ok = false; } else document.getElementById('errAge').classList.remove('on');
+  if (!st.gender) { document.getElementById('errGender').classList.add('on'); ok = false; } else document.getElementById('errGender').classList.remove('on');
   if (!ok) return;
 
   st.name = n; st.surname = s;
@@ -1136,7 +1159,6 @@ function renderFinalMik() {
   document.getElementById('softChk').textContent = st.softOn ? '✓' : '';
   document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
 
-  // Update live preview on the right column of MIK's screen
   document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML();
 }
 
@@ -1251,6 +1273,18 @@ function buildClientProfileHTML() {
       ${st.softOn ? `<div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div>` : ''}
       ${compBlock}
     </div>
+
+    <div class="cp-next no-print">
+      <div class="cp-next-steps">
+        <span class="step-done">✅ 1. Діагностика</span>
+        <span class="step-arr">→</span>
+        <span class="step-now">🚀 2. Практика (зараз!)</span>
+      </div>
+      <div class="cp-next-txt">
+        <strong>🎮 Етап 1 пройдено! Час спробувати на практиці</strong>
+        <span>Зараз ми перейдемо до практичної частини, де ${st.name} спробує себе у напрямі <b>${cTitle}</b> та зробить свій перший крок у створенні проєкту!</span>
+      </div>
+    </div>
   </div>`;
 }
 
@@ -1261,8 +1295,6 @@ function savePDF() {
   window.print();
   setTimeout(() => { document.title = orig; }, 1500);
 }
-
-pickGender('f');
 </script>
 </body>
 </html>
