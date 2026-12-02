@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 
 /* ── SHELLS ── */
-.shell{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+.shell{max-width:1360px;margin:0 auto;padding:18px 20px 60px}
 .state{display:none;animation:fi .22s ease}
 .state.active{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -83,38 +83,43 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .beh-tag .cnt{font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--surf2);color:var(--muted);padding:2px 7px;border-radius:99px}
 .beh-tag.on .cnt{background:var(--lilac);color:#fff}
 
-/* ── STATE 3: FINAL SALES CARD (COMPACT) ── */
-.final-top-bar{background:#fff;border:2px solid var(--navy);border-radius:var(--rl);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:var(--sh)}
-.final-top-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* ── STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ── */
+.final-top-bar{background:#fff;border:2px solid var(--navy);border-radius:var(--rl);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
+.final-top-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .crm-pill{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);padding:5px 11px;border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700}
 .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:700}
 .status-pill.wait{background:var(--warnl);color:#9A3412;border:1.5px solid #FDBA74}
 .status-pill.shown{background:var(--okl);color:#3F6212;border:1.5px solid #A3E635}
 .final-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-.final-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
-@media(max-width:960px){.final-grid{grid-template-columns:1fr}}
-.panel{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh)}
-.panel h3{font-size:14px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.final-grid{display:grid;grid-template-columns:0.85fr 1.35fr;gap:16px;align-items:start}
+@media(max-width:1060px){.final-grid{grid-template-columns:1fr}}
+.final-left-col{display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:15px 17px;box-shadow:var(--sh)}
+.panel h3{font-size:13.5px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
 
-.mini-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
-.mm-item{background:var(--surf);border:1.5px solid var(--brd);border-radius:10px;padding:8px 11px}
-.mm-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.preview-panel{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
+.preview-panel-hdr{background:#EEF2FF;padding:9px 15px;border-bottom:1.5px solid #C7D2FE;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)}
+.preview-panel-body{padding:14px;background:#fff}
+
+.mini-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:9px}
+.mm-item{background:var(--surf);border:1.5px solid var(--brd);border-radius:9px;padding:7px 10px}
+.mm-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .mm-tr{height:6px;background:#E2E6F0;border-radius:99px;overflow:hidden}
 .mm-fi{height:100%;border-radius:99px}
 
 .mini-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mt-card{border-radius:10px;padding:10px 12px;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.mt-card{border-radius:10px;padding:8px 11px;color:#fff;display:flex;align-items:center;justify-content:space-between}
 .mt-card.it{background:linear-gradient(135deg,#2E43A4,#1D2E7A)}
 .mt-card.art{background:linear-gradient(135deg,#E58845,#C96E2A)}
-.mt-card .v{font-size:22px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:#FEC830}
+.mt-card .v{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:#FEC830}
 .mt-card.art .v{color:#FFF5D0}
-.mt-card .l{font-size:12px;font-weight:600;opacity:.92}
+.mt-card .l{font-size:11.5px;font-weight:600;opacity:.92}
 
-.alert-box{border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:12px}
+.alert-box{border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:10px}
 .alert-box.warn{background:#FFFBEB;border:2px solid #F59E0B;color:#78350F}
 .alert-box.ok{background:var(--okl);border:2px solid #84CC16;color:#365314}
-.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--brd);border-radius:10px;padding:10px 12px;margin-bottom:10px;cursor:pointer;background:#fff;transition:var(--tr)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--brd);border-radius:10px;padding:9px 11px;margin-bottom:10px;cursor:pointer;background:#fff;transition:var(--tr)}
 .toggle-row.on{border-color:var(--lilac);background:var(--lilacl)}
 .chk-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
 .toggle-row.on .chk-box{background:var(--lilac);border-color:var(--lilac);color:#fff}
@@ -173,51 +178,51 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .split-hdr{background:#1E293B;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .split-body{padding:18px;background:#fff}
 
-/* ── COMPACT CLIENT PROFILE & PDF ── */
-.cp-wrap{max-width:960px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
-.cp-hero{background:linear-gradient(135deg,#1D2E7A 0%,#2E43A4 100%);color:#fff;border-radius:16px;padding:18px 22px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.cp-hero-tag{display:inline-block;background:rgba(254,200,48,.22);color:#FEC830;font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.8px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;margin-bottom:5px}
-.cp-hero h1{font-size:24px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:3px}
-.cp-hero-meta{font-size:13px;color:rgba(255,255,255,.78)}
+/* ── COMPACT SYMMETRICAL CLIENT PROFILE & PDF ── */
+.cp-wrap{max-width:940px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
+.cp-hero{background:linear-gradient(135deg,#1D2E7A 0%,#2E43A4 100%);color:#fff;border-radius:14px;padding:15px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cp-hero-tag{display:inline-block;background:rgba(254,200,48,.22);color:#FEC830;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.8px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
+.cp-hero h1{font-size:22px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:2px}
+.cp-hero-meta{font-size:12.5px;color:rgba(255,255,255,.8)}
 .cp-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.cp-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.cp-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:600}
 
-.cp-main-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:14px;align-items:start;margin-bottom:14px}
-@media(max-width:760px){.cp-main-grid{grid-template-columns:1fr}}
-.cp-box{background:#F8FAFC;border:1.5px solid var(--brd);border-radius:14px;padding:15px 16px}
-.cp-box h3{font-size:13.5px;color:var(--navy);margin-bottom:10px;font-weight:700}
+.cp-main-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:12px;align-items:stretch;margin-bottom:12px}
+@media(max-width:720px){.cp-main-grid{grid-template-columns:1fr}}
+.cp-box{background:#F8FAFC;border:1.5px solid var(--brd);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.cp-box h3{font-size:13px;color:var(--navy);margin-bottom:10px;font-weight:700}
 .cp-skill{margin-bottom:9px}
 .cp-skill:last-child{margin-bottom:0}
-.cp-skill-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;margin-bottom:4px}
-.lvl-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.cp-skill-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-bottom:4px}
+.lvl-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px}
 .lvl-pill.hi{background:var(--okl);color:#3F6212}
 .lvl-pill.mid{background:#E0F2FE;color:#0369A1}
 .lvl-pill.low{background:#FEF3C7;color:#92400E}
 .cp-bar{height:7px;background:#E2E6F0;border-radius:99px;overflow:hidden}
 .cp-bar-f{height:100%;border-radius:99px}
 
-.cp-summary{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.55;color:#1F2937}
-.cp-summary strong{color:var(--navy);display:block;margin-bottom:3px;font-size:12.5px}
-
-.cp-course{background:#fff;border:2.5px solid var(--y);border-radius:16px;padding:18px 20px;position:relative;box-shadow:0 4px 18px rgba(254,200,48,.18)}
-.cp-course-badge{display:inline-block;background:var(--y);color:var(--navy);font-size:10.5px;font-weight:800;padding:3px 12px;border-radius:99px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;margin-bottom:8px}
-.cp-course h2{font-size:22px;color:var(--navy);margin-bottom:6px}
-.cp-course-desc{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:12px}
-.cp-why{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.cp-why-item{display:flex;gap:8px;font-size:13px;line-height:1.45}
+.cp-course{background:#fff;border:2.5px solid var(--y);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(254,200,48,.16);display:flex;flex-direction:column;justify-content:center}
+.cp-course-badge{display:inline-block;align-self:flex-start;background:var(--y);color:var(--navy);font-size:10px;font-weight:800;padding:3px 10px;border-radius:99px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;margin-bottom:7px}
+.cp-course h2{font-size:21px;color:var(--navy);margin-bottom:5px}
+.cp-course-desc{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px}
+.cp-why{display:flex;flex-direction:column;gap:5px}
+.cp-why-item{display:flex;gap:7px;font-size:12.5px;line-height:1.4}
 .cp-why-item::before{content:'✓';color:var(--ok);font-weight:800;flex-shrink:0}
 
-.cp-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cp-summary{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 15px;margin-bottom:12px;font-size:13px;line-height:1.5;color:#1F2937}
+.cp-summary strong{color:var(--navy);margin-right:6px;font-size:12.5px}
+
+.cp-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cp-bottom-grid.single{grid-template-columns:1fr}
-@media(max-width:760px){.cp-bottom-grid{grid-template-columns:1fr}}
-.cp-soft{background:linear-gradient(135deg,#F5F0FF,#EEF2FF);border:2px solid #C4B5FD;border-radius:14px;padding:14px 16px}
-.cp-soft h3{font-size:15px;color:#4C1D95;margin-bottom:5px}
-.cp-soft p{font-size:13px;line-height:1.5;color:#3B0764}
-.cp-comp{border-radius:14px;padding:14px 16px;border:1.5px solid var(--brd);background:#F8FAFC}
+@media(max-width:720px){.cp-bottom-grid{grid-template-columns:1fr}}
+.cp-soft{background:linear-gradient(135deg,#F5F0FF,#EEF2FF);border:2px solid #C4B5FD;border-radius:14px;padding:13px 15px}
+.cp-soft h3{font-size:14px;color:#4C1D95;margin-bottom:4px}
+.cp-soft p{font-size:12.5px;line-height:1.48;color:#3B0764}
+.cp-comp{border-radius:14px;padding:13px 15px;border:1.5px solid var(--brd);background:#F8FAFC}
 .cp-comp.urgent{background:#FFFBEB;border:2px solid #F59E0B}
-.cp-comp h3{font-size:14.5px;color:var(--navy);margin-bottom:5px}
+.cp-comp h3{font-size:13.5px;color:var(--navy);margin-bottom:4px}
 .cp-comp.urgent h3{color:#92400E}
-.cp-comp p{font-size:12.5px;line-height:1.5;color:#374151}
+.cp-comp p{font-size:12px;line-height:1.48;color:#374151}
 
 .wait-screen{text-align:center;padding:56px 24px}
 .spinner{width:46px;height:46px;border:4px solid var(--yl);border-top-color:var(--navy);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
@@ -255,24 +260,24 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
   <section class="state active" id="st-setup">
     <div class="setup-card">
       <h1>Налаштування діагностики (8–10 років)</h1>
-      <p class="sub">Заповніть дані дитини до початку демонстрації екрану.</p>
+      <p class="sub">Заповніть дані учня до початку демонстрації екрану.</p>
 
       <div class="row2">
         <div class="fg">
-          <label class="fl">Ім'я дитини *</label>
-          <input class="fi" id="inName" type="text" placeholder="Наприклад: Лера" oninput="autoDetectGender()">
+          <label class="fl">Ім'я *</label>
+          <input class="fi" id="inName" type="text" placeholder="Наприклад: Софія" oninput="autoDetectGender()">
           <div class="ferr" id="errName">Вкажіть ім'я</div>
         </div>
         <div class="fg">
-          <label class="fl">Прізвище дитини *</label>
-          <input class="fi" id="inSurname" type="text" placeholder="Наприклад: Осипова">
+          <label class="fl">Прізвище *</label>
+          <input class="fi" id="inSurname" type="text" placeholder="Наприклад: Коваленко">
           <div class="ferr" id="errSurname">Вкажіть прізвище</div>
         </div>
       </div>
 
       <div class="row2">
         <div class="fg">
-          <label class="fl">Вік дитини *</label>
+          <label class="fl">Вік *</label>
           <div class="chips" id="ageChips">
             <div class="chip-btn" onclick="pickAge(8,this)">8 років</div>
             <div class="chip-btn" onclick="pickAge(9,this)">9 років</div>
@@ -310,7 +315,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     <div class="pv-grid">
       <div class="pv-stage">
         <div class="pv-stage-hdr">
-          <span>📺 ЩО ЗАРАЗ БАЧИТЬ ДИТИНА (натискайте тут зі слів дитини)</span>
+          <span>📺 ЩО ЗАРАЗ БАЧИТЬ УЧЕНЬ (натискайте тут зі слів)</span>
           <span class="live-dot">LIVE</span>
         </div>
         <div class="pv-stage-body" id="pvStageBody"></div>
@@ -323,7 +328,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
       <div class="pv-notes">
         <div>
-          <div class="note-sec-lbl">🗣️ Що сказати дитині</div>
+          <div class="note-sec-lbl">🗣️ Що сказати</div>
           <div class="say-box" id="noteSay"></div>
         </div>
         <div>
@@ -338,7 +343,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     </div>
   </section>
 
-  <!-- ═══ STATE 3: FINAL SALES CARD ═══ -->
+  <!-- ═══ STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ═══ -->
   <section class="state" id="st-final">
     <div class="final-top-bar">
       <div class="final-top-info">
@@ -353,45 +358,53 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     </div>
 
     <div class="final-grid">
-      <!-- Left: Compact Exact % -->
-      <div class="panel">
-        <h3>📊 Точні % (бачить ТІЛЬКИ МІК)</h3>
-        <div class="mini-metrics" id="mikBars"></div>
-        <div class="mini-totals" id="mikTotals"></div>
+      <!-- Left (~40%): Exact % + Sales Card -->
+      <div class="final-left-col">
+        <div class="panel">
+          <h3>📊 Точні % (бачить ТІЛЬКИ МІК)</h3>
+          <div class="mini-metrics" id="mikBars"></div>
+          <div class="mini-totals" id="mikTotals"></div>
 
-        <div id="artDeviceBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--brd)">
-          <div class="fl">🎨 Уточніть планшет для «Малювання» перед показом:</div>
-          <div class="chips">
-            <div class="chip-btn sel" id="art-ipad" onclick="setArtDevice('ipad')">iPad → Procreate</div>
-            <div class="chip-btn" id="art-android" onclick="setArtDevice('android')">Android → Sketchbook</div>
+          <div id="artDeviceBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1.5px solid var(--brd)">
+            <div class="fl">🎨 Уточніть планшет для «Малювання»:</div>
+            <div class="chips">
+              <div class="chip-btn sel" id="art-ipad" onclick="setArtDevice('ipad')">iPad → Procreate</div>
+              <div class="chip-btn" id="art-android" onclick="setArtDevice('android')">Android → Sketchbook</div>
+            </div>
           </div>
+        </div>
+
+        <div class="panel">
+          <h3>🎯 Картка продажу та рекомендації</h3>
+          <div id="mikAdviceBox"></div>
+
+          <div class="toggle-row" id="softToggleRow" onclick="toggleSoftSkills()">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#4C1D95">✨ Додати «Курс життєвих навичок»</div>
+              <div style="font-size:11.5px;color:var(--muted)" id="softToggleSub">Відмічено тегів за сесію: 0</div>
+            </div>
+            <div class="chk-box" id="softChk"></div>
+          </div>
+
+          <button class="btn btn-navy" style="width:100%" onclick="openDemoPractice()">🎮 Перейти до веб-практики →</button>
         </div>
       </div>
 
-      <!-- Right: Sales Instructions & Toggles -->
-      <div class="panel">
-        <h3>🎯 Картка продажу та рекомендації</h3>
-        <div id="mikAdviceBox"></div>
-
-        <div class="toggle-row" id="softToggleRow" onclick="toggleSoftSkills()">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;color:#4C1D95">✨ Додати «Курс життєвих навичок»</div>
-            <div style="font-size:12px;color:var(--muted)" id="softToggleSub">Відмічено тегів за сесію: 0</div>
-          </div>
-          <div class="chk-box" id="softChk"></div>
+      <!-- Right (~60%): Live Client Profile Preview -->
+      <div class="preview-panel">
+        <div class="preview-panel-hdr">
+          <span>👁️ ПОПЕРЕДНІЙ ПЕРЕГЛЯД: Який профіль побачить клієнт</span>
+          <span style="font-size:11px;color:var(--muted)">Оновлюється миттєво</span>
         </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn btn-navy" style="flex:1" onclick="openDemoPractice()">🎮 Перейти до веб-практики →</button>
-        </div>
+        <div class="preview-panel-body" id="mikClientPreview"></div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ SPLIT TEST PREVIEW ═══ -->
+  <!-- ═══ SPLIT TEST PREVIEW (for slides) ═══ -->
   <div class="split-wrap" id="splitWrap">
     <div class="split-hdr">
-      <span>👁️ ПОПЕРЕДНІЙ ПЕРЕГЛЯД: Що бачить клієнт у своєму вікні</span>
+      <span>👁️ ОКРЕМЕ ВІКНО КЛІЄНТА (тестовий режим поруч)</span>
       <button class="btn btn-s btn-sm" style="padding:3px 9px;font-size:11px" onclick="toggleSplit()">Сховати</button>
     </div>
     <div class="split-body" id="splitBody"></div>
@@ -413,13 +426,11 @@ const st = {
   revealed: false,
   mood: 'open', // 'open' | 'shy'
   tags: { err: 0, hint: 0, focus: 0, shy: 0 },
-  slideTags: {}, // key: `${slide}_${tagKey}` -> bool
+  slideTags: {},
   softOn: false,
   artDevice: 'ipad',
-  // Task scores (0..3)
   sc: { alg1: 0, sp1: 0, vis1: 0, alg2: 0, vis2: 0, cr1: 0 },
   att: { alg1: 0, sp1: 0, alg2: 0, vis2: 0 },
-  // Task UI states
   cmds4: [], run4: false, alg1Done: false,
   rotDone: false,
   covSel: null, covReasons: [], covDone: false,
@@ -427,11 +438,10 @@ const st = {
   styleDone: false,
   chasmSel: [], chasmDone: false,
   interest: null,
-  // Computed
   pct: { algo: 0, spat: 0, vis: 0, cre: 0, it: 0, art: 0 },
   mainKey: 'minecraft',
-  softStartMode: false, // true if IT < 40% on IT course
-  conflictType: 'ok' // 'ok' | 'soft_mc' | 'shift_mc' | 'shift_scratch'
+  softStartMode: false,
+  conflictType: 'ok'
 };
 
 let clientWin = null;
@@ -474,7 +484,7 @@ function declineFirstName(name) {
     'михайло':'Михайла','богдан':'Богдана','андрій':'Андрія','денис':'Дениса','артем':'Артема',
     'микита':'Микити','нікіта':'Нікіти','роман':'Романа','владислав':'Владислава','влад':'Влада',
     'володимир':'Володимира','ярослав':'Ярослава','тарас':'Тараса','сергій':'Сергія','юрій':'Юрія',
-    'євген':'Євгена','олег':'Олега','костянтин':'Костянтина','антон':'Антона','данило':'Данила',
+    'євген':'Євгена','женя':'Жені','олег':'Олега','костянтин':'Костянтина','антон':'Антона','данило':'Данила',
     'кирило':'Кирила','марко':'Марка','тимур':'Тимура','руслан':'Руслана','назар':'Назара','ілля':'Іллі',
     'анна':'Анни','аня':'Ані','катерина':'Катерини','катя':'Каті','марія':'Марії','маша':'Маші',
     'олена':'Олени','ірина':'Ірини','тетяна':'Тетяни','юлія':'Юлії','вікторія':'Вікторії','віка':'Віки',
@@ -640,12 +650,12 @@ function getNotes(idx) {
   const notes = [
     {
       say: `«Привіт, ${st.name}! Сьогодні ми пограємо у 6 коротких завдань. Тут немає правильних чи неправильних відповідей — просто кажи вголос, що обираєш, а я буду натискати на екрані. ${ready}?»`,
-      watch: `Створіть легку атмосферу. Відмітьте загальний настрій дитини на старті — чи легко йде на контакт.`,
+      watch: `Створіть легку атмосферу. Відмітьте загальний настрій ${declineFirstName(st.name)} на старті — чи легко йде на контакт.`,
       isIntro: true
     },
     {
       say: `«Допоможи роботу дістатися до батареї, оминаючи стіни! Диктуй мені кроки: вгору, вправо, вниз чи вліво — а потім запустимо програму.»`,
-      watch: `Чи планує дитина маршрут наперед, чи диктує навмання. Як реагує, якщо робот врізався у стіну.`
+      watch: `Чи планує маршрут наперед, чи диктує навмання. Як реагує, якщо робот врізався у стіну.`
     },
     {
       say: `«Уяви, що ми повернули цю блакитну фігуру на столі за годинниковою стрілкою. Який із чотирьох варіантів вийде?»`,
@@ -653,7 +663,7 @@ function getNotes(idx) {
     },
     {
       say: `«Три дизайнери зробили обкладинки для гри "Космічна експедиція". Яка, на твою думку, найкраща? А чому саме вона?»`,
-      watch: `Чи помічає дитина контраст, читабельність заголовка та головного героя.`
+      watch: `Чи помічає контраст, читабельність заголовка та головного героя.`
     },
     {
       say: `«У програмі робота є одна помилка — через неї він іде не туди. Давай натиснемо "Перевірити маршрут", знайдемо помилкову стрілку і замінимо її!»`,
@@ -669,7 +679,7 @@ function getNotes(idx) {
     },
     {
       say: `«І останнє, найцікавіше питання! Що з цього тобі хотілося б навчитися створювати найбільше прямо зараз?»`,
-      watch: `Зафіксуйте щирий інтерес дитини — доступні лише курси, що підходять за віком та пристроєм.`
+      watch: `Зафіксуйте щирий інтерес — доступні лише курси, що підходять за віком та пристроєм.`
     }
   ];
   return notes[idx];
@@ -807,7 +817,7 @@ function nextSlide() {
   if (st.slide === 3 && st.covSel && !st.covDone) scoreCovers();
   if (st.slide === 6 && st.chasmSel.length > 0 && !st.chasmDone) scoreChasm();
   if (st.slide === 7) {
-    if (!st.interest) { showFB('fb7','warn','Оберіть один варіант інтересу дитини.'); return; }
+    if (!st.interest) { showFB('fb7','warn','Оберіть один варіант інтересу.'); return; }
     st.slide = 8;
     st.revealed = false;
     calcResults();
@@ -1078,7 +1088,7 @@ function calcResults() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   RENDER FINAL MIK (COMPACT) & CLIENT PROFILE (COMPACT)
+   RENDER FINAL MIK & LIVE CLIENT PREVIEW
 ═══════════════════════════════════════════════════════════ */
 function renderFinalMik() {
   document.getElementById('crmBadge').textContent = 'CRM: ' + getCourseTitle(st.mainKey, true);
@@ -1117,7 +1127,7 @@ function renderFinalMik() {
       Є інтерес до складнішого курсу, але IT-готовність зараз ${st.pct.it}%. Пропонуємо <b>${target}</b> як комфортний перший крок + обов'язково проговоріть пройти <b>«Комп'ютерну грамотність»</b> до старту.</div>`;
   } else {
     adv = `<div class="alert-box ok"><strong>✅ Гармонійний вибір: ${getCourseTitle(st.mainKey, false)}</strong><br>
-      Інтерес дитини та результати діагностики чудово збігаються. Безкоштовний курс «Комп'ютерна грамотність» додано внизу як подарунок до навчання.</div>`;
+      Інтерес ${declineFirstName(st.name)} та результати діагностики чудово збігаються. Безкоштовний курс «Комп'ютерна грамотність» додано внизу як подарунок до навчання.</div>`;
   }
   document.getElementById('mikAdviceBox').innerHTML = adv;
 
@@ -1125,6 +1135,9 @@ function renderFinalMik() {
   document.getElementById('softToggleRow').classList.toggle('on', st.softOn);
   document.getElementById('softChk').textContent = st.softOn ? '✓' : '';
   document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
+
+  // Update live preview on the right column of MIK's screen
+  document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML();
 }
 
 function setArtDevice(d) {
@@ -1157,6 +1170,9 @@ function lvlMeta(p) {
 function buildClientProfileHTML() {
   const cTitle = getCourseTitle(st.mainKey, false);
   const cDesc = COURSE_META[st.mainKey].desc;
+  const genFirst = declineFirstName(st.name);
+  const pron = gForm('він', 'вона');
+  const pronDat = gForm('йому', 'їй');
   const ready = gForm('готовий', 'готова');
   const coped = gForm('впорався', 'впоралась');
   const showed = gForm('проявив', 'проявила');
@@ -1171,16 +1187,16 @@ function buildClientProfileHTML() {
 
   let summary = '';
   if (st.conflictType === 'soft_mc') {
-    summary = `${st.name} ${showed} яскравий творчий потенціал та щирий інтерес до Minecraft. На курсі дитина розкриє свою уяву через створення власних світів, а логіку й алгоритми ми м'яко підтягнемо з нуля.`;
+    summary = `${st.name} ${showed} яскравий творчий потенціал та щирий інтерес до Minecraft. На курсі ${pron} розкриє свою уяву через створення власних світів, а логіку й алгоритми ми м'яко підтягнемо з нуля.`;
   } else if (st.conflictType === 'shift_mc' || st.conflictType === 'shift_scratch') {
-    summary = `${st.name} має класний інтерес до створення ігор. Щоб старт був легким і надихаючим, найкраще почати з ${cTitle} — це дасть впевнену базу для подальшого росту.`;
+    summary = `${st.name} має класний інтерес до створення ігор. Щоб старт був легким і надихаючим, найкраще почати з ${cTitle} — це дасть ${pronDat} впевнену базу для подальшого росту.`;
   } else {
-    summary = `${st.name} ${ready} перетворити свої захоплення на реальні digital-навички! Під час квесту дитина впевнено ${coped} із завданнями, тому курс ${cTitle} стане чудовим стартом.`;
+    summary = `${st.name} ${ready} перетворити свої захоплення на реальні digital-навички! Під час квесту ${pron} впевнено ${coped} із завданнями, тому курс ${cTitle} стане чудовим стартом.`;
   }
 
   const whys = [
     `Відповідає віку (${st.age} років) та поточному рівню підготовки`,
-    `Спирається на щирий інтерес дитини — це головний драйвер мотивації`,
+    `Спирається на щирий інтерес ${genFirst} — це головний драйвер мотивації`,
     `Дає перші видимі проєкти вже на старті навчання`
   ];
 
@@ -1190,12 +1206,12 @@ function buildClientProfileHTML() {
   if (st.tags.focus > 0) softReasons.push('довше утримувати фокус на цікавих завданнях');
   if (st.tags.shy > 0) softReasons.push('вільніше проявляти себе у спілкуванні');
   const softText = softReasons.length
-    ? `Під час діагностики ми помітили зони росту, які варто підтримати паралельно з основним навчанням: навчитися ${softReasons.join(', ')}. Для гармонійного розвитку рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`
-    : `Щоб навчання приносило ще більше впевненості, самостійності та задоволення від роботи в команді, рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`;
+    ? `Під час діагностики ми помітили зони росту, які варто підтримати паралельно з основним навчанням: навчитися ${softReasons.join(', ')}. Для гармонійного розвитку ${genFirst} рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`
+    : `Щоб навчання приносило ${pronDat} ще більше впевненості, самостійності та задоволення від роботи в команді, рекомендуємо доповнити програму курсом <b>«Курс життєвих навичок»</b>.`;
 
   const compBlock = st.softStartMode
     ? `<div class="cp-comp urgent"><h3>🚀 Рекомендований крок перед стартом (безкоштовно в LMS)</h3><p><b>«Комп'ютерна грамотність: впевнений старт»</b> (8 коротких відеоуроків). Щоб ${st.name} ${gForm('почувався','почувалась')} впевнено вже з першого заняття, ми наполегливо рекомендуємо пройти цей підготовчий курс до початку основної програми.</p></div>`
-    : `<div class="cp-comp"><h3>🎁 Подарунок до навчання: «Комп'ютерна грамотність: впевнений старт»</h3><p>Безкоштовний асинхронний курс у LMS (8 коротких уроків), який доступний усім нашим учням — допоможе дитині ще легше орієнтуватися в браузері, Google Meet та на навчальній платформі.</p></div>`;
+    : `<div class="cp-comp"><h3>🎁 Подарунок до навчання: «Комп'ютерна грамотність: впевнений старт»</h3><p>Безкоштовний асинхронний курс у LMS (8 коротких уроків), який доступний усім нашим учням — допоможе ${pronDat} ще легше орієнтуватися в браузері, Google Meet та на навчальній платформі.</p></div>`;
 
   return `<div class="cp-wrap">
     <div class="cp-hero">
@@ -1210,18 +1226,15 @@ function buildClientProfileHTML() {
     </div>
 
     <div class="cp-main-grid">
-      <div>
-        <div class="cp-box">
-          <h3>📊 Рівень навичок за підсумками квесту</h3>
-          ${skills.map(s=>{
-            const m = lvlMeta(s.p);
-            return `<div class="cp-skill">
-              <div class="cp-skill-top"><span>${s.l}</span><span class="lvl-pill ${m.cls}">${m.lbl}</span></div>
-              <div class="cp-bar"><div class="cp-bar-f" style="width:${m.w}%;background:${s.c}"></div></div>
-            </div>`;
-          }).join('')}
-        </div>
-        <div class="cp-summary"><strong>💬 Короткий висновок</strong>${summary}</div>
+      <div class="cp-box">
+        <h3>📊 Рівень навичок за підсумками квесту</h3>
+        ${skills.map(s=>{
+          const m = lvlMeta(s.p);
+          return `<div class="cp-skill">
+            <div class="cp-skill-top"><span>${s.l}</span><span class="lvl-pill ${m.cls}">${m.lbl}</span></div>
+            <div class="cp-bar"><div class="cp-bar-f" style="width:${m.w}%;background:${s.c}"></div></div>
+          </div>`;
+        }).join('')}
       </div>
 
       <div class="cp-course">
@@ -1231,6 +1244,8 @@ function buildClientProfileHTML() {
         <div class="cp-why">${whys.map(w=>`<div class="cp-why-item">${w}</div>`).join('')}</div>
       </div>
     </div>
+
+    <div class="cp-summary"><strong>💬 Короткий висновок:</strong>${summary}</div>
 
     <div class="cp-bottom-grid ${st.softOn?'':'single'}">
       ${st.softOn ? `<div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div>` : ''}
