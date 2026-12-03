@@ -382,10 +382,10 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
 .loop-inner{
   background:rgba(0,0,0,.18);border:1.5px dashed rgba(255,255,255,.45);border-radius:8px;
-  padding:8px;display:flex;flex-direction:column;gap:6px;min-height:46px;margin-top:2px
+  padding:8px;display:flex;flex-direction:column;gap:6px;min-height:54px;margin-top:2px;transition:var(--tr)
 }
-.loop-inner.drop-over{background:rgba(255,255,255,.22);border-color:#FEF08A}
-.loop-empty{font-size:11.5px;opacity:.88;text-align:center;padding:6px}
+.loop-inner.drop-over{background:rgba(254,200,48,.28);border-color:#FEF08A;box-shadow:inset 0 0 0 2px #FEF08A}
+.loop-empty{font-size:11.5px;opacity:.9;text-align:center;padding:8px 6px}
 
 .cb-play-fab{
   position:sticky;bottom:10px;align-self:flex-end;margin-top:auto;
@@ -536,7 +536,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
           <div class="setup-row">
             <div><label>Режим гри</label><small>Для будівництва кодом потрібен «Творчий»</small></div>
-            <select class="setup-sel" id="setMode" onchange="syncSetupToMik()">
+            <select class="setup-sel" id="setMode" onchange="syncSetupToMik();saveLocalState()">
               <option value="survival">Виживання</option>
               <option value="creative">Творчий</option>
             </select>
@@ -544,7 +544,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
           <div class="setup-row">
             <div><label>Складність</label><small>Щоб не заважали монстри — обирай «Мирно»</small></div>
-            <select class="setup-sel" id="setDiff" onchange="syncSetupToMik()">
+            <select class="setup-sel" id="setDiff" onchange="syncSetupToMik();saveLocalState()">
               <option value="normal">Звичайна</option>
               <option value="peaceful">Мирно</option>
             </select>
@@ -552,7 +552,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
           <div class="setup-row">
             <div><label>Тип світу</label><small>Для першого будиночка обирай «Плоский»</small></div>
-            <select class="setup-sel" id="setType" onchange="syncSetupToMik()">
+            <select class="setup-sel" id="setType" onchange="syncSetupToMik();saveLocalState()">
               <option value="infinite">Нескінченний</option>
               <option value="flat">Плоский</option>
             </select>
@@ -591,7 +591,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
       <div class="world-hud-tl" id="worldHudInfo" style="display:none">
         <div class="hud-pill" id="posHud">Позиція: 5, 0, 13</div>
-        <div class="hud-pill" id="flyHud" style="font-size:10.5px;opacity:.92">WASD — рух · 🪽 Політ + ⬆️/⬇️ (або Пробіл/Shift) — висота · E — Інвентар</div>
+        <div class="hud-pill" id="flyHud" style="font-size:10.5px;opacity:.92">WASD — рух · ✈️ Політ + ⬆️/⬇️ (або Пробіл/Shift) — висота · E — Інвентар</div>
       </div>
       <div class="live-badge-3d" id="liveBadge3d">🔴 Екран учня LIVE</div>
 
@@ -614,7 +614,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
       <!-- On-screen Fly Controls -->
       <div class="mc-flypad" id="mcFlypad" style="display:none">
         <button class="fly-btn fly-alt" id="btnFlyUp" data-key="up" style="display:none">⬆️<span>Вище</span></button>
-        <button class="fly-btn" id="btnFlyToggle" onclick="toggleFlyMode()">🪽<span>Політ</span></button>
+        <button class="fly-btn" id="btnFlyToggle" onclick="toggleFlyMode()">✈️<span>Політ</span></button>
         <button class="fly-btn fly-alt" id="btnFlyDown" data-key="down" style="display:none">⬇️<span>Нижче</span></button>
       </div>
 
@@ -672,7 +672,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
         </div>
         <div class="chat-hints" id="chatHints"></div>
         <div class="chat-row">
-          <input type="text" class="chat-input" id="chatInput" placeholder="Наприклад: агент, дім, меблі, квіти..." onkeydown="if(event.key==='Enter')sendChatCommand()">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Наприклад: агент, квіти, дім, меблі..." onkeydown="if(event.key==='Enter')sendChatCommand()">
           <button class="btn btn-ok" onclick="sendChatCommand()">Надіслати</button>
         </div>
       </div>
@@ -697,7 +697,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
           <div class="cb-tray" id="cbTray"></div>
 
           <div class="cb-canvas" id="cbCanvas">
-            <div class="cb-canvas-hint">🧩 Перетягуй пазлики вільно: вгору/вниз, усередину циклу, між командами — або ліворуч на панель, щоб видалити!</div>
+            <div class="cb-canvas-hint">🧩 Перетягуй пазлики вільно: вгору/вниз, усередину зеленого циклу, між командами — або ліворуч на панель, щоб видалити!</div>
             <div id="hatsContainer" style="display:flex;flex-direction:column;gap:14px"></div>
             <button class="cb-play-fab" onclick="compileAndReturn()">▶ Завантажити у світ</button>
           </div>
@@ -736,6 +736,8 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
    1. DYNAMIC 2-HOUR PIN + SECRET MIK KEY + PEERJS LIVE SYNC
 ═══════════════════════════════════════════════════════════ */
 const MIK_SECRET_KEY = 'goit2026';
+const STORAGE_KEY = 'goiteens_mce_state_v5';
+const STORAGE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 function getPinForHourOffset(offsetHours) {
   const d = new Date(Date.now() + offsetHours * 3600 * 1000);
@@ -756,6 +758,7 @@ let roomParam = urlParams.get('room') || '';
 let peer = null;
 let activeConn = null;
 let mikRoomId = '';
+let worldStarted = false;
 
 function initMikPeer() {
   if (typeof Peer === 'undefined') return;
@@ -784,6 +787,8 @@ function initMikPeer() {
       document.getElementById('liveBadge3d').classList.add('on');
       if (data.type === 'setupSync') {
         applySetupFromRemote(data);
+      } else if (data.type === 'fullRestore') {
+        applyFullRestoreFromRemote(data);
       } else if (data.type === 'worldStart') {
         enterWorldView(false);
       } else if (data.type === 'clearWorld') {
@@ -826,7 +831,19 @@ function initStudentPeer(targetRoomId) {
     conn.on('open', () => {
       pill.className = 'sync-pill on';
       pill.textContent = '🟢 Зв\'язок з викладачем';
-      syncSetupToMik();
+      if (worldStarted) {
+        sendToMik({
+          type: 'fullRestore',
+          worldStarted: true,
+          hats,
+          blocks: serializeWorldBlocks(),
+          mobs: friendlyMobs.map(m => ({ kind: m.kind, x: m.homeX, z: m.homeZ })),
+          player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
+          agent: { x: agent.x, y: agent.y, z: agent.z, yaw: agent.yaw, heldItem: agent.heldItem, spawned: agent.spawned }
+        });
+      } else {
+        syncSetupToMik();
+      }
     });
     conn.on('data', (data) => {
       if (data && data.type === 'step' && typeof data.step === 'number') {
@@ -858,6 +875,7 @@ function initAccess() {
   if (urlPin) {
     if (isValidPin(urlPin)) {
       document.getElementById('pinGate').classList.remove('on');
+      restoreLocalState();
       if (roomParam) initStudentPeer(roomParam);
       return;
     } else {
@@ -871,6 +889,7 @@ function verifyPin() {
   const val = document.getElementById('pinInput').value.trim();
   if (isValidPin(val)) {
     document.getElementById('pinGate').classList.remove('on');
+    restoreLocalState();
     showToast('🎉 Ласкаво просимо у Minecraft Education!');
     if (roomParam) initStudentPeer(roomParam);
   } else {
@@ -898,13 +917,157 @@ function showToast(msg) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   2. 8-STEP LESSON SCENARIO (WARM INTROS + WORLD COORDS + CHOICE)
+   1B. BROWSER AUTO-SAVE (2 HOURS — PROTECTION FROM ACCIDENTAL BACK)
+═══════════════════════════════════════════════════════════ */
+function serializeWorldBlocks() {
+  const arr = [];
+  worldBlocks.forEach((b, key) => {
+    const [x, y, z] = key.split(',').map(Number);
+    arr.push([x, y, z, b.mat, !!b.open]);
+  });
+  return arr;
+}
+
+let saveTimer = null;
+function saveLocalState(immediate) {
+  if (isMikMode) return;
+  const doSave = () => {
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        worldStarted,
+        curStep,
+        setup: {
+          mode: document.getElementById('setMode').value,
+          diff: document.getElementById('setDiff').value,
+          worldType: document.getElementById('setType').value,
+          day: setupState.day,
+          weather: setupState.weather
+        },
+        hats,
+        blocks: serializeWorldBlocks(),
+        mobs: friendlyMobs.map(m => ({ kind: m.kind, x: m.homeX, z: m.homeZ })),
+        player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, flying: player.flying },
+        agent: { x: agent.x, y: agent.y, z: agent.z, yaw: agent.yaw, heldItem: agent.heldItem, spawned: agent.spawned },
+        hotbar,
+        activeSlot
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  };
+  if (immediate) {
+    clearTimeout(saveTimer);
+    doSave();
+  } else {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 250);
+  }
+}
+
+function restoreLocalState() {
+  if (isMikMode) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || !data.savedAt || (Date.now() - data.savedAt > STORAGE_TTL_MS)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    if (data.setup) applySetupFromRemote(data.setup);
+    if (Array.isArray(data.hats) && data.hats.length) {
+      hats = data.hats;
+      renderCodeCanvas();
+    }
+    if (typeof data.curStep === 'number') {
+      curStep = Math.max(0, Math.min(STEPS.length - 1, data.curStep));
+      renderStepUI();
+    }
+    if (Array.isArray(data.hotbar)) {
+      for (let i = 0; i < hotbar.length; i++) hotbar[i] = data.hotbar[i] || null;
+      activeSlot = typeof data.activeSlot === 'number' ? data.activeSlot : 0;
+    }
+    if (data.player) {
+      player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+      player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+      player.flying = !!data.player.flying;
+    }
+    if (data.agent) {
+      Object.assign(agent, data.agent);
+      if (agent.spawned && agentMesh) {
+        agentMesh.visible = true;
+        updateAgentMesh();
+      }
+    }
+    if (Array.isArray(data.blocks)) {
+      data.blocks.forEach(([x, y, z, mat, isOpen]) => {
+        setWorldBlock(x, y, z, mat);
+        if (isOpen && (mat === 'door' || mat === 'door_top')) {
+          const b = worldBlocks.get(`${x},${y},${z}`);
+          if (b) {
+            b.open = true;
+            b.mesh.rotation.y = Math.PI / 2;
+            b.mesh.position.x = x - 0.4;
+            b.mesh.position.z = z - 0.4;
+          }
+        }
+      });
+    }
+    if (Array.isArray(data.mobs)) {
+      data.mobs.forEach(m => spawnFriendlyMob(m.kind || 'dog', m.x, m.z));
+    }
+    if (data.worldStarted) {
+      enterWorldView(false);
+      if (player.flying) {
+        document.getElementById('btnFlyToggle').classList.add('active');
+        document.getElementById('btnFlyUp').style.display = 'flex';
+        document.getElementById('btnFlyDown').style.display = 'flex';
+      }
+      showToast('💾 Відновлено твій збережений світ і код!');
+    }
+  } catch (e) {}
+}
+
+function applyFullRestoreFromRemote(data) {
+  if (data.worldStarted) enterWorldView(false);
+  clearWorld(false);
+  if (Array.isArray(data.hats)) { hats = data.hats; renderCodeCanvas(); }
+  if (Array.isArray(data.blocks)) {
+    data.blocks.forEach(([x, y, z, mat, isOpen]) => {
+      setWorldBlock(x, y, z, mat);
+      if (isOpen && (mat === 'door' || mat === 'door_top')) {
+        const b = worldBlocks.get(`${x},${y},${z}`);
+        if (b) {
+          b.open = true;
+          b.mesh.rotation.y = Math.PI / 2;
+          b.mesh.position.x = x - 0.4;
+          b.mesh.position.z = z - 0.4;
+        }
+      }
+    });
+  }
+  if (Array.isArray(data.mobs)) data.mobs.forEach(m => spawnFriendlyMob(m.kind || 'dog', m.x, m.z));
+  if (data.player) {
+    player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+    player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+  }
+  if (data.agent) {
+    Object.assign(agent, data.agent);
+    if (agentMesh) { agentMesh.visible = !!agent.spawned; updateAgentMesh(); }
+  }
+}
+
+window.addEventListener('pagehide', () => saveLocalState(true));
+window.addEventListener('beforeunload', () => saveLocalState(true));
+
+/* ═══════════════════════════════════════════════════════════
+   2. 8-STEP LESSON SCENARIO (VARIANT 1: AGENT -> FLOWERS -> HOUSE -> FURNITURE)
 ═══════════════════════════════════════════════════════════ */
 const STEPS = [
   {
     title: '1. Плоский світ',
     shortHint: 'Налаштуй: Творчий · Мирно · Плоский · Завжди день (УВІМК) · Погодний цикл (ВИМК) → ▶ Грати!',
-    sayHtml: `<span class="mik-intro">«Сьогодні ти станеш справжнім програмістом у Minecraft — створиш робота-помічника, великий будинок мрії з меблями, клумбу й улюбленця! Спочатку підготуємо ідеальний світ:»</span>
+    sayHtml: `<span class="mik-intro">«Сьогодні ти станеш справжнім програмістом у Minecraft — створиш робота-помічника, клумбу, великий будинок мрії з меблями й улюбленця! Спочатку підготуємо ідеальний світ:»</span>
       <ol>
         <li>Режим гри → обери <strong>Творчий</strong>.</li>
         <li>Складність → обери <strong>Мирно</strong>.</li>
@@ -913,17 +1076,17 @@ const STEPS = [
         <li><strong>Погодний цикл</strong> → натисни <strong>ВИМК</strong>.</li>
         <li>Натисни зелену кнопку <strong>▶ Грати</strong>.</li>
       </ol>`,
-    watch: 'Ви бачите перемикання налаштувань учня LIVE на своєму екрані! Агента на карті ще немає — так і має бути.'
+    watch: 'Ви бачите перемикання налаштувань учня LIVE! Агента на карті ще немає — так і має бути.'
   },
   {
     title: '2. Прогулянка й політ',
-    shortHint: 'Покрути камерою, побігай до коника і спробуй 🪽 Політ (кнопка Політ + ⬆️ Вище / ⬇️ Нижче або Пробіл/Shift)!',
+    shortHint: 'Покрути камерою, побігай до коника і спробуй ✈️ Політ (кнопка Політ + ⬆️ Вище / ⬇️ Нижче або Пробіл/Shift)!',
     sayHtml: `<span class="mik-intro">«Круто, ти у своєму плоскому світі! Давай розімнемося і навчимося літати, як справжні будівники:»</span>
       <ol>
         <li>Покрути екраном (мишкою або пальцем) — знайди коника на полі.</li>
         <li>Побігай уперед-назад (клавіші <strong>W A S D</strong> або джойстик зліва).</li>
-        <li>Натисни кнопку <strong>🪽 Політ</strong> справа — і затисни синю кнопку <strong>⬆️ Вище</strong> (або <strong>Пробіл</strong> на ПК), щоб піднятися в небо!</li>
-        <li>Натисни <strong>⬇️ Нижче</strong> (або <strong>Shift</strong>), а потім ще раз <strong>🪽 Політ</strong>, щоб приземлитись.</li>
+        <li>Натисни кнопку <strong>✈️ Політ</strong> справа — і затисни синю кнопку <strong>⬆️ Вище</strong> (або <strong>Пробіл</strong> на ПК), щоб піднятися в небо!</li>
+        <li>Натисни <strong>⬇️ Нижче</strong> (або <strong>Shift</strong>), а потім ще раз <strong>✈️ Політ</strong>, щоб приземлитись.</li>
       </ol>`,
     watch: 'Зверни увагу учня на 3 кнопки зверху: 💬 Чат, 🤖 Конструктор коду та 🎒 Інвентар.'
   },
@@ -942,55 +1105,56 @@ const STEPS = [
     watch: 'Агент вперше з\'явиться прямо перед учнем і дивитиметься на нього! Нехай дитина відбіжить і ще раз покличе його.'
   },
   {
-    title: '4. «дім»: стіни й дах',
-    shortHint: '🤖 Код → 🟦 нова команда "дім" → 🟧 Блоки: стіни 2,0,0 → 9,3,8 (пустота) + дах 2,4,0 → 9,4,8 (замінити). Поки НЕ запускай!',
-    sayHtml: `<span class="mik-intro">«Супер, Агент тебе слухається! А тепер давай побудуємо великий будинок твоєї мрії — не по цеглинці, а кодом за одну секунду!»</span>
+    title: '4. «квіти»: клумба',
+    shortHint: 'Нова команда "квіти" → 🟨 «покласти предмет» (будь-яка квітка!) → 🟩 Цикл (5 разів: розмістити + крок вперед) → ▶ Завантажити → 💬 Чат: "квіти"!',
+    sayHtml: `<span class="mik-intro">«Супер, Агент тебе слухається! Давай одразу дамо йому перше завдання — запрограмуємо в циклі посадити красиву квіткову доріжку!»</span>
       <ol>
-        <li>Відкрий <strong>🤖 Конструктор коду</strong> → вкладка <strong>🟦 Гравець</strong> → додай нову команду <strong>«при команді у чаті»</strong> і назви її <strong>дім</strong>.</li>
-        <li>Відкрий <strong>🟧 Блоки</strong> → перетягни <strong>«заповнити блоками»</strong> у команду <strong>дім</strong>.</li>
-        <li>Стіни: обери матеріал, який тобі подобається (<strong>Дошки</strong>, <strong>Камінь</strong> чи навіть <strong>Золото</strong>!), режим <strong>пустота</strong>, координати від <strong>2, 0, 0</strong> до <strong>9, 3, 8</strong>.</li>
-        <li>Натисни на цьому блоці <strong>📋 (Дублювати)</strong> для даху.</li>
-        <li>У копії обери матеріал даху, режим <strong>замінити</strong>, координати від <strong>2, 4, 0</strong> до <strong>9, 4, 8</strong>.</li>
+        <li>Відкрий <strong>🤖 Код</strong> → вкладка <strong>🟦 Гравець</strong> → додай нову команду і назви її <strong>квіти</strong>.</li>
+        <li>Відкрий <strong>🟨 Агент</strong> → перетягни <strong>«покласти предмет у слот»</strong> → обери квітку на свій смак (<strong>🌼 Ромашка</strong>, <strong>🌷 Тюльпан</strong>, <strong>🌻 Соняшник</strong> чи <strong>🌸 Орхідея</strong>).</li>
+        <li>Відкрий <strong>🟩 Цикли</strong> → перетягни під низ <strong>«повторити цикл»</strong> і вистав <strong>5</strong> (або <strong>7</strong>) разів.</li>
+        <li><strong>Всередину зеленої рамки</strong> перетягни з <strong>🟨 Агент</strong>: <strong>«розмістити вперед»</strong> і <strong>«переміститися вперед на 1»</strong> (або натисни зелені кнопки <strong>+</strong> на циклі).</li>
+        <li>Натисни <strong>▶ Завантажити</strong> → відкрий <strong>💬 Чат</strong> → напиши <strong>квіти</strong>!</li>
       </ol>`,
-    watch: '⚠️ Поки НЕ запускайте «дім» — одразу переходьте на Крок 5, щоб додати вікно й двері. Завдяки світовим координатам дім завжди збудується рівно перед вами!'
+    watch: 'Агент одразу оживе й посадить клумбу! Якщо хочеш ще одну доріжку в іншому місці — відбіжи, напиши «агент», а потім «квіти».'
   },
   {
-    title: '5. «дім»: вікно й двері',
-    shortHint: 'У команді "дім" дублюй блок → Скло, замінити (4,1,8 → 7,2,8) + «розмістити блок» → Двері (9,0,4) → ▶ Завантажити → 💬 Чат: "дім"!',
-    sayHtml: `<span class="mik-intro">«Залишилось прорізати велике панорамне вікно та поставити двері, щоб можна було зайти всередину!»</span>
+    title: '5. «дім»: стіни й дах',
+    shortHint: '🤖 Код → нова команда "дім" → 🟧 Блоки: стіни 2,0,0 → 9,3,8 (пустота) + дах 2,4,0 → 9,4,8 (⚠️ замінити!) → ▶ Завантажити → 💬 Чат: "дім"!',
+    sayHtml: `<span class="mik-intro">«Агент молодець, але цілий великий будинок по одному блоку він будуватиме дуже довго! Давай підключимо суперсилу 🟧 Блоків і збудуємо дім твоєї мрії за секунду!»</span>
       <ol>
-        <li>На блоці даху натисни <strong>📋 (Дублювати)</strong> для вікна.</li>
+        <li>У <strong>🤖 Код</strong> створи нову команду (<strong>🟦 Гравець</strong>) з назвою <strong>дім</strong>.</li>
+        <li>Відкрий <strong>🟧 Блоки</strong> → перетягни <strong>«заповнити блоками»</strong> у команду <strong>дім</strong>.</li>
+        <li>Стіни: обери будь-який матеріал (<strong>Дошки</strong>, <strong>Камінь</strong>, <strong>Золото</strong>…), режим <strong>пустота</strong>, координати від <strong>2, 0, 0</strong> до <strong>9, 3, 8</strong>.</li>
+        <li>Натисни на цьому блоці <strong>📋 (Дублювати)</strong> для даху.</li>
+        <li>У копії обери матеріал даху, <strong>⚠️ обов'язково зміни режим на «замінити»</strong> (інакше дах буде дірявим!), координати від <strong>2, 4, 0</strong> до <strong>9, 4, 8</strong>.</li>
+        <li>Натисни <strong>▶ Завантажити</strong> → відкрий <strong>💬 Чат</strong> → напиши <strong>дім</strong> і подивись, що вийшло!</li>
+      </ol>`,
+    watch: 'Дім одразу з\'явиться перед вами! Запитай дитину: «Класний дім! Тільки зачекай... а як же нам туди зайти? І всередині, мабуть, темно! Що треба додати?»'
+  },
+  {
+    title: '6. «дім»: вікно й двері',
+    shortHint: 'У команді "дім" дублюй блок даху → 🔲 Скло, замінити (4,1,8 → 7,2,8) + «розмістити блок» → 🚪 Двері (9,0,4) → ▶ Завантажити → 💬 Чат: "дім"!',
+    sayHtml: `<span class="mik-intro">«Точно — нам потрібні двері, щоб зайти всередину, і велике панорамне вікно! Допишемо їх прямо в нашу команду «дім»!»</span>
+      <ol>
+        <li>Відкрий <strong>🤖 Код</strong> → знайди команду <strong>дім</strong> і на блоці даху натисни <strong>📋 (Дублювати)</strong> для вікна.</li>
         <li>Обери <strong>🔲 Скло</strong>, залиш режим <strong>замінити</strong>, координати від <strong>4, 1, 8</strong> до <strong>7, 2, 8</strong>.</li>
         <li>З вкладки <strong>🟧 Блоки</strong> перетягни під низ <strong>«розмістити блок у положенні»</strong>.</li>
         <li>Обери <strong>🚪 Двері</strong>, координати <strong>9, 0, 4</strong>.</li>
-        <li>Натисни <strong>▶ Завантажити у світ</strong> → відкрий <strong>💬 Чат</strong> → напиши <strong>дім</strong>!</li>
+        <li>Натисни <strong>▶ Завантажити у світ</strong> → відкрий <strong>💬 Чат</strong> → знову напиши <strong>дім</strong>!</li>
       </ol>`,
-    watch: 'Стіни тверді! Нехай дитина обійде будинок праворуч, клікне по дверях (вони відчиняться) і зайде в простору кімнату.'
+    watch: 'Нові вікно й двері акуратно вріжуться в готовий дім! Нехай дитина обійде будинок праворуч, клікне по дверях і зайде всередину.'
   },
   {
-    title: '6. «меблі»: інтер\'єр',
-    shortHint: '🤖 Код → нова команда "меблі" → 🟧 «розмістити блок»: обери 3–4 предмети (Ліжко 4,0,2 · Скриня 7,0,2 · Верстак 8,0,2 · Ліхтар 5,3,4) → 💬 Чат: "меблі"!',
-    sayHtml: `<span class="mik-intro">«Ого, який просторий дім вийшов! Давай зробимо його затишним — розставимо меблі та повісимо ліхтар, який реально світиться!»</span>
+    title: '7. «меблі»: інтер\'єр',
+    shortHint: '🤖 Код → нова команда "меблі" → 🟧 «розмістити блок»: обери 3–4 предмети (Ліжко 4,0,2 · Скриня 7,0,2 · Верстак 8,0,2 · Ліхтар 5,3,4 · Килим 5,0,4) → 💬 Чат: "меблі"!',
+    sayHtml: `<span class="mik-intro">«Ого, який просторий дім вийшов! Давай зробимо кімнату затишною — розставимо меблі, великий килим і повісимо ліхтар, який реально світиться!»</span>
       <ol>
         <li>Відкрий <strong>🤖 Код</strong> → <strong>🟦 Гравець</strong> → додай нову команду <strong>меблі</strong>.</li>
         <li>З <strong>🟧 Блоки</strong> додай 3–4 блоки <strong>«розмістити блок»</strong> (зручно через 📋 Дублювати) і обери предмети на свій смак:</li>
-        <li><strong>🛏️ Ліжко</strong> у <strong>4, 0, 2</strong> · <strong>📦 Скриня</strong> у <strong>7, 0, 2</strong> · <strong>🔨 Верстак</strong> у <strong>8, 0, 2</strong> · <strong>💡 Ліхтар</strong> у <strong>5, 3, 4</strong> (або <strong>🟥 Килим</strong> у <strong>5, 0, 4</strong>).</li>
-        <li>Натисни <strong>▶ Завантажити</strong>, зайди всередину дому (або подивись крізь вікно) і напиши в чаті <strong>меблі</strong>!</li>
+        <li><strong>🛏️ Ліжко</strong> у <strong>4, 0, 2</strong> · <strong>📦 Скриня</strong> у <strong>7, 0, 2</strong> · <strong>🔨 Верстак</strong> у <strong>8, 0, 2</strong> · <strong>💡 Ліхтар</strong> у <strong>5, 3, 4</strong> · <strong>🟥 Килим (великий 3×3)</strong> у <strong>5, 0, 4</strong>.</li>
+        <li>Натисни <strong>▶ Завантажити</strong>, зайди всередину дому і напиши в чаті <strong>меблі</strong>!</li>
       </ol>`,
     watch: 'Завдяки світовим координатам меблі гарантовано стануть всередині кімнати, навіть якщо учень запустить команду з вулиці!'
-  },
-  {
-    title: '7. «квіти»: клумба',
-    shortHint: 'Нова команда "квіти" → 🟨 «покласти предмет» (обери будь-яку квітку!) → 🟩 Цикл (5 разів: розмістити + крок вперед) → Чат: спочатку "агент", потім "квіти"!',
-    sayHtml: `<span class="mik-intro">«Тепер прикрасимо подвір'я біля дому — запрограмуємо Агента висадити яскраву клумбу в циклі!»</span>
-      <ol>
-        <li>У <strong>🤖 Код</strong> створи нову команду (<strong>🟦 Гравець</strong>) з назвою <strong>квіти</strong>.</li>
-        <li>Відкрий <strong>🟨 Агент</strong> → перетягни <strong>«покласти предмет у слот»</strong> → обери квітку, яка тобі найбільше подобається (<strong>🌼 Ромашка</strong>, <strong>🌷 Тюльпан</strong>, <strong>🌻 Соняшник</strong> або <strong>🪻 Орхідея</strong>).</li>
-        <li>Відкрий <strong>🟩 Цикли</strong> → перетягни під низ <strong>«повторити цикл»</strong> і вистав <strong>5</strong> або <strong>7</strong> разів.</li>
-        <li><strong>Всередину зеленої рамки</strong> перетягни з <strong>🟨 Агент</strong>: <strong>«розмістити вперед»</strong> і <strong>«переміститися вперед на 1»</strong> (або натисни зелені кнопки <strong>+</strong> на циклі).</li>
-        <li><strong>▶ Завантажити</strong> → встань на вільному місці біля дому (обличчям уздовж стіни) → напиши у 💬 Чаті спочатку <strong>агент</strong>, а потім <strong>квіти</strong>!</li>
-      </ol>`,
-    watch: 'Агент захищений від стін: якщо упреться в будинок, він зупиниться і попередить. Можна додати блок «повернути» і запустити ще раз!'
   },
   {
     title: '8. Моби + 📷 Фото',
@@ -999,7 +1163,7 @@ const STEPS = [
       <ol>
         <li>У <strong>🤖 Код</strong> додай команду <strong>друг</strong> → відкрий фіолетову вкладку <strong>🟣 Моби</strong> → перетягни <strong>«створити моба»</strong> і обери улюбленця (<strong>🐶 Песик</strong>, <strong>🐱 Котик</strong> або <strong>🐑 Вівця</strong>).</li>
         <li>Завантаж і напиши в чаті <strong>друг</strong> — улюбленець оживе поруч!</li>
-        <li>Злети трохи вище (<strong>🪽 Політ</strong> + <strong>⬆️ Вище</strong>), щоб було видно дім, квіти та друга.</li>
+        <li>Злети трохи вище (<strong>✈️ Політ</strong> + <strong>⬆️ Вище</strong>), щоб було видно дім, квіти та друга.</li>
         <li>Натисни <strong>🎒 Інвентар</strong> (або клавішу <strong>E</strong>) → обери <strong>📷 Фотоапарат</strong> → тисни <strong>📷 Зробити фото!</strong></li>
       </ol>`,
     watch: '💬 Важливо проговорити клієнту й батькам у фіналі: «Сьогодні ми працювали в нашій полегшеній веб-демо версії, щоб не витрачати час уроку на встановлення програми й одразу отримати крутий результат. У справжньому Minecraft Education на курсі можливостей ще більше і завдання трохи складніші, але ми так само крок за кроком усього навчимося!»'
@@ -1023,6 +1187,7 @@ function renderStepUI() {
 function goStep(i, fromRemote) {
   curStep = Math.max(0, Math.min(STEPS.length - 1, i));
   renderStepUI();
+  if (!isMikMode) saveLocalState();
   if (isMikMode && !fromRemote && activeConn && activeConn.open) {
     activeConn.send({ type: 'step', step: curStep });
   }
@@ -1069,6 +1234,7 @@ function toggleSetupOpt(key) {
   btn.className = 'toggle-btn ' + (setupState[key] ? 'on' : 'off');
   btn.textContent = setupState[key] ? 'УВІМК' : 'ВИМК';
   syncSetupToMik();
+  saveLocalState();
 }
 
 function startWorld() {
@@ -1088,6 +1254,7 @@ function startWorld() {
 }
 
 function enterWorldView(shouldSync) {
+  worldStarted = true;
   document.getElementById('worldSetupScreen').classList.add('hidden');
   document.getElementById('worldHudBtns').style.visibility = 'visible';
   document.getElementById('btnClearTop').style.visibility = 'visible';
@@ -1099,6 +1266,7 @@ function enterWorldView(shouldSync) {
   renderHotbar();
   if (shouldSync) {
     sendToMik({ type: 'worldStart' });
+    saveLocalState(true);
     showToast('🌍 Плоский світ створено! Спробуй побігати й політати.');
   }
 }
@@ -1134,6 +1302,7 @@ function renderHotbar() {
 function selectHotbarSlot(idx) {
   activeSlot = idx;
   renderHotbar();
+  saveLocalState();
   const held = hotbar[idx];
   if (held && held.id === 'camera') {
     showToast('📷 Фотоапарат у руці! Наведи камеру на дім і натисни «Зробити фото!»');
@@ -1158,6 +1327,7 @@ function equipItem(id, ic, name) {
   activeSlot = idx;
   toggleInventory(false);
   renderHotbar();
+  saveLocalState();
   if (id === 'camera') {
     showToast('📷 Фотоапарат додано в інвентар! Наводь на світ і тисни «Зробити фото!»');
   } else {
@@ -1166,7 +1336,7 @@ function equipItem(id, ic, name) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   5. MAKECODE CODE BUILDER (WORLD COORDS + FREE DRAG-AND-DROP)
+   5. MAKECODE CODE BUILDER (WORLD COORDS + FIXED LOOP DRAG-AND-DROP)
 ═══════════════════════════════════════════════════════════ */
 const MATERIALS = [
   { id: 'oak', name: '🪵 Дошки (дуб)' },
@@ -1177,20 +1347,20 @@ const MATERIALS = [
   { id: 'chest', name: '📦 Скриня' },
   { id: 'crafting', name: '🔨 Верстак' },
   { id: 'lantern', name: '💡 Ліхтар (світло)' },
-  { id: 'carpet', name: '🟥 Килим' },
+  { id: 'carpet', name: '🟥 Килим (3×3)' },
   { id: 'stone', name: '🪨 Камінь' },
   { id: 'gold', name: '🌟 Золотий блок' },
   { id: 'daisy', name: '🌼 Ромашка' },
   { id: 'tulip', name: '🌷 Тюльпан' },
   { id: 'sunflower', name: '🌻 Соняшник' },
-  { id: 'orchid', name: '🪻 Орхідея' }
+  { id: 'orchid', name: '🌸 Орхідея' }
 ];
 
 const AGENT_ITEMS = [
   { id: 'daisy', name: '🌼 Ромашка' },
   { id: 'tulip', name: '🌷 Тюльпан' },
   { id: 'sunflower', name: '🌻 Соняшник' },
-  { id: 'orchid', name: '🪻 Орхідея' },
+  { id: 'orchid', name: '🌸 Орхідея' },
   { id: 'oak', name: '🪵 Дошки' },
   { id: 'gold', name: '🌟 Золотий блок' }
 ];
@@ -1227,7 +1397,7 @@ const DRAWER_BLOCKS = {
     },
     {
       label: '🟧 розмістити блок у положенні',
-      sub: 'Двері, ліжко, скриня, верстак, ліхтар…',
+      sub: 'Двері, ліжко, скриня, верстак, ліхтар, килим…',
       cls: 'dr-blocks',
       kind: 'block',
       tpl: { type: 'place', mat: 'door', x: 0, y: 0, z: 0 }
@@ -1344,7 +1514,7 @@ function insertTemplateAt(tpl, hatIdx, loopIdx) {
   insertBlockAt(JSON.parse(JSON.stringify(tpl)), hatIdx, loopIdx);
 }
 
-/* ── FULL DRAG-AND-DROP ── */
+/* ── FULL DRAG-AND-DROP (FIXED PRIORITY FOR DROPPING INSIDE LOOP!) ── */
 let dragState = null;
 
 function blockGhostStyle(type) {
@@ -1379,6 +1549,7 @@ function startTrayDrag(e, drawer, idx) {
 
 function startBlockDrag(e, hIdx, bIdx, childIdx) {
   if (e.target.closest('input,select,button')) return;
+  if (typeof childIdx !== 'number' && e.target.closest('.loop-inner')) return;
   e.stopPropagation();
   const blk = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
   if (!blk) return;
@@ -1437,36 +1608,40 @@ window.addEventListener('pointerup', (e) => {
   if (st.source === 'tray') {
     blkToInsert = JSON.parse(JSON.stringify(st.item.tpl));
   } else {
-    const dropLoopEl = el.closest('[data-drop-loop]');
-    if (st.blk.type === 'loop' && dropLoopEl &&
-        parseInt(dropLoopEl.getAttribute('data-hat'), 10) === st.hIdx &&
-        parseInt(dropLoopEl.getAttribute('data-drop-loop'), 10) === st.bIdx) {
+    const dropLoopElCheck = el.closest('[data-drop-loop]');
+    if (st.blk.type === 'loop' && dropLoopElCheck &&
+        parseInt(dropLoopElCheck.getAttribute('data-hat'), 10) === st.hIdx &&
+        parseInt(dropLoopElCheck.getAttribute('data-drop-loop'), 10) === st.bIdx) {
       return;
     }
     blkToInsert = st.blk;
     removedFrom = { hIdx: st.hIdx, bIdx: st.bIdx, childIdx: st.childIdx };
   }
 
+  // FIXED TARGET PRIORITY:
+  // 1) Child block inside a loop
+  // 2) .loop-inner container itself (BEFORE checking outer .blk-loop!)
+  // 3) Top-level block
+  // 4) Hat container
   const targetBlkEl = el.closest('[data-blk-hat]');
   const targetLoopEl = el.closest('[data-drop-loop]');
   const targetHatEl = el.closest('[data-drop-hat]');
+  const isTargetChild = targetBlkEl && targetBlkEl.getAttribute('data-blk-child') !== null && targetBlkEl.getAttribute('data-blk-child') !== '';
 
   let destHat = selectedHatIdx, destLoop = null, destIdx = undefined;
 
-  if (targetBlkEl) {
+  if (isTargetChild) {
     destHat = parseInt(targetBlkEl.getAttribute('data-blk-hat'), 10);
-    const tb = parseInt(targetBlkEl.getAttribute('data-blk-idx'), 10);
-    const tcAttr = targetBlkEl.getAttribute('data-blk-child');
-    if (tcAttr !== null && tcAttr !== '') {
-      destLoop = tb;
-      destIdx = parseInt(tcAttr, 10);
-    } else {
-      destLoop = null;
-      destIdx = tb;
-    }
-  } else if (targetLoopEl) {
+    destLoop = parseInt(targetBlkEl.getAttribute('data-blk-idx'), 10);
+    destIdx = parseInt(targetBlkEl.getAttribute('data-blk-child'), 10);
+  } else if (targetLoopEl && blkToInsert.type !== 'loop') {
     destHat = parseInt(targetLoopEl.getAttribute('data-hat'), 10);
     destLoop = parseInt(targetLoopEl.getAttribute('data-drop-loop'), 10);
+    destIdx = undefined;
+  } else if (targetBlkEl) {
+    destHat = parseInt(targetBlkEl.getAttribute('data-blk-hat'), 10);
+    destLoop = null;
+    destIdx = parseInt(targetBlkEl.getAttribute('data-blk-idx'), 10);
   } else if (targetHatEl) {
     destHat = parseInt(targetHatEl.getAttribute('data-drop-hat'), 10);
   } else if (!el.closest('#cbCanvas')) {
@@ -1500,9 +1675,11 @@ function highlightDropTargets(x, y, isWorkspaceDrag) {
     return;
   }
   const b = el.closest('[data-blk-hat]');
-  if (b) { b.classList.add('drop-over'); return; }
+  const isChild = b && b.getAttribute('data-blk-child') !== null && b.getAttribute('data-blk-child') !== '';
+  if (isChild) { b.classList.add('drop-over'); return; }
   const l = el.closest('[data-drop-loop]');
   if (l) { l.classList.add('drop-over'); return; }
+  if (b) { b.classList.add('drop-over'); return; }
   const h = el.closest('[data-drop-hat]');
   if (h) h.classList.add('drop-over');
 }
@@ -1711,6 +1888,7 @@ function renderCodeCanvas() {
 }
 
 function syncCodeToMik() {
+  saveLocalState();
   sendToMik({ type: 'codeSync', hats, codeOpen: document.getElementById('codeOverlay').classList.contains('on') });
 }
 
@@ -1728,6 +1906,7 @@ function toggleCodeBuilder(forceState, fromRemote) {
 function compileAndReturn() {
   toggleCodeBuilder(false);
   renderChatHints();
+  saveLocalState(true);
   showToast('✅ Код завантажено! Відкрий 💬 Чат і напиши назву своєї команди.');
 }
 
@@ -1841,7 +2020,6 @@ function executeChatCommand(rawCmd, shouldSync) {
         agent.x = Math.round(player.x + fx * 2.5);
         agent.z = Math.round(player.z + fz * 2.5);
         agent.y = 0;
-        // Face directly TOWARD the player (+PI)
         agent.yaw = Math.round((player.yaw + Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
         agent.spawned = true;
         agentMesh.visible = true;
@@ -1917,6 +2095,7 @@ function executeChatCommand(rawCmd, shouldSync) {
       fn();
       if (idx === actionQueue.length - 1) {
         addChatLog('Система', `✅ Команду «${rawCmd}» виконано!`);
+        saveLocalState(true);
       }
     }, delay);
     delay += (actionQueue.length > 4 ? 185 : 100);
@@ -1930,7 +2109,6 @@ let scene, camera, renderer, blocksGroup, mobsGroup, agentMesh, horseMesh;
 const worldBlocks = new Map();
 let friendlyMobs = [];
 
-// Spawn player facing the world-coordinate building plot (2..9, 0..8)
 const player = { x: 5.5, y: 0, z: 13.5, yaw: 0, pitch: -0.05, flying: false, vy: 0 };
 const agent = { x: 0, y: 0, z: 0, yaw: 0, heldItem: 'daisy', spawned: false };
 const keys = { fwd: false, back: false, left: false, right: false, up: false, down: false };
@@ -2037,10 +2215,10 @@ function createFurnitureOrFlower(mat) {
       pet.position.y = 0.12;
       g.add(c, pet);
     } else if (mat === 'orchid') {
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.24), new THREE.MeshLambertMaterial({ color: 0x38BDF8 }));
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.26), new THREE.MeshLambertMaterial({ color: 0xF472B6 }));
       b1.position.y = 0.06;
-      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0x0EA5E9 }));
-      b2.position.y = -0.06;
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xEC4899 }));
+      b2.position.y = -0.05;
       g.add(b1, b2);
     } else {
       const center = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
@@ -2082,9 +2260,14 @@ function createFurnitureOrFlower(mat) {
     return g;
   }
   if (mat === 'carpet') {
-    const rug = new THREE.Mesh(new THREE.BoxGeometry(1, 0.06, 1), new THREE.MeshLambertMaterial({ color: 0xE11D48 }));
-    rug.position.y = -0.47;
-    g.add(rug);
+    // Big cozy 3x3 rug with decorative gold border
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 3.0), new THREE.MeshLambertMaterial({ color: 0xBE123C }));
+    outer.position.y = -0.475;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.055, 2.65), new THREE.MeshLambertMaterial({ color: 0xFDE047 }));
+    trim.position.y = -0.47;
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 2.35), new THREE.MeshLambertMaterial({ color: 0xE11D48 }));
+    inner.position.y = -0.465;
+    g.add(outer, trim, inner);
     return g;
   }
   return new THREE.Mesh(CUBE_GEO, BLOCK_MATS[mat] || BLOCK_MATS.oak);
@@ -2127,6 +2310,7 @@ function clearWorld(shouldSync) {
   friendlyMobs = [];
   if (shouldSync) {
     sendToMik({ type: 'clearWorld' });
+    saveLocalState(true);
     showToast('🧹 Світ очищено! Можна будувати з чистого аркуша.');
   }
 }
@@ -2244,7 +2428,7 @@ function spawnFriendlyMob(kind, x, z) {
   }
   g.position.set(x, 0, z);
   mobsGroup.add(g);
-  friendlyMobs.push({ mesh: g, homeX: x, homeZ: z, phase: Math.random() * 10 });
+  friendlyMobs.push({ kind, mesh: g, homeX: x, homeZ: z, phase: Math.random() * 10 });
 }
 
 function createHorseMesh() {
@@ -2459,6 +2643,7 @@ function toggleDoorAt(x, y, z) {
     b.mesh.position.x = open ? x - 0.4 : x;
     b.mesh.position.z = open ? z - 0.4 : z;
   });
+  saveLocalState();
   showToast(open ? '🚪 Двері відчинено! Заходь у будиночок!' : '🚪 Двері зачинено');
 }
 
@@ -2469,14 +2654,16 @@ function toggleFlyMode() {
   document.getElementById('btnFlyToggle').classList.toggle('active', player.flying);
   document.getElementById('btnFlyUp').style.display = player.flying ? 'flex' : 'none';
   document.getElementById('btnFlyDown').style.display = player.flying ? 'flex' : 'none';
+  saveLocalState();
   showToast(player.flying
-    ? '🪽 Політ УВІМКНЕНО! Затисни синю кнопку ⬆️ Вище (або Пробіл), щоб злетіти вище!'
+    ? '✈️ Політ УВІМКНЕНО! Затисни синю кнопку ⬆️ Вище (або Пробіл), щоб злетіти вище!'
     : '👟 Політ вимкнено — приземляємося!');
 }
 
 function resetLook() { player.pitch = 0; }
 
 let lastPosSync = 0;
+let lastPosSave = 0;
 function animate3D() {
   requestAnimationFrame(animate3D);
 
@@ -2529,9 +2716,16 @@ function animate3D() {
 
   document.getElementById('posHud').textContent = `Позиція: ${Math.round(player.x)}, ${Math.round(player.y)}, ${Math.round(player.z)}`;
 
-  if (moved && Date.now() - lastPosSync > 180) {
-    lastPosSync = Date.now();
-    sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+  if (moved) {
+    const now = Date.now();
+    if (now - lastPosSync > 180) {
+      lastPosSync = now;
+      sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+    }
+    if (now - lastPosSave > 1500) {
+      lastPosSave = now;
+      saveLocalState();
+    }
   }
 
   renderer.render(scene, camera);
