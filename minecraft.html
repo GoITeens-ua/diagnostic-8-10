@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>GoITeens — Веб-практика · Minecraft «Акваріум»</title>
+<title>GoITeens — Веб-практика · Minecraft Education</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -14,8 +14,8 @@
   --y:#FEC830;--yl:#FFF5D0;--navy:#2E43A4;--navy2:#1D2E7A;
   --bg:#181A20;--panel:#23262F;--panel2:#2D313D;--brd:#383D4D;
   --tx:#F3F4F6;--muted:#9CA3AF;--ok:#52A535;--ok2:#3F8427;--err:#EF4444;--accent:#3B82F6;
-  --mc-player:#0078D7;--mc-blocks:#D85E00;--mc-mobs:#8E44AD;--mc-loops:#107C10;
-  --r:10px;--tr:.15s ease
+  --mc-player:#0078D7;--mc-blocks:#D85E00;--mc-agent:#C48B00;--mc-loops:#107C10;
+  --tr:.15s ease
 }
 html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);user-select:none;-webkit-user-select:none}
 
@@ -34,7 +34,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 
 /* ── PIN GATE (STUDENT ONLY — NO MIK BYPASS) ── */
 #pinGate{
-  display:none;position:fixed;inset:0;z-index:500;background:radial-gradient(circle at top,#1E4620,#111827);
+  display:none;position:fixed;inset:0;z-index:700;background:radial-gradient(circle at top,#1E4620,#111827);
   align-items:center;justify-content:center;padding:20px
 }
 #pinGate.on{display:flex}
@@ -57,7 +57,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 .btn-y{background:var(--y);color:#111}.btn-y:hover{background:#eeb81e}
 .btn-ok{background:var(--ok);color:#fff;box-shadow:0 3px 0 #2E641C}.btn-ok:hover{background:var(--ok2)}.btn-ok:active{transform:translateY(2px);box-shadow:0 1px 0 #2E641C}
 .btn-dark{background:var(--panel2);color:var(--tx);border:1.5px solid var(--brd)}.btn-dark:hover{border-color:#64748B}
-.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-light{background:#E2E8F0;color:#1E293B}.btn-light:hover{background:#CBD5E1}
 .btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
 
 /* ── MAIN LAYOUT ── */
@@ -66,7 +66,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 /* Top bar */
 .topbar{
   height:52px;background:#1E222B;border-bottom:2px solid #2E3440;
-  display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;flex-shrink:0
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;flex-shrink:0;z-index:30
 }
 .tb-left{display:flex;align-items:center;gap:10px}
 .logo-pill{background:var(--y);color:#000;font-weight:800;padding:3px 9px;border-radius:7px;font-size:12.5px}
@@ -78,141 +78,274 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 .sync-pill.on{display:inline-flex}
 .sync-pill.wait{background:rgba(254,200,48,.15);color:#FDE047;border-color:#A16207}
 .tb-center{display:flex;align-items:center;gap:8px}
+.mc-hud-btn{
+  background:#374151;color:#fff;border:2px solid #6B7280;border-radius:9px;padding:6px 14px;
+  font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:var(--tr)
+}
+.mc-hud-btn:hover{background:#4B5563;border-color:#9CA3AF}
+.mc-hud-btn.active{background:var(--accent);border-color:#93C5FD}
 .tb-right{display:flex;align-items:center;gap:8px}
 
-/* Step guide strip */
+/* Step bar */
 .step-bar{
-  background:#191D24;border-bottom:1.5px solid var(--brd);padding:7px 14px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0
+  background:#191D24;border-bottom:1.5px solid var(--brd);padding:6px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;z-index:25
 }
-.steps-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.steps-list{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
 .step-pill{
   background:var(--panel2);color:var(--muted);border:1.5px solid transparent;border-radius:99px;
-  padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--tr)
+  padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--tr)
 }
 .step-pill.active{background:var(--yl);color:var(--navy);border-color:var(--y);font-weight:700}
 .step-pill.done{color:#A3E635;border-color:#3F6212}
-.step-hint-box{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#E5E7EB;flex-shrink:0}
-.step-hint-box strong{color:var(--y)}
+.step-hint-box{display:flex;align-items:center;gap:8px;font-size:12px;color:#E5E7EB;flex-shrink:0;max-width:48%}
+.step-hint-box strong{color:var(--y);white-space:nowrap}
 
 /* Workspace */
-.workspace{flex:1;display:flex;min-height:0;position:relative}
+.workspace{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+.stage-main{flex:1;position:relative;overflow:hidden;background:#87CEEB}
 
-/* ── MAKECODE LEFT: TOOLBOX CATEGORIES + BLOCKS ── */
-.mc-toolbox{
-  width:240px;background:#20242D;border-right:1.5px solid var(--brd);
-  display:flex;flex-direction:column;flex-shrink:0;min-height:0
+/* ── SCREEN 1: CREATE FLAT WORLD (MINECRAFT STYLE) ── */
+#worldSetupScreen{
+  position:absolute;inset:0;z-index:40;
+  background:linear-gradient(160deg,#1F2937 0%,#111827 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto
 }
-.mc-cat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px;border-bottom:1px solid var(--brd)}
-.mc-cat-btn{
-  border:none;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:5px;opacity:.75;transition:var(--tr);font-family:inherit
+#worldSetupScreen.hidden{display:none}
+.setup-card{
+  background:#2B303A;border:3px solid #4B5563;border-radius:16px;max-width:520px;width:100%;
+  padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:14px
 }
-.mc-cat-btn:hover{opacity:.95}
-.mc-cat-btn.active{opacity:1;box-shadow:0 0 0 2.5px #fff}
-.cat-blocks{background:var(--mc-blocks)}
-.cat-mobs{background:var(--mc-mobs)}
-.cat-loops{background:var(--mc-loops)}
-.cat-presets{background:var(--mc-player)}
+.setup-hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3E4554;padding-bottom:12px}
+.setup-hdr h2{font-size:20px;color:#fff;display:flex;align-items:center;gap:8px}
+.setup-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#1E222B;padding:10px 14px;border-radius:10px;border:1.5px solid #374151
+}
+.setup-row label{font-size:13.5px;font-weight:700;color:#E5E7EB}
+.setup-row small{display:block;font-size:11px;color:#9CA3AF;font-weight:400;margin-top:2px}
+.setup-sel{
+  background:#374151;color:#fff;border:1.5px solid #6B7280;border-radius:8px;padding:7px 11px;
+  font-size:13px;font-weight:700;font-family:inherit;outline:none;cursor:pointer
+}
+.toggle-btn{
+  min-width:74px;padding:7px 12px;border-radius:99px;border:none;font-size:12.5px;font-weight:800;cursor:pointer;transition:var(--tr)
+}
+.toggle-btn.on{background:var(--ok);color:#fff}
+.toggle-btn.off{background:#4B5563;color:#D1D5DB}
+.setup-err{color:#FCA5A5;font-size:12.5px;font-weight:600;text-align:center;min-height:18px}
 
-.mc-tray{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-.tray-lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-.tray-block{
-  border-radius:10px;padding:10px 11px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;
-  border-bottom:3px solid rgba(0,0,0,.3);transition:var(--tr);display:flex;flex-direction:column;gap:3px
-}
-.tray-block:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.tray-block:active{transform:translateY(1px)}
-.tray-block small{font-size:10.5px;font-weight:500;opacity:.88}
-
-/* ── MAKECODE CENTER-LEFT: CODE WORKSPACE ── */
-.mc-editor{
-  flex:1.05;background:#1A1E26;
-  background-image:radial-gradient(#2D3443 1.2px,transparent 1.2px);background-size:20px 20px;
-  border-right:1.5px solid var(--brd);display:flex;flex-direction:column;min-width:300px;min-height:0;overflow:hidden
-}
-.ed-hdr{
-  padding:8px 12px;background:rgba(24,26,32,.85);border-bottom:1px solid var(--brd);
-  display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700
-}
-.ed-scroll{flex:1;overflow-y:auto;padding:14px}
-
-/* MakeCode Hat Block ("при команді у чаті") */
-.hat-wrap{
-  background:rgba(0,120,215,.12);border:2px solid var(--mc-player);border-radius:14px;overflow:hidden;
-  box-shadow:0 8px 24px rgba(0,0,0,.3)
-}
-.hat-top{
-  background:var(--mc-player);color:#fff;padding:10px 14px;font-weight:700;font-size:13.5px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px
-}
-.hat-pill{
-  background:rgba(0,0,0,.25);padding:3px 9px;border-radius:99px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#FFE600
-}
-.hat-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:110px}
-.hat-empty{
-  border:2px dashed #475569;border-radius:10px;padding:24px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.45
-}
-
-/* Individual Code Blocks */
-.code-blk{
-  border-radius:10px;padding:9px 10px;color:#fff;border-bottom:3px solid rgba(0,0,0,.32);
-  display:flex;flex-direction:column;gap:7px;position:relative;transition:var(--tr)
-}
-.code-blk.type-fill,.code-blk.type-place{background:var(--mc-blocks)}
-.code-blk.type-mob{background:var(--mc-mobs)}
-.code-blk.type-loop{background:var(--mc-loops)}
-.blk-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700}
-.blk-ctrl{display:flex;gap:3px}
-.blk-ic{
-  background:rgba(0,0,0,.22);border:none;color:#fff;border-radius:6px;width:24px;height:24px;
-  cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center
-}
-.blk-ic:hover{background:rgba(0,0,0,.45)}
-
-.blk-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:600}
-.blk-sel,.blk-num{
-  background:#fff;color:#111;border:none;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;
-  font-family:inherit;outline:none
-}
-.blk-num{width:46px;text-align:center;font-family:'IBM Plex Mono',monospace;padding:4px 3px}
-.coord-grp{
-  display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.22);padding:3px 6px;border-radius:7px;font-size:11px
-}
-.coord-grp span{opacity:.85;font-family:'IBM Plex Mono',monospace}
-
-/* ── 3D WORLD STAGE ── */
-.stage-3d{
-  flex:1.15;position:relative;background:linear-gradient(180deg,#74B9FF 0%,#A2D5FF 55%,#D4ECFF 100%);
-  overflow:hidden;min-width:280px
-}
+/* ── SCREEN 2: 3D WORLD & CONTROLS ── */
 #threeContainer{width:100%;height:100%;cursor:grab;touch-action:none}
 #threeContainer:active{cursor:grabbing}
-.world-hud{
+.crosshair{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:18px;height:18px;pointer-events:none;z-index:8;opacity:.75
+}
+.crosshair::before,.crosshair::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}
+.crosshair::before{top:8px;left:0;width:18px;height:2px}
+.crosshair::after{top:0;left:8px;width:2px;height:18px}
+
+.world-hud-tl{
   position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:10
 }
-.world-badge{
-  background:rgba(17,24,39,.82);color:#fff;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;
-  backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.15);display:inline-flex;align-items:center;gap:6px
+.hud-pill{
+  background:rgba(17,24,39,.78);color:#fff;padding:5px 11px;border-radius:8px;
+  font-size:11.5px;font-weight:700;font-family:'IBM Plex Mono',monospace;
+  border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(4px);width:fit-content
 }
 .live-badge-3d{
   display:none;position:absolute;top:12px;right:12px;background:rgba(22,163,74,.92);color:#fff;
   padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;z-index:12;box-shadow:0 4px 12px rgba(0,0,0,.3)
 }
 .live-badge-3d.on{display:inline-flex;align-items:center;gap:5px}
-.cam-controls{
-  position:absolute;bottom:14px;right:14px;display:flex;gap:6px;z-index:10
-}
-.cam-btn{
-  background:rgba(17,24,39,.82);color:#fff;border:1.5px solid rgba(255,255,255,.2);border-radius:9px;
-  padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)
-}
-.cam-btn:hover{background:var(--accent)}
 
-/* ── RIGHT DOCK (MIK ONLY) ── */
+/* Touch / On-screen Minecraft Controls (D-pad + Fly) */
+.mc-dpad{
+  position:absolute;bottom:16px;left:16px;z-index:12;
+  display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px
+}
+.pad-btn{
+  background:rgba(17,24,39,.58);color:#fff;border:2px solid rgba(255,255,255,.28);border-radius:10px;
+  font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  touch-action:none;backdrop-filter:blur(3px)
+}
+.pad-btn:active,.pad-btn.pressed{background:rgba(59,130,246,.82);border-color:#93C5FD}
+.pad-empty{pointer-events:none}
+
+.mc-flypad{
+  position:absolute;bottom:16px;right:16px;z-index:12;
+  display:flex;flex-direction:column;gap:6px;align-items:center
+}
+.fly-btn{
+  width:56px;height:46px;background:rgba(17,24,39,.62);color:#fff;border:2px solid rgba(255,255,255,.28);
+  border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;line-height:1.1;touch-action:none
+}
+.fly-btn.active{background:rgba(82,165,53,.88);border-color:#A3E635}
+.fly-btn:active{transform:scale(.95)}
+
+/* ── CHAT OVERLAY ── */
+#chatOverlay{
+  display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:25;
+  width:min(460px,92%);background:rgba(17,24,39,.94);border:2px solid var(--mc-player);
+  border-radius:14px;padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.55);flex-direction:column;gap:8px
+}
+#chatOverlay.on{display:flex}
+.chat-log{max-height:110px;overflow-y:auto;font-size:12px;color:#D1D5DB;display:flex;flex-direction:column;gap:4px}
+.chat-msg{background:rgba(255,255,255,.07);padding:4px 8px;border-radius:6px}
+.chat-msg strong{color:var(--y)}
+.chat-row{display:flex;gap:6px}
+.chat-input{
+  flex:1;background:#111827;color:#fff;border:1.5px solid #4B5563;border-radius:8px;
+  padding:9px 12px;font-size:14px;font-weight:600;font-family:inherit;outline:none
+}
+.chat-input:focus{border-color:var(--y)}
+.chat-hints{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:var(--muted)}
+.chat-chip{
+  background:#374151;color:#FDE047;border:none;border-radius:6px;padding:3px 8px;
+  font-size:11.5px;font-weight:700;cursor:pointer;font-family:'IBM Plex Mono',monospace
+}
+.chat-chip:hover{background:#4B5563}
+
+/* ── SCREEN 3: MAKECODE CODE BUILDER OVERLAY ── */
+#codeOverlay{
+  display:none;position:absolute;inset:0;z-index:35;background:#E5E7EB;color:#111;flex-direction:column
+}
+#codeOverlay.on{display:flex}
+.cb-top{
+  height:46px;background:#1E293B;color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;flex-shrink:0;border-bottom:2px solid #0F172A
+}
+.cb-top-title{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.cb-body{flex:1;display:flex;min-height:0;overflow:hidden}
+
+/* MakeCode Drawers ("Шухлядки") */
+.cb-drawers{
+  width:132px;background:#272B36;border-right:1.5px solid #111827;
+  display:flex;flex-direction:column;padding:8px 6px;gap:6px;flex-shrink:0
+}
+.drawer-btn{
+  border:none;border-radius:8px;padding:10px 8px;color:#fff;font-size:12.5px;font-weight:700;
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;opacity:.82;transition:var(--tr);font-family:inherit
+}
+.drawer-btn:hover{opacity:1}
+.drawer-btn.active{opacity:1;box-shadow:inset 4px 0 0 #fff,0 2px 8px rgba(0,0,0,.35)}
+.dr-player{background:var(--mc-player)}
+.dr-blocks{background:var(--mc-blocks)}
+.dr-agent{background:var(--mc-agent)}
+.dr-loops{background:var(--mc-loops)}
+
+/* MakeCode Flyout Tray */
+.cb-tray{
+  width:248px;background:#333845;border-right:2px solid #1F232C;
+  padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex-shrink:0
+}
+.tray-tip{font-size:11px;color:#CBD5E1;line-height:1.35;margin-bottom:2px}
+.tray-item{
+  border-radius:9px;padding:9px 10px;color:#fff;font-size:12px;font-weight:700;cursor:grab;
+  border-bottom:3px solid rgba(0,0,0,.32);display:flex;flex-direction:column;gap:3px;touch-action:none;transition:var(--tr)
+}
+.tray-item:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.tray-item small{font-size:10.5px;font-weight:500;opacity:.9}
+
+/* MakeCode Grey Canvas */
+.cb-canvas{
+  flex:1;background:#D6DAE0;
+  background-image:radial-gradient(#B0B7C3 1.3px,transparent 1.3px);background-size:20px 20px;
+  padding:16px;overflow-y:auto;position:relative;display:flex;flex-direction:column;gap:14px
+}
+.cb-canvas-hint{
+  font-size:12px;color:#475569;font-weight:600;background:rgba(255,255,255,.78);
+  padding:7px 12px;border-radius:8px;border:1px solid #CBD5E1;width:fit-content
+}
+
+/* Hat Container ("при команді у чаті") */
+.hat-box{
+  background:rgba(0,120,215,.1);border:2.5px solid var(--mc-player);border-radius:14px;
+  max-width:640px;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.12);transition:var(--tr)
+}
+.hat-box.selected{box-shadow:0 0 0 3px rgba(254,200,48,.85),0 8px 20px rgba(0,0,0,.16)}
+.hat-box.drop-over{background:rgba(0,120,215,.22);border-style:dashed}
+.hat-head{
+  background:var(--mc-player);color:#fff;padding:8px 12px;border-radius:11px 11px 0 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.hat-head-l{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.hat-cmd-input{
+  background:#fff;color:#111;border:none;border-radius:99px;padding:4px 11px;width:110px;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:800;outline:none;text-align:center
+}
+.hat-slots{padding:10px;display:flex;flex-direction:column;gap:7px;min-height:66px}
+.slot-empty{
+  border:2px dashed #94A3B8;border-radius:8px;padding:14px;text-align:center;
+  font-size:12px;color:#475569;font-weight:600
+}
+
+/* Code Blocks inside Hat */
+.blk{
+  border-radius:9px;padding:8px 10px;color:#fff;border-bottom:3px solid rgba(0,0,0,.3);
+  display:flex;flex-direction:column;gap:6px;cursor:grab
+}
+.blk-blocks{background:var(--mc-blocks)}
+.blk-agent{background:var(--mc-agent)}
+.blk-loop{background:var(--mc-loops)}
+.blk-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700}
+.blk-acts{display:flex;gap:3px}
+.blk-btn{
+  background:rgba(0,0,0,.22);border:none;color:#fff;border-radius:6px;padding:3px 7px;
+  font-size:11.5px;font-weight:700;cursor:pointer
+}
+.blk-btn:hover{background:rgba(0,0,0,.45)}
+.blk-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.blk-sel{
+  background:#fff;color:#111;border:none;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;font-family:inherit
+}
+
+/* Touch-friendly Coordinate Stepper (~X ~Y ~Z) */
+.coord-box{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.22);padding:3px 6px;border-radius:8px
+}
+.c-lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.9}
+.num-step{display:inline-flex;align-items:center;background:#fff;border-radius:6px;overflow:hidden}
+.ns-btn{
+  border:none;background:#E2E8F0;color:#111;width:20px;height:24px;font-weight:800;font-size:13px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center
+}
+.ns-btn:hover{background:#CBD5E1}
+.ns-in{
+  width:30px;height:24px;border:none;text-align:center;font-family:'IBM Plex Mono',monospace;
+  font-size:12px;font-weight:800;color:#111;outline:none
+}
+
+/* Nested Loop Container */
+.loop-inner{
+  background:rgba(0,0,0,.18);border:1.5px dashed rgba(255,255,255,.45);border-radius:8px;
+  padding:8px;display:flex;flex-direction:column;gap:6px;min-height:46px;margin-top:2px
+}
+.loop-inner.drop-over{background:rgba(255,255,255,.22);border-color:#FEF08A}
+.loop-empty{font-size:11.5px;opacity:.85;text-align:center;padding:6px}
+
+/* Floating Green Play / Download Button (MakeCode bottom-right) */
+.cb-play-fab{
+  position:sticky;bottom:10px;align-self:flex-end;margin-top:auto;
+  background:var(--ok);color:#fff;border:3px solid #fff;border-radius:99px;
+  padding:11px 22px;font-size:14.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px;z-index:10
+}
+.cb-play-fab:hover{background:var(--ok2);transform:scale(1.03)}
+
+/* Floating Drag Ghost */
+#dragGhost{
+  display:none;position:fixed;z-index:9999;pointer-events:none;
+  padding:8px 12px;border-radius:9px;color:#fff;font-size:12px;font-weight:700;
+  box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:.92;transform:translate(-50%,-50%)
+}
+
+/* ── MIK PRESENTER DOCK (RIGHT) ── */
 .mik-dock{
-  display:none;width:276px;background:var(--panel);border-left:1.5px solid var(--brd);
-  flex-direction:column;flex-shrink:0;overflow-y:auto;padding:12px;gap:10px
+  display:none;width:280px;background:var(--panel);border-left:1.5px solid var(--brd);
+  flex-direction:column;flex-shrink:0;overflow-y:auto;padding:12px;gap:10px;z-index:45
 }
 .mik-dock.on{display:flex}
 .mik-pin-box{
@@ -230,11 +363,29 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 .mik-watch{background:var(--panel2);border:1px solid var(--brd);border-radius:9px;padding:9px;font-size:12px;line-height:1.45;color:#D1D5DB}
 .mik-step-nav{display:flex;gap:6px;margin-top:4px}
 
+/* ── SAVE MODAL (IPAD GALLERY) ── */
+#saveModal{
+  display:none;position:fixed;inset:0;z-index:800;background:rgba(15,18,28,.82);
+  backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px
+}
+#saveModal.on{display:flex}
+.save-card{
+  background:#fff;color:#1A1A1A;border-radius:20px;padding:24px;max-width:430px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:12px
+}
+.save-card h2{font-size:20px;color:#1E4620}
+.save-preview{
+  width:280px;height:180px;border-radius:12px;border:2px solid #E2E8F0;object-fit:cover;background:#87CEEB;
+  -webkit-touch-callout:default!important;user-select:auto;-webkit-user-select:auto
+}
+.save-tip{font-size:12.5px;color:#475569;line-height:1.45;background:#F1F5F9;padding:10px 12px;border-radius:10px;width:100%}
+.save-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+
 /* Toast */
 #toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;
   border:1.5px solid var(--y);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;
-  z-index:999;display:none;box-shadow:0 10px 25px rgba(0,0,0,.4)
+  z-index:999;display:none;box-shadow:0 10px 25px rgba(0,0,0,.45)
 }
 </style>
 </head>
@@ -244,7 +395,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 <div id="deviceGuard">
   <div class="dg-ic">💻 📱</div>
   <h1>Відкрийте практику на комп'ютері або планшеті</h1>
-  <p>Програмування у Minecraft (MakeCode + 3D-світ) потребує великого екрана.</p>
+  <p>Minecraft Education (3D-світ + Конструктор коду MakeCode) потребує великого екрана.</p>
   <p style="font-size:13px;color:#9CA3AF">Якщо ви на планшеті — поверніть його горизонтально 🔄</p>
 </div>
 
@@ -252,7 +403,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
 <div id="pinGate">
   <div class="pin-card">
     <div class="pin-badge">GoITeens · Пробна практика</div>
-    <h2>⛏️ Minecraft: Акваріум</h2>
+    <h2>⛏️ Minecraft Education</h2>
     <p id="pinSubtitle">Введи 4-значний код доступу, який продиктував твій викладач GoITeens:</p>
     <input type="tel" maxlength="4" class="pin-input" id="pinInput" placeholder="••••" oninput="if(this.value.length===4)verifyPin()">
     <div class="pin-err" id="pinErr"></div>
@@ -260,76 +411,178 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
   </div>
 </div>
 
+<!-- ═══ SAVE PHOTO MODAL (IPAD GALLERY) ═══ -->
+<div id="saveModal" onclick="if(event.target===this)closeSaveModal()">
+  <div class="save-card">
+    <h2>📸 Твій світ Minecraft готовий!</h2>
+    <img id="savePreviewImg" class="save-preview" src="" alt="Minecraft">
+    <div class="save-tip">
+      💡 <strong>Щоб зберегти в Галерею (Фото):</strong> натисни зелену кнопку нижче → обери <strong>«Зберегти зображення»</strong> (або затисни фото пальцем → «Зберегти у Фото»).
+    </div>
+    <div class="save-btns">
+      <button class="btn btn-ok" style="padding:12px;font-size:14px" id="btnNativeShare" onclick="shareToGallery()">📸 Зберегти в Галерею</button>
+      <button class="btn btn-light" style="padding:10px" onclick="forceFileDownload()">💾 Завантажити як файл PNG</button>
+      <button class="btn btn-light" style="padding:8px;font-size:12px" onclick="closeSaveModal()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<div id="dragGhost"></div>
+
 <!-- ═══ MAIN APP ═══ -->
 <div id="appRoot">
   <div class="topbar">
     <div class="tb-left">
       <span class="logo-pill">GoITeens</span>
-      <span class="tb-title">⛏️ Minecraft MakeCode · Акваріум</span>
+      <span class="tb-title">⛏️ Minecraft Education</span>
       <span class="sync-pill" id="studentSyncPill">🟢 Зв'язок з викладачем</span>
     </div>
 
-    <div class="tb-center">
-      <button class="btn btn-ok" onclick="runCode(true)">▶ Запустити код</button>
-      <button class="btn btn-dark btn-sm" onclick="clearWorldOnly()">🧹 Очистити світ</button>
+    <div class="tb-center" id="worldHudBtns" style="visibility:hidden">
+      <button class="mc-hud-btn" id="btnChatToggle" onclick="toggleChat()">💬 Чат</button>
+      <button class="mc-hud-btn" id="btnCodeToggle" onclick="toggleCodeBuilder()">🤖 Конструктор коду</button>
     </div>
 
     <div class="tb-right">
-      <button class="btn btn-y btn-sm" onclick="saveWorldPhoto()">📸 Фото акваріума</button>
+      <button class="btn btn-y btn-sm" id="btnPhotoTop" style="visibility:hidden" onclick="handlePhotoClick()">📸 Фото</button>
     </div>
   </div>
 
-  <!-- 6-Step Quest Progress Bar -->
+  <!-- 7-Step Quest Progress Bar -->
   <div class="step-bar">
     <div class="steps-list" id="stepsList"></div>
     <div class="step-hint-box" id="stepHintBox"></div>
   </div>
 
   <div class="workspace">
-    <!-- 1. MakeCode Toolbox -->
-    <div class="mc-toolbox">
-      <div class="mc-cat-tabs">
-        <button class="mc-cat-btn cat-blocks active" id="cat-blocks" onclick="selectCat('blocks')">🧱 Блоки</button>
-        <button class="mc-cat-btn cat-mobs" id="cat-mobs" onclick="selectCat('mobs')">🐠 Моби</button>
-        <button class="mc-cat-btn cat-loops" id="cat-loops" onclick="selectCat('loops')">🔁 Цикли</button>
-        <button class="mc-cat-btn cat-presets" id="cat-presets" onclick="selectCat('presets')">✨ Декор</button>
-      </div>
-      <div class="mc-tray" id="mcTray"></div>
-    </div>
+    <!-- MAIN STAGE: World Setup / 3D First-Person World / Code Builder Overlay -->
+    <div class="stage-main">
 
-    <!-- 2. MakeCode Code Editor -->
-    <div class="mc-editor">
-      <div class="ed-hdr">
-        <span>🧩 Робоча зона MakeCode</span>
-        <button class="btn btn-dark btn-sm" onclick="clearAllBlocks()">🗑️ Очистити код</button>
-      </div>
-      <div class="ed-scroll">
-        <div class="hat-wrap">
-          <div class="hat-top">
-            <span>💬 при команді у чаті</span>
-            <span class="hat-pill">"акваріум"</span>
+      <!-- 1. CREATE FLAT WORLD SCREEN -->
+      <div id="worldSetupScreen">
+        <div class="setup-card">
+          <div class="setup-hdr">
+            <h2>🌍 Створити новий світ</h2>
+            <span style="font-size:11.5px;color:var(--y);font-weight:700">Minecraft Education</span>
           </div>
-          <div class="hat-body" id="codeList"></div>
+
+          <div class="setup-row">
+            <div><label>Режим гри</label><small>Для будівництва кодом потрібен «Творчий»</small></div>
+            <select class="setup-sel" id="setMode">
+              <option value="survival">Виживання</option>
+              <option value="creative">Творчий</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>Складність</label><small>Щоб не заважали монстри — обирай «Мирно»</small></div>
+            <select class="setup-sel" id="setDiff">
+              <option value="normal">Звичайна</option>
+              <option value="peaceful">Мирно</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>Тип світу</label><small>Для першого будиночка обирай «Плоский»</small></div>
+            <select class="setup-sel" id="setType">
+              <option value="infinite">Нескінченний</option>
+              <option value="flat">Плоский</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <div><label>☀️ Чити: Завжди день</label><small>Щоб не настала ніч під час будівництва</small></div>
+            <button class="toggle-btn off" id="togDay" onclick="toggleSetupOpt('day')">ВИМК</button>
+          </div>
+
+          <div class="setup-row">
+            <div><label>🌧️ Погодний цикл</label><small>Вимкни, щоб не заважав дощ</small></div>
+            <button class="toggle-btn on" id="togWeather" onclick="toggleSetupOpt('weather')">УВІМК</button>
+          </div>
+
+          <div class="setup-err" id="setupErr"></div>
+          <button class="btn btn-ok" style="width:100%;padding:13px;font-size:15px" onclick="startWorld()">▶ Грати</button>
         </div>
       </div>
-    </div>
 
-    <!-- 3. 3D Voxel World -->
-    <div class="stage-3d">
-      <div class="world-hud">
-        <div class="world-badge">🧊 Блоків: <span id="statBlocks">0</span> &nbsp;|&nbsp; 🐠 Рибок: <span id="statMobs">0</span></div>
-        <div class="world-badge" style="font-size:10.5px;opacity:.88">🖱️ Тягни мишкою/пальцем, щоб крутити 3D-світ</div>
-      </div>
-      <div class="live-badge-3d" id="liveBadge3d">🔴 Код учня LIVE</div>
+      <!-- 2. 3D WORLD -->
       <div id="threeContainer"></div>
-      <div class="cam-controls">
-        <button class="cam-btn" onclick="zoomCam(-2.5)" title="Ближче">➕</button>
-        <button class="cam-btn" onclick="zoomCam(2.5)" title="Далі">➖</button>
-        <button class="cam-btn" onclick="resetCam()" title="Скинути камеру">🎯</button>
+      <div class="crosshair" id="crosshair" style="display:none"></div>
+
+      <div class="world-hud-tl" id="worldHudInfo" style="display:none">
+        <div class="hud-pill" id="posHud">Позиція: 0, 0, 0</div>
+        <div class="hud-pill" id="flyHud" style="font-size:10.5px;opacity:.9">WASD / джойстик — рух · 2×Пробіл / Політ — літати · Клік по дверях — відкрити</div>
       </div>
+      <div class="live-badge-3d" id="liveBadge3d">🔴 Екран учня LIVE</div>
+
+      <!-- On-screen D-Pad (great for iPad & mouse) -->
+      <div class="mc-dpad" id="mcDpad" style="display:none">
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="fwd">▲</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="left">◀</button>
+        <button class="pad-btn" style="font-size:11px;opacity:.65" onclick="resetLook()">👁️</button>
+        <button class="pad-btn" data-key="right">▶</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-key="back">▼</button>
+        <div class="pad-empty"></div>
+      </div>
+
+      <!-- On-screen Jump / Fly Controls -->
+      <div class="mc-flypad" id="mcFlypad" style="display:none">
+        <button class="fly-btn" id="btnFlyUp" data-key="up" style="display:none">⬆️<span>Вище</span></button>
+        <button class="fly-btn" id="btnFlyToggle" onclick="handleFlyBtnTap()">🪽<span>Політ</span></button>
+        <button class="fly-btn" id="btnFlyDown" data-key="down" style="display:none">⬇️<span>Нижче</span></button>
+      </div>
+
+      <!-- CHAT OVERLAY -->
+      <div id="chatOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;font-weight:700;color:#93C5FD">💬 Чат Minecraft (введи назву команди)</span>
+          <button class="btn btn-dark btn-sm" onclick="toggleChat(false)">✕</button>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="chat-msg">Система: <strong>Напиши команду з Конструктора коду та натисни Enter!</strong></div>
+        </div>
+        <div class="chat-hints" id="chatHints"></div>
+        <div class="chat-row">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Наприклад: іди, дім, квіти..." onkeydown="if(event.key==='Enter')sendChatCommand()">
+          <button class="btn btn-ok" onclick="sendChatCommand()">Надіслати</button>
+        </div>
+      </div>
+
+      <!-- 3. MAKECODE CODE BUILDER OVERLAY -->
+      <div id="codeOverlay">
+        <div class="cb-top">
+          <div class="cb-top-title">🤖 Конструктор коду (MakeCode) — Проєкт «Мій світ»</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-dark btn-sm" onclick="toggleCodeBuilder(false)">✕ Закрити</button>
+          </div>
+        </div>
+        <div class="cb-body">
+          <!-- Colorful Drawers ("Шухлядки") -->
+          <div class="cb-drawers">
+            <button class="drawer-btn dr-player active" id="dr-player" onclick="selectDrawer('player')">🟦 Гравець</button>
+            <button class="drawer-btn dr-blocks" id="dr-blocks" onclick="selectDrawer('blocks')">🟧 Блоки</button>
+            <button class="drawer-btn dr-agent" id="dr-agent" onclick="selectDrawer('agent')">🟨 Агент</button>
+            <button class="drawer-btn dr-loops" id="dr-loops" onclick="selectDrawer('loops')">🟩 Цикли</button>
+          </div>
+
+          <!-- Toolbox Flyout -->
+          <div class="cb-tray" id="cbTray"></div>
+
+          <!-- MakeCode Grey Workspace -->
+          <div class="cb-canvas" id="cbCanvas">
+            <div class="cb-canvas-hint">🧩 Перетягни (або натисни на) пазлик зліва всередину синьої команди. Кнопка <strong>📋</strong> дублює блок!</div>
+            <div id="hatsContainer" style="display:flex;flex-direction:column;gap:14px"></div>
+            <button class="cb-play-fab" onclick="compileAndReturn()">▶ Завантажити у світ</button>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <!-- 4. MIK Presenter Dock (MIK Mode Only) -->
+    <!-- RIGHT DOCK: MIK PRESENTER PANEL -->
     <div class="mik-dock" id="mikDock">
       <div class="mik-pin-box">
         <div class="mik-pin-row">
@@ -340,7 +593,7 @@ html,body{height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans
         <button class="btn btn-y btn-sm" style="width:100%" onclick="copyStudentLink()">📋 Скопіювати посилання для учня</button>
       </div>
 
-      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px" id="mikStepTitle">Крок 1 з 6</div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px" id="mikStepTitle">Крок 1 з 7</div>
       <div class="mik-say" id="mikSayBox"></div>
       <div class="mik-watch" id="mikWatchBox"></div>
 
@@ -383,38 +636,50 @@ let mikRoomId = '';
 function initMikPeer() {
   if (typeof Peer === 'undefined') return;
   const pin = getPinForHourOffset(0);
-  mikRoomId = 'goitmc-' + pin + '-' + Math.random().toString(36).slice(2, 6);
+  mikRoomId = 'goitmce-' + pin + '-' + Math.random().toString(36).slice(2, 6);
   peer = new Peer(mikRoomId);
 
   peer.on('open', () => {
-    const stEl = document.getElementById('mikConnStatus');
-    stEl.textContent = '🟡 Очікуємо підключення учня…';
-    stEl.classList.remove('live');
+    const st = document.getElementById('mikConnStatus');
+    st.textContent = '🟡 Очікуємо підключення учня…';
+    st.classList.remove('live');
   });
 
   peer.on('connection', (conn) => {
     activeConn = conn;
     conn.on('open', () => {
-      const stEl = document.getElementById('mikConnStatus');
-      stEl.textContent = '🟢 Учень підключений (LIVE)';
-      stEl.classList.add('live');
-      showToast('🎉 Учень підключився! Ви бачите його код і 3D-світ у реальному часі.');
+      const st = document.getElementById('mikConnStatus');
+      st.textContent = '🟢 Учень підключений (LIVE)';
+      st.classList.add('live');
+      showToast('🎉 Учень підключився! Ви бачите його світ і код у реальному часі.');
       conn.send({ type: 'step', step: curStep });
     });
 
     conn.on('data', (data) => {
-      if (data && data.type === 'state' && Array.isArray(data.blocks)) {
-        document.getElementById('liveBadge3d').classList.add('on');
-        codeBlocks = data.blocks;
-        renderCodeWorkspace();
-        if (data.run) runCode(false);
+      if (!data) return;
+      document.getElementById('liveBadge3d').classList.add('on');
+      if (data.type === 'worldStart') {
+        enterWorldView(false);
+      } else if (data.type === 'codeSync') {
+        hats = data.hats || [];
+        renderCodeCanvas();
+        if (typeof data.codeOpen === 'boolean') toggleCodeBuilder(data.codeOpen, true);
+      } else if (data.type === 'chatExec' && data.cmd) {
+        if (data.player) {
+          player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+          player.yaw = data.player.yaw; player.pitch = data.player.pitch;
+        }
+        executeChatCommand(data.cmd, false);
+      } else if (data.type === 'posSync' && data.player) {
+        player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+        player.yaw = data.player.yaw; player.pitch = data.player.pitch;
       }
     });
 
     conn.on('close', () => {
-      const stEl = document.getElementById('mikConnStatus');
-      stEl.textContent = '🟡 Учень відключився';
-      stEl.classList.remove('live');
+      const st = document.getElementById('mikConnStatus');
+      st.textContent = '🟡 Учень відключився';
+      st.classList.remove('live');
       document.getElementById('liveBadge3d').classList.remove('on');
     });
   });
@@ -433,7 +698,6 @@ function initStudentPeer(targetRoomId) {
     conn.on('open', () => {
       pill.className = 'sync-pill on';
       pill.textContent = '🟢 Зв\'язок з викладачем';
-      syncStateToMik(false);
     });
     conn.on('data', (data) => {
       if (data && data.type === 'step' && typeof data.step === 'number') {
@@ -448,11 +712,9 @@ function initStudentPeer(targetRoomId) {
   });
 }
 
-function syncStateToMik(didRun) {
+function sendToMik(payload) {
   if (isMikMode || !activeConn || !activeConn.open) return;
-  try {
-    activeConn.send({ type: 'state', blocks: codeBlocks, run: !!didRun });
-  } catch (e) {}
+  try { activeConn.send(payload); } catch (e) {}
 }
 
 function initAccess() {
@@ -480,7 +742,7 @@ function verifyPin() {
   const val = document.getElementById('pinInput').value.trim();
   if (isValidPin(val)) {
     document.getElementById('pinGate').classList.remove('on');
-    showToast('🎉 Ласкаво просимо у Minecraft MakeCode!');
+    showToast('🎉 Ласкаво просимо у Minecraft Education!');
     if (roomParam) initStudentPeer(roomParam);
   } else {
     document.getElementById('pinErr').textContent = 'Невірний або застарілий код. Перевір цифри!';
@@ -503,48 +765,54 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3200);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   2. 6-STEP QUEST DATA («АКВАРІУМ З ТРОПІЧНИМИ РИБКАМИ»)
+   2. 7-STEP LESSON SCENARIO (BASED ON REAL MINECRAFT VIDEO)
 ═══════════════════════════════════════════════════════════ */
 const STEPS = [
   {
-    title: '1. Дно з піску',
-    shortHint: 'У категорії 🧱 Блоки натисни «Заповнити піском (дно)» і натисни ▶ Запустити код!',
-    say: '«Сьогодні ми побудуємо справжній 3D-акваріум у Minecraft за допомогою коду! Замість того щоб ставити сотні блоків руками, дамо команду комп\'ютеру. Натисни зліва у "Блоках" на "Заповнити піском (дно)", а потім зелену кнопку "Запустити код"!»',
-    watch: 'Покажіть дитині координати X, Y, Z: X і Z — це ширина й довжина (від -4 до 4), а Y — висота (0 — це сама земля).'
+    title: '1. Плоский світ',
+    shortHint: 'Налаштуй світ: Творчий, Мирно, Плоский, Завжди день (УВІМК), Погодний цикл (ВИМК) → Грати!',
+    say: '«Сьогодні ми побудуємо будиночок і запрограмуємо робота-Агента в Minecraft за допомогою блочного коду! Спочатку створимо плоский світ: обирай режим "Творчий", складність "Мирно", тип світу "Плоский", увімкни "Завжди день" і вимкни "Погодний цикл". Тисни "Грати"!»',
+    watch: 'Дитина вчиться налаштовувати світ точно як у Minecraft Education. Якщо забуде якийсь пункт — система м\'яко підкаже.'
   },
   {
-    title: '2. Скляні стіни',
-    shortHint: 'Додай блок «Скляні стіни акваріума» (режим: Порожній всередині) і запусти код!',
-    say: '«Круто! Тепер потрібні прозорі стіни, щоб бачити рибок. Додай блок "Скляні стіни акваріума" — зверни увагу, що висота Y тепер від 1 до 5, а режим стоїть "Порожній", щоб всередині залишилося місце для води!»',
-    watch: 'Можна поекспериментувати: попросити дитину змінити висоту Y з 5 на 6 або 7 і подивитися, як акваріум виросте.'
+    title: '2. Прогулянка й політ',
+    shortHint: 'Покрути камерою, побігай до коника і спробуй політ (2×Пробіл або двічі натисни 🪽 Політ)!',
+    say: '«Ось наш плоский світ! Покрути екраном — подивись у небо, по сторонах, бачиш коника та нашого помічника-Агента? Спробуй побігати, а потім двічі натисни кнопку "Політ" (або Пробіл), щоб злетіти, і знову двічі, щоб приземлитися!»',
+    watch: '1–2 хвилини на освоєння керування. Зверніть увагу на дві кнопки зверху: 💬 Чат і 🤖 Конструктор коду.'
   },
   {
-    title: '3. Наливаємо воду',
-    shortHint: 'Додай блок «Наповнити водою» (від -3 до 3, щоб вода була всередині скла) і запусти!',
-    say: '«Час наповнити акваріум! Додай блок "Наповнити водою". Чому координати від -3 до 3, а не -4 до 4? Бо на -4 вже стоїть наше скло! Запускай код і подивись, як вода заповнить акваріум!»',
-    watch: 'Дитина розуміє логіку вкладених координат у 3D-просторі — це ключова навичка курсу Minecraft.'
+    title: '3. Агент «іди»',
+    shortHint: 'Відкрий 🤖 Код → зміни "run" на "іди" → перетягни з 🟨 Агент «телепортуватися до гравця» → ▶ Завантажити → перевір у 💬 Чаті!',
+    say: '«Час написати першу програму! Відкрий 🤖 Конструктор коду. Замість "run" напиши "іди", відкрий жовту шухлядку "Агент" і перетягни пазлик "телепортуватися до гравця" всередину. Натисни "Завантажити", відбіжи від Агента, відкрий 💬 Чат і напиши "іди"!»',
+    watch: 'Перший вау-ефект: Агент миттєво телепортується прямо перед гравцем! Покажіть, як працює зв\'язка Конструктор → Чат.'
   },
   {
-    title: '4. Підсвітка і декор',
-    shortHint: 'Відкрий категорію ✨ Декор — додай Морський ліхтар, Корали або Водорості всередину!',
-    say: '«Щоб акваріум виглядав яскраво, відкрий синю вкладку "Декор" і додай усередину Морський ліхтар для підсвітки, корали та водорості. Запусти код і покрути камеру навколо!»',
-    watch: 'Запропонуйте дитині самій змінити координати X або Z у корала, щоб поставити його в інший кут.'
+    title: '4. Команда «дім» (стіни і дах)',
+    shortHint: 'Додай нову команду "дім" (🟦 Гравець) → 2 блоки «заповнити» (🟧 Блоки): стіни 2,0,0 → 5,3,4 (пустота) і дах 2,4,0 → 5,4,4.',
+    say: '«Тепер побудуємо хатинку кодом! У 🟦 "Гравець" додай нову команду і назви її "дім". З 🟧 "Блоки" перетягни "заповнити блоками" — обери дерево, введи від 2, 0, 0 до 5, 3, 4 і зміни режим на "пустота", щоб всередині було місце! Потім натисни 📋 Дублювати для даху: темне дерево, від 2, 4, 0 до 5, 4, 4, режим "замінити".»',
+    watch: 'Обов\'язково проговоріть, навіщо режим «пустота» (hollow) — інакше всередині будиночка не буде кімнати.'
   },
   {
-    title: '5. Запускаємо рибок (Цикл)',
-    shortHint: 'Відкрий 🔁 Цикли → додай «Повторити 8 разів: Тропічна рибка» і запусти код!',
-    say: '«А тепер головна магія програмування — цикли! Замість того щоб 10 разів додавати по одній рибці, відкрий зелену вкладку "Цикли" і додай блок "Повторити". Запускай — і дивись, як рибки оживають!»',
-    watch: 'Попросіть дитину змінити число в циклі (наприклад, на 15) або додати ще один блок із вкладки "Моби" (Черепаху чи Аксолотля)!'
+    title: '5. Вікно і двері',
+    shortHint: 'Дублюй блок для скла (2,1,4 → 4,2,4) і додай «розмістити блок» (Двері у 5,0,2) → ▶ Завантажити → напиши у 💬 Чаті «дім»!',
+    say: '«Залишились віконце і двері! Продублюй блок ще раз, обери Скло і введи координати 2, 1, 4 до 4, 2, 4. А під низ додай "розмістити блок" → Двері у точці 5, 0, 2. Тисни "Завантажити", відкривай 💬 Чат і пиши "дім"!»',
+    watch: 'Після появи будиночка дитина може підійти, клікнути по дверях, зайти всередину й подивитися крізь скляне вікно!'
   },
   {
-    title: '6. Фінал і фото',
-    shortHint: 'Покрути свій 3D-акваріум, поекспериментуй і натисни 📸 Фото акваріума зверху!',
-    say: '«Вау, який крутий живий акваріум ти запрограмував(ла) сам(а)! Покрути його з усіх боків і натисни "Фото акваріума", щоб зберегти на пам\'ять. На курсі ми так само створюємо цілі міста, міні-ігри та роботів-агентів!»',
-    watch: 'Ідеальний момент для переходу до презентації курсу Minecraft та продажу батькам.'
+    title: '6. Агент саджає «квіти»',
+    shortHint: 'Нова команда "квіти" → «покласти предмет (Ромашка) у слот 1» → 🟩 Цикл «повторити 4/9 разів» (розмістити вперед + переміститися вперед)!',
+    say: '«Прикрасимо двір біля дому! Створи нову команду "квіти". В 🟨 "Агент" додай "покласти предмет Ромашка у слот 1". Потім у 🟩 "Цикли" перетягни "повторити" (4 або 9 разів), а всередину нього — "розмістити вперед" і "переміститися вперед". Перевіряй у 💬 Чаті командою "квіти"!»',
+    watch: 'Головний фінал уроку: Агент сам крокує біля будинку і висаджує рядок ромашок! Можна зайти в дім і виглянути у віконце.'
+  },
+  {
+    title: '7. Фінал і фото',
+    shortHint: 'Злети трохи вище, щоб було видно будиночок, квіти та Агента, і натисни 📸 Фото зверху!',
+    say: '«Вау, подивись, що ти запрограмував(ла) сам(а) — і розумного Агента, і будиночок із вікном та дверима, і цілий рядок квітів у циклі! Натисни 📸 Фото, щоб зберегти на пам\'ять. Як тобі? Уяви, які круті світи ми будуємо на курсі!»',
+    watch: 'Ідеальний момент для переходу до презентації курсу Minecraft та спілкування з батьками.'
   }
 ];
 
@@ -572,317 +840,904 @@ function goStep(i, fromRemote) {
 function changeStep(d) { goStep(curStep + d); }
 
 /* ═══════════════════════════════════════════════════════════
-   3. MAKECODE BLOCK ENGINE
+   3. SCREEN 1: FLAT WORLD SETUP
+═══════════════════════════════════════════════════════════ */
+const setupState = { day: false, weather: true };
+
+function toggleSetupOpt(key) {
+  setupState[key] = !setupState[key];
+  const btn = document.getElementById(key === 'day' ? 'togDay' : 'togWeather');
+  btn.className = 'toggle-btn ' + (setupState[key] ? 'on' : 'off');
+  btn.textContent = setupState[key] ? 'УВІМК' : 'ВИМК';
+}
+
+function startWorld() {
+  const mode = document.getElementById('setMode').value;
+  const diff = document.getElementById('setDiff').value;
+  const type = document.getElementById('setType').value;
+  const errEl = document.getElementById('setupErr');
+
+  if (mode !== 'creative') { errEl.textContent = '⚠️ Обери режим гри «Творчий», щоб будувати без обмежень!'; return; }
+  if (diff !== 'peaceful') { errEl.textContent = '⚠️ Обери складність «Мирно», щоб не заважали монстри!'; return; }
+  if (type !== 'flat') { errEl.textContent = '⚠️ Обери тип світу «Плоский», як на уроці!'; return; }
+  if (!setupState.day) { errEl.textContent = '⚠️ Увімкни «Завжди день», щоб не настала ніч!'; return; }
+  if (setupState.weather) { errEl.textContent = '⚠️ Вимкни «Погодний цикл», щоб не заважав дощ!'; return; }
+
+  errEl.textContent = '';
+  enterWorldView(true);
+}
+
+function enterWorldView(shouldSync) {
+  document.getElementById('worldSetupScreen').classList.add('hidden');
+  document.getElementById('worldHudBtns').style.visibility = 'visible';
+  document.getElementById('btnPhotoTop').style.visibility = 'visible';
+  document.getElementById('crosshair').style.display = 'block';
+  document.getElementById('worldHudInfo').style.display = 'flex';
+  document.getElementById('mcDpad').style.display = 'grid';
+  document.getElementById('mcFlypad').style.display = 'flex';
+  if (shouldSync) {
+    sendToMik({ type: 'worldStart' });
+    showToast('🌍 Плоский світ створено! Спробуй побігати й політати.');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. MAKECODE CODE BUILDER (HONEST BLOCKS + DRAG-AND-DROP)
 ═══════════════════════════════════════════════════════════ */
 const MATERIALS = [
-  { id: 'sand', name: '🟨 Пісок' },
+  { id: 'oak', name: '🪵 Дошки (дуб)' },
+  { id: 'dark_oak', name: '🟫 Темне дерево (дах)' },
   { id: 'glass', name: '🔲 Скло' },
-  { id: 'water', name: '🟦 Вода' },
-  { id: 'lantern', name: '💡 Морський ліхтар' },
-  { id: 'coral_pink', name: '🪸 Рожевий корал' },
-  { id: 'coral_orange', name: '🪸 Помаранчевий корал' },
-  { id: 'kelp', name: '🌿 Водорості' },
+  { id: 'door', name: '🚪 Двері' },
+  { id: 'stone', name: '🪨 Камінь' },
   { id: 'gold', name: '🌟 Золотий блок' },
-  { id: 'stone', name: '🪨 Камінь' }
+  { id: 'daisy', name: '🌼 Ромашка' },
+  { id: 'tulip', name: '🌷 Тюльпан' }
 ];
 
-const MOBS = [
-  { id: 'fish', name: '🐠 Тропічна рибка' },
-  { id: 'axolotl', name: '🩷 Аксолотль' },
-  { id: 'turtle', name: '🐢 Морська черепаха' }
+const AGENT_ITEMS = [
+  { id: 'daisy', name: '🌼 Ромашка' },
+  { id: 'tulip', name: '🌷 Тюльпан' },
+  { id: 'oak', name: '🪵 Дошки' },
+  { id: 'gold', name: '🌟 Золотий блок' }
 ];
 
-const TOOLBOX = {
-  blocks: [
+const DRAWER_BLOCKS = {
+  player: [
     {
-      label: '🟨 Заповнити піском (дно)',
-      sub: 'X: -4..4, Y: 0..0, Z: -4..4',
-      color: 'var(--mc-blocks)',
-      template: { type: 'fill', mat: 'sand', x1: -4, y1: 0, z1: -4, x2: 4, y2: 0, z2: 4, mode: 'solid' }
-    },
-    {
-      label: '🔲 Скляні стіни акваріума',
-      sub: 'X: -4..4, Y: 1..5, Z: -4..4 (порожній)',
-      color: 'var(--mc-blocks)',
-      template: { type: 'fill', mat: 'glass', x1: -4, y1: 1, z1: -4, x2: 4, y2: 5, z2: 4, mode: 'hollow' }
-    },
-    {
-      label: '🟦 Наповнити водою',
-      sub: 'X: -3..3, Y: 1..4, Z: -3..3',
-      color: 'var(--mc-blocks)',
-      template: { type: 'fill', mat: 'water', x1: -3, y1: 1, z1: -3, x2: 3, y2: 4, z2: 3, mode: 'solid' }
-    },
-    {
-      label: '🧱 Поставити 1 блок',
-      sub: 'Вказати точні X, Y, Z',
-      color: 'var(--mc-blocks)',
-      template: { type: 'place', mat: 'gold', x: 0, y: 1, z: 0 }
+      label: '💬 при команді у чаті "..."',
+      sub: 'Створити нову команду для чату',
+      cls: 'dr-player',
+      kind: 'hat'
     }
   ],
-  mobs: [
+  blocks: [
     {
-      label: '🐠 Створити Тропічну рибку',
-      sub: '1 рибка всередині акваріума',
-      color: 'var(--mc-mobs)',
-      template: { type: 'mob', mob: 'fish', count: 1 }
+      label: '🟧 заповнити блоками',
+      sub: '6 координат (~X ~Y ~Z) + замінити / пустота',
+      cls: 'dr-blocks',
+      kind: 'block',
+      tpl: { type: 'fill', mat: 'oak', x1: 0, y1: 0, z1: 0, x2: 0, y2: 0, z2: 0, mode: 'replace' }
     },
     {
-      label: '🩷 Створити Аксолотля',
-      sub: 'Рідкісний милий моб у воді',
-      color: 'var(--mc-mobs)',
-      template: { type: 'mob', mob: 'axolotl', count: 1 }
+      label: '🟧 розмістити блок у положенні',
+      sub: 'Поставити 1 блок (наприклад, двері)',
+      cls: 'dr-blocks',
+      kind: 'block',
+      tpl: { type: 'place', mat: 'door', x: 0, y: 0, z: 0 }
+    }
+  ],
+  agent: [
+    {
+      label: '🟨 агент: телепортуватися до гравця',
+      sub: 'Агент миттєво з\'являється біля тебе',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_tp' }
     },
     {
-      label: '🐢 Створити Черепаху',
-      sub: 'Плаває в акваріумі',
-      color: 'var(--mc-mobs)',
-      template: { type: 'mob', mob: 'turtle', count: 1 }
+      label: '🟨 агент: покласти предмет у слот',
+      sub: 'Видати Агенту квітку або блок',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_item', item: 'daisy', qty: 1, slot: 1 }
+    },
+    {
+      label: '🟨 агент: розмістити вперед',
+      sub: 'Агент саджає/ставить предмет перед собою',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_place' }
+    },
+    {
+      label: '🟨 агент: переміститися вперед',
+      sub: 'Агент робить 1 крок уперед',
+      cls: 'dr-agent',
+      kind: 'block',
+      tpl: { type: 'agent_move' }
     }
   ],
   loops: [
     {
-      label: '🔁 Повторити 8 разів: Рибки',
-      sub: 'Цикл спавнить цілу зграю рибок!',
-      color: 'var(--mc-loops)',
-      template: { type: 'loop', count: 8, mob: 'fish' }
-    },
-    {
-      label: '🔁 Повторити 3 рази: Черепахи',
-      sub: 'Цикл додає кількох черепах',
-      color: 'var(--mc-loops)',
-      template: { type: 'loop', count: 3, mob: 'turtle' }
-    }
-  ],
-  presets: [
-    {
-      label: '💡 Морський ліхтар (центр)',
-      sub: 'Підсвічує акваріум на дні (0, 1, 0)',
-      color: 'var(--mc-player)',
-      template: { type: 'place', mat: 'lantern', x: 0, y: 1, z: 0 }
-    },
-    {
-      label: '🪸 Рожевий корал',
-      sub: 'Декор на дні (-2, 1, -2)',
-      color: 'var(--mc-player)',
-      template: { type: 'place', mat: 'coral_pink', x: -2, y: 1, z: -2 }
-    },
-    {
-      label: '🌿 Водорості (стовпчик)',
-      sub: 'Високі водорості у кутку (2, 1..3, 2)',
-      color: 'var(--mc-player)',
-      template: { type: 'fill', mat: 'kelp', x1: 2, y1: 1, z1: 2, x2: 2, y2: 3, z2: 2, mode: 'solid' }
+      label: '🟩 повторити N разів',
+      sub: 'Цикл — перетягни всередину дії Агента!',
+      cls: 'dr-loops',
+      kind: 'block',
+      tpl: { type: 'loop', count: 4, children: [] }
     }
   ]
 };
 
-let currentCat = 'blocks';
-let codeBlocks = [];
+let currentDrawer = 'player';
+let hats = [
+  { id: 'H1', cmd: 'run', blocks: [] }
+];
+let selectedHatIdx = 0;
 
-function selectCat(cat) {
-  currentCat = cat;
-  document.querySelectorAll('.mc-cat-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('cat-' + cat).classList.add('active');
-  const items = TOOLBOX[cat] || [];
-  document.getElementById('mcTray').innerHTML =
-    `<div class="tray-lbl">Натисни на блок, щоб додати у код:</div>` +
+function selectDrawer(d) {
+  currentDrawer = d;
+  document.querySelectorAll('.drawer-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('dr-' + d).classList.add('active');
+  const items = DRAWER_BLOCKS[d] || [];
+  document.getElementById('cbTray').innerHTML =
+    `<div class="tray-tip">Перетягни пазлик у робочу зону або натисни на нього:</div>` +
     items.map((it, idx) => `
-      <div class="tray-block" style="background:${it.color}" onclick="addCodeBlock('${cat}', ${idx})">
-        <span>+ ${it.label}</span>
+      <div class="tray-item ${it.cls}" data-drawer="${d}" data-idx="${idx}"
+           onpointerdown="startTrayDrag(event,'${d}',${idx})">
+        <span>${it.label}</span>
         <small>${it.sub}</small>
       </div>
     `).join('');
 }
 
-function addCodeBlock(cat, idx) {
-  const tpl = TOOLBOX[cat][idx].template;
-  codeBlocks.push(JSON.parse(JSON.stringify(tpl)));
-  renderCodeWorkspace();
-  syncStateToMik(false);
+function addNewHat(cmdName) {
+  const id = 'H' + Date.now() + Math.floor(Math.random() * 99);
+  hats.push({ id, cmd: cmdName || 'команда', blocks: [] });
+  selectedHatIdx = hats.length - 1;
+  renderCodeCanvas();
+  syncCodeToMik();
 }
 
-function removeCodeBlock(i) {
-  codeBlocks.splice(i, 1);
-  renderCodeWorkspace();
-  syncStateToMik(false);
+function insertTemplateAt(tpl, hatIdx, loopIdx) {
+  if (!hats.length) addNewHat('run');
+  const hIdx = (hatIdx >= 0 && hatIdx < hats.length) ? hatIdx : selectedHatIdx;
+  const copy = JSON.parse(JSON.stringify(tpl));
+  if (typeof loopIdx === 'number' && hats[hIdx].blocks[loopIdx] && hats[hIdx].blocks[loopIdx].type === 'loop') {
+    if (copy.type === 'loop') {
+      hats[hIdx].blocks.push(copy);
+    } else {
+      hats[hIdx].blocks[loopIdx].children.push(copy);
+    }
+  } else {
+    hats[hIdx].blocks.push(copy);
+  }
+  selectedHatIdx = hIdx;
+  renderCodeCanvas();
+  syncCodeToMik();
 }
 
-function moveCodeBlock(i, dir) {
-  const t = i + dir;
-  if (t < 0 || t >= codeBlocks.length) return;
-  const [it] = codeBlocks.splice(i, 1);
-  codeBlocks.splice(t, 0, it);
-  renderCodeWorkspace();
-  syncStateToMik(false);
+/* ── POINTER DRAG-AND-DROP (MOUSE + IPAD TOUCH) + CLICK FALLBACK ── */
+let dragState = null;
+
+function startTrayDrag(e, drawer, idx) {
+  e.preventDefault();
+  const item = DRAWER_BLOCKS[drawer][idx];
+  const ghost = document.getElementById('dragGhost');
+  ghost.textContent = item.label;
+  ghost.className = item.cls;
+  dragState = { drawer, idx, item, startX: e.clientX, startY: e.clientY, moved: false };
 }
 
-function updateBlockField(i, key, val, isNum) {
-  if (!codeBlocks[i]) return;
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+  if (dist > 8) {
+    dragState.moved = true;
+    const ghost = document.getElementById('dragGhost');
+    ghost.style.display = 'block';
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top = e.clientY + 'px';
+    highlightDropTargets(e.clientX, e.clientY);
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!dragState) return;
+  const { item, moved } = dragState;
+  dragState = null;
+  document.getElementById('dragGhost').style.display = 'none';
+  clearDropHighlights();
+
+  if (!moved) {
+    // Tap/click fallback — super convenient on iPad!
+    if (item.kind === 'hat') { addNewHat(''); return; }
+    // If last block in selected hat is a loop and item is an agent action, smartly offer or add
+    insertTemplateAt(item.tpl, selectedHatIdx, null);
+    return;
+  }
+
+  // Dropped via Drag-and-Drop
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el) return;
+  if (el.closest('.cb-drawers') || el.closest('.cb-tray')) return; // dropped back on toolbox
+
+  if (item.kind === 'hat') {
+    if (el.closest('#cbCanvas')) addNewHat('');
+    return;
+  }
+
+  const loopZone = el.closest('[data-drop-loop]');
+  if (loopZone) {
+    const hIdx = parseInt(loopZone.getAttribute('data-hat'), 10);
+    const lIdx = parseInt(loopZone.getAttribute('data-drop-loop'), 10);
+    insertTemplateAt(item.tpl, hIdx, lIdx);
+    return;
+  }
+
+  const hatZone = el.closest('[data-drop-hat]');
+  if (hatZone) {
+    const hIdx = parseInt(hatZone.getAttribute('data-drop-hat'), 10);
+    insertTemplateAt(item.tpl, hIdx, null);
+    return;
+  }
+
+  if (el.closest('#cbCanvas')) {
+    insertTemplateAt(item.tpl, selectedHatIdx, null);
+  }
+});
+
+function highlightDropTargets(x, y) {
+  clearDropHighlights();
+  const el = document.elementFromPoint(x, y);
+  if (!el) return;
+  const l = el.closest('[data-drop-loop]');
+  if (l) { l.classList.add('drop-over'); return; }
+  const h = el.closest('[data-drop-hat]');
+  if (h) h.classList.add('drop-over');
+}
+function clearDropHighlights() {
+  document.querySelectorAll('.drop-over').forEach(x => x.classList.remove('drop-over'));
+}
+
+/* ── BLOCK MANIPULATION (EDIT, DUPLICATE, MOVE, DELETE) ── */
+function setHatCmd(hIdx, val) {
+  hats[hIdx].cmd = val;
+  syncCodeToMik();
+}
+function deleteHat(hIdx) {
+  if (hats.length <= 1) { hats[0].blocks = []; renderCodeCanvas(); syncCodeToMik(); return; }
+  hats.splice(hIdx, 1);
+  selectedHatIdx = Math.max(0, Math.min(selectedHatIdx, hats.length - 1));
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function duplicateBlock(hIdx, bIdx) {
+  const copy = JSON.parse(JSON.stringify(hats[hIdx].blocks[bIdx]));
+  hats[hIdx].blocks.splice(bIdx + 1, 0, copy);
+  renderCodeCanvas();
+  syncCodeToMik();
+  showToast('📋 Блок продубльовано!');
+}
+function deleteBlock(hIdx, bIdx, childIdx) {
+  if (typeof childIdx === 'number') {
+    hats[hIdx].blocks[bIdx].children.splice(childIdx, 1);
+  } else {
+    hats[hIdx].blocks.splice(bIdx, 1);
+  }
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function moveBlock(hIdx, bIdx, dir) {
+  const arr = hats[hIdx].blocks;
+  const t = bIdx + dir;
+  if (t < 0 || t >= arr.length) return;
+  const [it] = arr.splice(bIdx, 1);
+  arr.splice(t, 0, it);
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function updateField(hIdx, bIdx, key, val, isNum, childIdx) {
+  const target = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
+  if (!target) return;
   if (isNum) {
     let n = parseInt(val, 10);
     if (isNaN(n)) n = 0;
-    if (key === 'count') n = Math.max(1, Math.min(30, n));
-    else if (key === 'y1' || key === 'y2' || key === 'y') n = Math.max(0, Math.min(8, n));
-    else n = Math.max(-6, Math.min(6, n));
-    codeBlocks[i][key] = n;
+    if (key === 'count') n = Math.max(1, Math.min(20, n));
+    else if (key === 'y1' || key === 'y2' || key === 'y') n = Math.max(0, Math.min(10, n));
+    else n = Math.max(-10, Math.min(10, n));
+    target[key] = n;
   } else {
-    codeBlocks[i][key] = val;
+    target[key] = val;
   }
-  syncStateToMik(false);
+  renderCodeCanvas();
+  syncCodeToMik();
+}
+function stepField(hIdx, bIdx, key, delta, childIdx) {
+  const target = typeof childIdx === 'number' ? hats[hIdx].blocks[bIdx].children[childIdx] : hats[hIdx].blocks[bIdx];
+  if (!target) return;
+  updateField(hIdx, bIdx, key, (parseInt(target[key], 10) || 0) + delta, true, childIdx);
 }
 
-function clearAllBlocks() {
-  codeBlocks = [];
-  renderCodeWorkspace();
-  clearWorldOnly();
-  syncStateToMik(true);
+function numStepperHtml(hIdx, bIdx, key, val, childIdx) {
+  const cArg = typeof childIdx === 'number' ? `,${childIdx}` : '';
+  return `<span class="num-step">
+    <button class="ns-btn" onclick="stepField(${hIdx},${bIdx},'${key}',-1${cArg})">−</button>
+    <input class="ns-in" type="number" value="${val}" onchange="updateField(${hIdx},${bIdx},'${key}',this.value,true${cArg})">
+    <button class="ns-btn" onclick="stepField(${hIdx},${bIdx},'${key}',1${cArg})">+</button>
+  </span>`;
+}
+function matOpts(sel) {
+  return MATERIALS.map(m => `<option value="${m.id}" ${m.id===sel?'selected':''}>${m.name}</option>`).join('');
+}
+function itemOpts(sel) {
+  return AGENT_ITEMS.map(m => `<option value="${m.id}" ${m.id===sel?'selected':''}>${m.name}</option>`).join('');
 }
 
-function matOptions(selected) {
-  return MATERIALS.map(m => `<option value="${m.id}" ${m.id===selected?'selected':''}>${m.name}</option>`).join('');
-}
-function mobOptions(selected) {
-  return MOBS.map(m => `<option value="${m.id}" ${m.id===selected?'selected':''}>${m.name}</option>`).join('');
-}
+function renderSingleBlock(b, hIdx, bIdx, childIdx) {
+  const isChild = typeof childIdx === 'number';
+  const ctrls = `<div class="blk-acts">
+    ${!isChild ? `<button class="blk-btn" onclick="duplicateBlock(${hIdx},${bIdx})" title="Дублювати">📋</button>` : ''}
+    ${!isChild ? `<button class="blk-btn" onclick="moveBlock(${hIdx},${bIdx},-1)" title="Вище">⬆</button>` : ''}
+    ${!isChild ? `<button class="blk-btn" onclick="moveBlock(${hIdx},${bIdx},1)" title="Нижче">⬇</button>` : ''}
+    <button class="blk-btn" onclick="deleteBlock(${hIdx},${bIdx}${isChild ? ','+childIdx : ''})" title="Видалити">✕</button>
+  </div>`;
 
-function renderCodeWorkspace() {
-  const wrap = document.getElementById('codeList');
-  if (!codeBlocks.length) {
-    wrap.innerHTML = `<div class="hat-empty">🧩 Тут поки порожньо.<br>Натисни на блок зліва (наприклад, <strong>«Заповнити піском»</strong>), щоб зібрати свою першу програму!</div>`;
-    return;
-  }
-  wrap.innerHTML = codeBlocks.map((b, i) => {
-    const ctrls = `<div class="blk-ctrl">
-      <button class="blk-ic" onclick="moveCodeBlock(${i},-1)" title="Вище">⬆️</button>
-      <button class="blk-ic" onclick="moveCodeBlock(${i},1)" title="Нижче">⬇️</button>
-      <button class="blk-ic" onclick="removeCodeBlock(${i})" title="Видалити">✕</button>
+  if (b.type === 'fill') {
+    return `<div class="blk blk-blocks">
+      <div class="blk-top"><span>🟧 заповнити блоками</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mat',this.value,false)">${matOpts(b.mat)}</select>
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mode',this.value,false)">
+          <option value="replace" ${b.mode==='replace'?'selected':''}>замінити</option>
+          <option value="hollow" ${b.mode==='hollow'?'selected':''}>пустота</option>
+        </select>
+      </div>
+      <div class="blk-row">
+        <span class="coord-box"><span class="c-lbl">від ~</span>${numStepperHtml(hIdx,bIdx,'x1',b.x1)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'y1',b.y1)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'z1',b.z1)}</span>
+        <span class="coord-box"><span class="c-lbl">до ~</span>${numStepperHtml(hIdx,bIdx,'x2',b.x2)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'y2',b.y2)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'z2',b.z2)}</span>
+      </div>
     </div>`;
+  }
+  if (b.type === 'place') {
+    return `<div class="blk blk-blocks">
+      <div class="blk-top"><span>🟧 розмістити блок</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'mat',this.value,false)">${matOpts(b.mat)}</select>
+        <span class="coord-box"><span class="c-lbl">у ~</span>${numStepperHtml(hIdx,bIdx,'x',b.x)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'y',b.y)}<span class="c-lbl">~</span>${numStepperHtml(hIdx,bIdx,'z',b.z)}</span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_tp') {
+    return `<div class="blk blk-agent">
+      <div class="blk-top"><span>🟨 агент: телепортуватися до гравця</span>${ctrls}</div>
+    </div>`;
+  }
+  if (b.type === 'agent_item') {
+    return `<div class="blk blk-agent">
+      <div class="blk-top"><span>🟨 агент: покласти предмет у слот</span>${ctrls}</div>
+      <div class="blk-row">
+        <select class="blk-sel" onchange="updateField(${hIdx},${bIdx},'item',this.value,false)">${itemOpts(b.item)}</select>
+        <span>кількість <strong>1</strong> · слот <strong>1</strong></span>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'agent_place') {
+    return `<div class="blk blk-agent">
+      <div class="blk-top"><span>🟨 агент: розмістити вперед</span>${ctrls}</div>
+    </div>`;
+  }
+  if (b.type === 'agent_move') {
+    return `<div class="blk blk-agent">
+      <div class="blk-top"><span>🟨 агент: переміститися вперед на 1</span>${ctrls}</div>
+    </div>`;
+  }
+  if (b.type === 'loop') {
+    const innerHtml = b.children && b.children.length
+      ? b.children.map((ch, ci) => renderSingleBlock(ch, hIdx, bIdx, ci)).join('')
+      : `<div class="loop-empty">Перетягни сюди «розмістити вперед» та «переміститися вперед» (або натисни + нижче)</div>`;
+    return `<div class="blk blk-loop">
+      <div class="blk-top"><span>🟩 повторити цикл</span>${ctrls}</div>
+      <div class="blk-row">
+        <span>повторити</span>
+        ${numStepperHtml(hIdx, bIdx, 'count', b.count)}
+        <span>разів</span>
+        <button class="blk-btn" style="margin-left:auto" onclick="insertTemplateAt({type:'agent_place'},${hIdx},${bIdx})">+ розмістити</button>
+        <button class="blk-btn" onclick="insertTemplateAt({type:'agent_move'},${hIdx},${bIdx})">+ крок вперед</button>
+      </div>
+      <div class="loop-inner" data-hat="${hIdx}" data-drop-loop="${bIdx}">${innerHtml}</div>
+    </div>`;
+  }
+  return '';
+}
 
-    if (b.type === 'fill') {
-      return `<div class="code-blk type-fill">
-        <div class="blk-top"><span>🧱 заповнити блоками</span>${ctrls}</div>
-        <div class="blk-row">
-          <select class="blk-sel" onchange="updateBlockField(${i},'mat',this.value,false)">${matOptions(b.mat)}</select>
-          <select class="blk-sel" onchange="updateBlockField(${i},'mode',this.value,false)">
-            <option value="solid" ${b.mode==='solid'?'selected':''}>Суцільний</option>
-            <option value="hollow" ${b.mode==='hollow'?'selected':''}>Порожній (стіни)</option>
-          </select>
+function renderCodeCanvas() {
+  const wrap = document.getElementById('hatsContainer');
+  wrap.innerHTML = hats.map((h, hIdx) => `
+    <div class="hat-box ${hIdx===selectedHatIdx?'selected':''}" data-drop-hat="${hIdx}" onclick="selectedHatIdx=${hIdx}">
+      <div class="hat-head">
+        <div class="hat-head-l">
+          <span>💬 при команді у чаті</span>
+          <input class="hat-cmd-input" type="text" value="${h.cmd}" placeholder="назва" oninput="setHatCmd(${hIdx},this.value)">
         </div>
-        <div class="blk-row">
-          <span class="coord-grp"><span>від X</span><input type="number" class="blk-num" value="${b.x1}" onchange="updateBlockField(${i},'x1',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y1}" onchange="updateBlockField(${i},'y1',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z1}" onchange="updateBlockField(${i},'z1',this.value,true)"></span>
-          <span class="coord-grp"><span>до X</span><input type="number" class="blk-num" value="${b.x2}" onchange="updateBlockField(${i},'x2',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y2}" onchange="updateBlockField(${i},'y2',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z2}" onchange="updateBlockField(${i},'z2',this.value,true)"></span>
-        </div>
-      </div>`;
-    }
-    if (b.type === 'place') {
-      return `<div class="code-blk type-place">
-        <div class="blk-top"><span>🧱 поставити блок</span>${ctrls}</div>
-        <div class="blk-row">
-          <select class="blk-sel" onchange="updateBlockField(${i},'mat',this.value,false)">${matOptions(b.mat)}</select>
-          <span class="coord-grp"><span>X</span><input type="number" class="blk-num" value="${b.x}" onchange="updateBlockField(${i},'x',this.value,true)"><span>Y</span><input type="number" class="blk-num" value="${b.y}" onchange="updateBlockField(${i},'y',this.value,true)"><span>Z</span><input type="number" class="blk-num" value="${b.z}" onchange="updateBlockField(${i},'z',this.value,true)"></span>
-        </div>
-      </div>`;
-    }
-    if (b.type === 'mob') {
-      return `<div class="code-blk type-mob">
-        <div class="blk-top"><span>🐠 створити моба</span>${ctrls}</div>
-        <div class="blk-row">
-          <select class="blk-sel" onchange="updateBlockField(${i},'mob',this.value,false)">${mobOptions(b.mob)}</select>
-          <span>у центрі акваріума</span>
-        </div>
-      </div>`;
-    }
-    if (b.type === 'loop') {
-      return `<div class="code-blk type-loop">
-        <div class="blk-top"><span>🔁 повторити цикл</span>${ctrls}</div>
-        <div class="blk-row">
-          <span>повторити</span>
-          <input type="number" class="blk-num" value="${b.count}" min="1" max="30" onchange="updateBlockField(${i},'count',this.value,true)">
-          <span>разів → створити</span>
-          <select class="blk-sel" onchange="updateBlockField(${i},'mob',this.value,false)">${mobOptions(b.mob)}</select>
-        </div>
-      </div>`;
-    }
-    return '';
-  }).join('');
+        <button class="blk-btn" onclick="event.stopPropagation();deleteHat(${hIdx})" title="Видалити команду">🗑️</button>
+      </div>
+      <div class="hat-slots">
+        ${h.blocks.length
+          ? h.blocks.map((b, bIdx) => renderSingleBlock(b, hIdx, bIdx)).join('')
+          : `<div class="slot-empty">Перетягни сюди блоки зліва (наприклад, з 🟨 Агент або 🟧 Блоки)</div>`
+        }
+      </div>
+    </div>
+  `).join('');
+  renderChatHints();
+}
+
+function syncCodeToMik() {
+  sendToMik({ type: 'codeSync', hats, codeOpen: document.getElementById('codeOverlay').classList.contains('on') });
+}
+
+function toggleCodeBuilder(forceState, fromRemote) {
+  const ov = document.getElementById('codeOverlay');
+  const btn = document.getElementById('btnCodeToggle');
+  const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
+  ov.classList.toggle('on', open);
+  btn.classList.toggle('active', open);
+  if (open) toggleChat(false);
+  if (!fromRemote) syncCodeToMik();
+}
+
+function compileAndReturn() {
+  toggleCodeBuilder(false);
+  renderChatHints();
+  showToast('✅ Код завантажено! Відкрий 💬 Чат і напиши назву своєї команди.');
 }
 
 /* ═══════════════════════════════════════════════════════════
-   4. THREE.JS 3D VOXEL WORLD + ANIMATED FISH
+   5. CHAT COMMANDS EXECUTION
 ═══════════════════════════════════════════════════════════ */
-let scene, camera, renderer, worldGroup, mobGroup;
-let camTheta = 0.72, camPhi = 0.92, camRadius = 18;
-let animatedMobs = [];
-let buildTimerIds = [];
+function toggleChat(forceState) {
+  const ov = document.getElementById('chatOverlay');
+  const btn = document.getElementById('btnChatToggle');
+  const open = typeof forceState === 'boolean' ? forceState : !ov.classList.contains('on');
+  ov.classList.toggle('on', open);
+  btn.classList.toggle('active', open);
+  if (open) {
+    renderChatHints();
+    setTimeout(() => document.getElementById('chatInput').focus(), 40);
+  }
+}
 
-const MAT_THREE = {
-  sand: new THREE.MeshLambertMaterial({ color: 0xE6D395 }),
-  glass: new THREE.MeshPhongMaterial({ color: 0xDCF2FF, transparent: true, opacity: 0.28, shininess: 90, depthWrite: false }),
-  water: new THREE.MeshPhongMaterial({ color: 0x1E90FF, transparent: true, opacity: 0.44, shininess: 60, depthWrite: false }),
-  lantern: new THREE.MeshLambertMaterial({ color: 0x99FFEE, emissive: 0x33CCB8, emissiveIntensity: 0.75 }),
-  coral_pink: new THREE.MeshLambertMaterial({ color: 0xF472B6 }),
-  coral_orange: new THREE.MeshLambertMaterial({ color: 0xFB923C }),
-  kelp: new THREE.MeshLambertMaterial({ color: 0x22C55E }),
-  gold: new THREE.MeshPhongMaterial({ color: 0xFACC15, shininess: 80 }),
-  stone: new THREE.MeshLambertMaterial({ color: 0x94A3B8 })
-};
-const CUBE_GEO = new THREE.BoxGeometry(0.98, 0.98, 0.98);
-const GLASS_EDGE_MAT = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.45 });
-const GLASS_EDGES_GEO = new THREE.EdgesGeometry(CUBE_GEO);
+function renderChatHints() {
+  const cmds = hats.map(h => (h.cmd || '').trim()).filter(Boolean);
+  document.getElementById('chatHints').innerHTML = cmds.length
+    ? `<span>Твої команди:</span>` + cmds.map(c => `<button class="chat-chip" onclick="runChatChip('${c.replace(/'/g,'')}')">${c}</button>`).join('')
+    : `<span>Додай команду в 🤖 Конструкторі коду</span>`;
+}
+function runChatChip(cmd) {
+  document.getElementById('chatInput').value = cmd;
+  sendChatCommand();
+}
 
-function init3D() {
+function addChatLog(who, text) {
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  div.innerHTML = `<strong>${who}:</strong> ${text}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendChatCommand() {
+  const inp = document.getElementById('chatInput');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  inp.value = '';
+  executeChatCommand(raw, true);
+}
+
+function executeChatCommand(rawCmd, shouldSync) {
+  const norm = rawCmd.trim().toLowerCase();
+  addChatLog('Гравець', rawCmd);
+
+  const hat = hats.find(h => (h.cmd || '').trim().toLowerCase() === norm);
+  if (!hat) {
+    addChatLog('Система', `Команду «${rawCmd}» не знайдено у Конструкторі коду.`);
+    return;
+  }
+  if (!hat.blocks.length) {
+    addChatLog('Система', `У команді «${rawCmd}» ще немає блоків!`);
+    return;
+  }
+
+  toggleChat(false);
+  if (shouldSync) {
+    sendToMik({ type: 'chatExec', cmd: rawCmd, player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+  }
+
+  // Origin for relative ~ coordinates: player's current integer grid cell
+  const ox = Math.round(player.x);
+  const oy = Math.max(0, Math.floor(player.y));
+  const oz = Math.round(player.z);
+
+  const actionQueue = [];
+
+  const enqueueBlock = (b) => {
+    if (b.type === 'fill') {
+      actionQueue.push(() => {
+        const xMin = Math.min(b.x1, b.x2), xMax = Math.max(b.x1, b.x2);
+        const yMin = Math.min(b.y1, b.y2), yMax = Math.max(b.y1, b.y2);
+        const zMin = Math.min(b.z1, b.z2), zMax = Math.max(b.z1, b.z2);
+        for (let y = yMin; y <= yMax; y++) {
+          for (let x = xMin; x <= xMax; x++) {
+            for (let z = zMin; z <= zMax; z++) {
+              if (b.mode === 'hollow') {
+                const isShell = (x === xMin || x === xMax || y === yMin || y === yMax || z === zMin || z === zMax);
+                if (!isShell) { removeWorldBlock(ox + x, oy + y, oz + z); continue; }
+              }
+              setWorldBlock(ox + x, oy + y, oz + z, b.mat);
+            }
+          }
+        }
+      });
+    } else if (b.type === 'place') {
+      actionQueue.push(() => {
+        setWorldBlock(ox + b.x, oy + b.y, oz + b.z, b.mat);
+        if (b.mat === 'door') setWorldBlock(ox + b.x, oy + b.y + 1, oz + b.z, 'door_top');
+      });
+    } else if (b.type === 'agent_tp') {
+      actionQueue.push(() => {
+        const fx = -Math.sin(player.yaw);
+        const fz = -Math.cos(player.yaw);
+        agent.x = Math.round(player.x + fx * 2.5);
+        agent.z = Math.round(player.z + fz * 2.5);
+        agent.y = 0;
+        agent.yaw = player.yaw;
+        updateAgentMesh();
+        showToast('🤖 Ку-ку! Агент телепортувався до тебе!');
+      });
+    } else if (b.type === 'agent_item') {
+      actionQueue.push(() => {
+        agent.heldItem = b.item || 'daisy';
+      });
+    } else if (b.type === 'agent_place') {
+      actionQueue.push(() => {
+        const dx = Math.round(-Math.sin(agent.yaw));
+        const dz = Math.round(-Math.cos(agent.yaw));
+        const tx = Math.round(agent.x + dx);
+        const tz = Math.round(agent.z + dz);
+        setWorldBlock(tx, 0, tz, agent.heldItem || 'daisy');
+      });
+    } else if (b.type === 'agent_move') {
+      actionQueue.push(() => {
+        const dx = Math.round(-Math.sin(agent.yaw));
+        const dz = Math.round(-Math.cos(agent.yaw));
+        agent.x += dx;
+        agent.z += dz;
+        updateAgentMesh();
+      });
+    } else if (b.type === 'loop') {
+      const cnt = Math.max(1, Math.min(20, b.count || 4));
+      for (let k = 0; k < cnt; k++) {
+        (b.children || []).forEach(ch => enqueueBlock(ch));
+      }
+    }
+  };
+
+  hat.blocks.forEach(b => enqueueBlock(b));
+
+  // Execute queue with lively pacing so agent steps & house build feel alive!
+  let delay = 0;
+  actionQueue.forEach((fn, idx) => {
+    setTimeout(() => {
+      fn();
+      if (idx === actionQueue.length - 1) {
+        addChatLog('Система', `✅ Команду «${rawCmd}» виконано!`);
+      }
+    }, delay);
+    delay += (actionQueue.length > 4 ? 220 : 120);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   6. THREE.JS 3D FLAT WORLD + PIXEL TEXTURES + AGENT + HORSE
+═══════════════════════════════════════════════════════════ */
+let scene, camera, renderer, blocksGroup, agentMesh, horseMesh;
+const worldBlocks = new Map(); // "x,y,z" -> { mesh, mat, open }
+
+const player = { x: 0, y: 0, z: 6, yaw: 0, pitch: -0.06, flying: false, vy: 0 };
+const agent = { x: 1, y: 0, z: 3, yaw: Math.PI, heldItem: 'daisy' };
+const keys = { fwd: false, back: false, left: false, right: false, up: false, down: false };
+
+function makePixelTexture(drawFn) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  drawFn(ctx);
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  return tex;
+}
+
+let BLOCK_MATS = {};
+let CUBE_GEO, DOOR_GEO;
+
+function buildMinecraftMaterials() {
+  const oakTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#B88952'; ctx.fillRect(0,0,16,16);
+    for (let y=0;y<16;y+=4) { ctx.fillStyle='#8D6234'; ctx.fillRect(0,y,16,1); }
+    for (let i=0;i<24;i++) { ctx.fillStyle=i%2?'#C79A63':'#A47642'; ctx.fillRect((i*7)%16,(i*5)%16,2,1); }
+  });
+  const darkOakTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#5C3A21'; ctx.fillRect(0,0,16,16);
+    for (let y=0;y<16;y+=4) { ctx.fillStyle='#3E2513'; ctx.fillRect(0,y,16,1); }
+    for (let i=0;i<20;i++) { ctx.fillStyle='#6E472B'; ctx.fillRect((i*9)%16,(i*3)%16,2,1); }
+  });
+  const glassTex = makePixelTexture(ctx => {
+    ctx.clearRect(0,0,16,16);
+    ctx.fillStyle = 'rgba(200,240,255,0.28)'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#E0F7FF'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(3,3,2,2); ctx.fillRect(5,5,2,2); ctx.fillRect(10,11,2,2);
+  });
+  const stoneTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#8B8E94'; ctx.fillRect(0,0,16,16);
+    for (let i=0;i<36;i++) { ctx.fillStyle=i%2?'#75787E':'#A1A5AC'; ctx.fillRect((i*5)%16,(i*11)%16,2,2); }
+  });
+  const goldTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#FACC15'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#CA8A04'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = '#FEF08A'; ctx.fillRect(3,3,4,2);
+  });
+  const doorTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#7C4D25'; ctx.fillRect(0,0,16,16);
+    ctx.strokeStyle = '#4B2D14'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14);
+    ctx.fillStyle = '#D9F2FF'; ctx.fillRect(4,3,3,4); ctx.fillRect(9,3,3,4);
+    ctx.fillStyle = '#FACC15'; ctx.fillRect(12,10,2,2);
+  });
+
+  BLOCK_MATS = {
+    oak: new THREE.MeshLambertMaterial({ map: oakTex }),
+    dark_oak: new THREE.MeshLambertMaterial({ map: darkOakTex }),
+    glass: new THREE.MeshLambertMaterial({ map: glassTex, transparent: true, opacity: 0.78 }),
+    stone: new THREE.MeshLambertMaterial({ map: stoneTex }),
+    gold: new THREE.MeshLambertMaterial({ map: goldTex }),
+    door: new THREE.MeshLambertMaterial({ map: doorTex }),
+    door_top: new THREE.MeshLambertMaterial({ map: doorTex })
+  };
+  CUBE_GEO = new THREE.BoxGeometry(1, 1, 1);
+  DOOR_GEO = new THREE.BoxGeometry(0.2, 1, 1);
+}
+
+function createFlowerMesh(kind) {
+  const g = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.1), new THREE.MeshLambertMaterial({ color: 0x22C55E }));
+  stem.position.y = -0.27;
+  g.add(stem);
+  if (kind === 'tulip') {
+    const bud = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
+    bud.position.y = 0.04;
+    g.add(bud);
+  } else {
+    // Daisy (Ромашка)
+    const center = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), new THREE.MeshLambertMaterial({ color: 0xFACC15 }));
+    center.position.y = 0.02;
+    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.14), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+    p1.position.y = 0.01;
+    const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.42), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+    p2.position.y = 0.01;
+    g.add(center, p1, p2);
+  }
+  return g;
+}
+
+function setWorldBlock(x, y, z, mat) {
+  const key = `${x},${y},${z}`;
+  removeWorldBlock(x, y, z);
+  let mesh;
+  if (mat === 'daisy' || mat === 'tulip') {
+    mesh = createFlowerMesh(mat);
+  } else if (mat === 'door' || mat === 'door_top') {
+    mesh = new THREE.Mesh(DOOR_GEO, BLOCK_MATS.door);
+    mesh.userData = { isDoor: true, x, y, z, key };
+  } else {
+    mesh = new THREE.Mesh(CUBE_GEO, BLOCK_MATS[mat] || BLOCK_MATS.oak);
+  }
+  mesh.position.set(x, y + 0.5, z);
+  blocksGroup.add(mesh);
+  worldBlocks.set(key, { mesh, mat, open: false });
+}
+
+function removeWorldBlock(x, y, z) {
+  const key = `${x},${y},${z}`;
+  const prev = worldBlocks.get(key);
+  if (prev) {
+    blocksGroup.remove(prev.mesh);
+    worldBlocks.delete(key);
+  }
+}
+
+function createAgentMesh() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.5), new THREE.MeshLambertMaterial({ color: 0x4B5563 }));
+  body.position.y = 0.55;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.5), new THREE.MeshLambertMaterial({ color: 0x9CA3AF }));
+  head.position.y = 1.12;
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshLambertMaterial({ color: 0x38BDF8, emissive: 0x0EA5E9 }));
+  eyeL.position.set(-0.14, 1.15, -0.25);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.14;
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.18), new THREE.MeshLambertMaterial({ color: 0x374151 }));
+  armL.position.set(-0.44, 0.55, 0);
+  const armR = armL.clone(); armR.position.x = 0.44;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), new THREE.MeshLambertMaterial({ color: 0x1F2937 }));
+  legL.position.set(-0.18, 0.14, 0);
+  const legR = legL.clone(); legR.position.x = 0.18;
+  g.add(body, head, eyeL, eyeR, armL, armR, legL, legR);
+  return g;
+}
+
+function createHorseMesh() {
+  const g = new THREE.Group();
+  const brown = new THREE.MeshLambertMaterial({ color: 0x8B5A2B });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x4A2E14 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 1.4), brown);
+  body.position.y = 1.05;
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.45), brown);
+  neck.position.set(0, 1.55, -0.55);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.65), brown);
+  head.position.set(0, 1.78, -0.82);
+  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 0.2), dark);
+  mane.position.set(0, 1.6, -0.32);
+  g.add(body, neck, head, mane);
+  [[-0.25,-0.5],[0.25,-0.5],[-0.25,0.5],[0.25,0.5]].forEach(([lx,lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.22), dark);
+    leg.position.set(lx, 0.36, lz);
+    g.add(leg);
+  });
+  g.position.set(-5, 0, -4);
+  return g;
+}
+
+function updateAgentMesh() {
+  if (!agentMesh) return;
+  agentMesh.position.set(agent.x, agent.y, agent.z);
+  agentMesh.rotation.y = agent.yaw;
+}
+
+function init3DWorld() {
+  buildMinecraftMaterials();
   const container = document.getElementById('threeContainer');
   scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB);
+  scene.fog = new THREE.Fog(0x87CEEB, 28, 75);
 
-  camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 200);
-  updateCameraPos();
+  camera = new THREE.PerspectiveCamera(68, container.clientWidth / container.clientHeight, 0.1, 120);
 
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  const amb = new THREE.AmbientLight(0xffffff, 0.72);
-  scene.add(amb);
-  const dir = new THREE.DirectionalLight(0xffffff, 0.75);
-  dir.position.set(14, 24, 12);
-  scene.add(dir);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const sun = new THREE.DirectionalLight(0xFFFBEB, 0.75);
+  sun.position.set(22, 40, 16);
+  scene.add(sun);
 
-  // Minecraft Grass Ground Plane
-  const groundGeo = new THREE.BoxGeometry(15, 0.4, 15);
-  const groundMat = new THREE.MeshLambertMaterial({ color: 0x5D9B3A });
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.position.set(0, -0.7, 0);
+  // Sun Cube in sky
+  const sunBox = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshBasicMaterial({ color: 0xFEF08A }));
+  sunBox.position.set(30, 42, -35);
+  scene.add(sunBox);
+
+  // Blocky Minecraft Clouds
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 });
+  [[-16,22,-18],[12,24,-24],[25,21,8],[-22,23,14],[0,25,-30]].forEach(([cx,cy,cz]) => {
+    const cl = new THREE.Mesh(new THREE.BoxGeometry(8, 1.4, 5), cloudMat);
+    cl.position.set(cx, cy, cz);
+    scene.add(cl);
+  });
+
+  // Flat Grass Plane with Pixel Texture
+  const grassTex = makePixelTexture(ctx => {
+    ctx.fillStyle = '#5D9B3A'; ctx.fillRect(0,0,16,16);
+    for (let i=0;i<30;i++) {
+      ctx.fillStyle = i%2 ? '#6DB046' : '#4E852F';
+      ctx.fillRect((i*7)%16, (i*13)%16, 2, 2);
+    }
+  });
+  grassTex.wrapS = THREE.RepeatWrapping;
+  grassTex.wrapT = THREE.RepeatWrapping;
+  grassTex.repeat.set(90, 90);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshLambertMaterial({ map: grassTex }));
+  ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  const grid = new THREE.GridHelper(14, 14, 0x3B6E22, 0x4C852D);
-  grid.position.set(0, -0.49, 0);
-  scene.add(grid);
+  blocksGroup = new THREE.Group();
+  scene.add(blocksGroup);
 
-  worldGroup = new THREE.Group();
-  mobGroup = new THREE.Group();
-  scene.add(worldGroup);
-  scene.add(mobGroup);
+  agentMesh = createAgentMesh();
+  scene.add(agentMesh);
+  updateAgentMesh();
 
-  // Orbit Camera Controls (Mouse + Touch)
-  let dragging = false, prevX = 0, prevY = 0;
+  horseMesh = createHorseMesh();
+  scene.add(horseMesh);
+
+  // Mouse / Touch Look + Door Click Interaction
+  let looking = false, lx = 0, ly = 0, downX = 0, downY = 0;
+  const raycaster = new THREE.Raycaster();
+
   container.addEventListener('pointerdown', (e) => {
-    dragging = true; prevX = e.clientX; prevY = e.clientY;
+    looking = true; lx = downX = e.clientX; ly = downY = e.clientY;
     container.setPointerCapture(e.pointerId);
   });
   container.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - prevX, dy = e.clientY - prevY;
-    prevX = e.clientX; prevY = e.clientY;
-    camTheta -= dx * 0.008;
-    camPhi = Math.max(0.25, Math.min(1.42, camPhi - dy * 0.008));
-    updateCameraPos();
+    if (!looking) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    player.yaw -= dx * 0.0055;
+    player.pitch = Math.max(-1.25, Math.min(1.25, player.pitch - dy * 0.0055));
   });
-  container.addEventListener('pointerup', () => { dragging = false; });
-  container.addEventListener('pointercancel', () => { dragging = false; });
-  container.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    zoomCam(e.deltaY > 0 ? 1.5 : -1.5);
-  }, { passive: false });
+  container.addEventListener('pointerup', (e) => {
+    if (!looking) return;
+    looking = false;
+    // Check if it was a tap/click on a Door to open/close it
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 8) {
+      const rect = container.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(blocksGroup.children);
+      if (hits.length && hits[0].object.userData && hits[0].object.userData.isDoor) {
+        const { x, y, z } = hits[0].object.userData;
+        const baseY = worldBlocks.has(`${x},${y-1},${z}`) && worldBlocks.get(`${x},${y-1},${z}`).mat === 'door' ? y - 1 : y;
+        toggleDoorAt(x, baseY, z);
+      }
+    }
+  });
+  container.addEventListener('pointercancel', () => { looking = false; });
+
+  // Keyboard Controls (PC)
+  let lastSpaceTime = 0;
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+    if (document.getElementById('codeOverlay').classList.contains('on')) return;
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.fwd = true;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.back = true;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.down = true;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastSpaceTime < 300) {
+        toggleFlyMode();
+      } else if (player.flying) {
+        keys.up = true;
+      } else if (player.y <= 0.05) {
+        player.vy = 0.16;
+      }
+      lastSpaceTime = now;
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.fwd = false;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.back = false;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
+    if (e.code === 'Space') keys.up = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.down = false;
+  });
+
+  // On-screen D-pad & Fly buttons
+  document.querySelectorAll('[data-key]').forEach(btn => {
+    const k = btn.getAttribute('data-key');
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); });
+    const stop = () => { keys[k] = false; btn.classList.remove('pressed'); };
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  });
 
   window.addEventListener('resize', () => {
     if (!container.clientWidth || !container.clientHeight) return;
@@ -894,171 +1749,141 @@ function init3D() {
   animate3D();
 }
 
-function updateCameraPos() {
-  camera.position.x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
-  camera.position.y = camRadius * Math.cos(camPhi) + 2.2;
-  camera.position.z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
-  camera.lookAt(0, 2.2, 0);
-}
-function zoomCam(delta) {
-  camRadius = Math.max(9, Math.min(30, camRadius + delta));
-  updateCameraPos();
-}
-function resetCam() {
-  camTheta = 0.72; camPhi = 0.92; camRadius = 18;
-  updateCameraPos();
-}
-
-function clearWorldOnly() {
-  buildTimerIds.forEach(id => clearTimeout(id));
-  buildTimerIds = [];
-  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
-  while (mobGroup.children.length) mobGroup.remove(mobGroup.children[0]);
-  animatedMobs = [];
-  document.getElementById('statBlocks').textContent = '0';
-  document.getElementById('statMobs').textContent = '0';
+function toggleDoorAt(x, y, z) {
+  const b1 = worldBlocks.get(`${x},${y},${z}`);
+  const b2 = worldBlocks.get(`${x},${y+1},${z}`);
+  if (!b1) return;
+  const open = !b1.open;
+  [b1, b2].forEach(b => {
+    if (!b) return;
+    b.open = open;
+    b.mesh.rotation.y = open ? Math.PI / 2 : 0;
+    b.mesh.position.x = open ? x - 0.4 : x;
+    b.mesh.position.z = open ? z - 0.4 : z;
+  });
+  showToast(open ? '🚪 Двері відчинено! Заходь у будиночок!' : '🚪 Двері зачинено');
 }
 
-function createVoxelMob(kind) {
-  const g = new THREE.Group();
-  if (kind === 'fish') {
-    const palette = [0xFF6B35, 0xFFE600, 0xFF3399, 0x00E5FF, 0xA855F7];
-    const c1 = palette[Math.floor(Math.random() * palette.length)];
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.22), new THREE.MeshLambertMaterial({ color: c1 }));
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.1), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
-    tail.position.x = -0.35;
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.24), new THREE.MeshLambertMaterial({ color: 0x111111 }));
-    eye.position.set(0.16, 0.05, 0);
-    g.add(body, tail, eye);
-  } else if (kind === 'axolotl') {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.26, 0.32), new THREE.MeshLambertMaterial({ color: 0xF9A8D4 }));
-    const gills = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.52), new THREE.MeshLambertMaterial({ color: 0xEC4899 }));
-    gills.position.x = 0.22;
-    g.add(body, gills);
-  } else {
-    // Sea turtle
-    const shell = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.56), new THREE.MeshLambertMaterial({ color: 0x16A34A }));
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.24), new THREE.MeshLambertMaterial({ color: 0x4ADE80 }));
-    head.position.set(0.42, 0, 0);
-    g.add(shell, head);
+let lastFlyTap = 0;
+function handleFlyBtnTap() {
+  const now = Date.now();
+  if (now - lastFlyTap < 380) {
+    toggleFlyMode();
+  } else if (!player.flying && player.y <= 0.05) {
+    player.vy = 0.16;
   }
-
-  const bounds = { x: 2.3, yMin: 1.5, yMax: 3.6, z: 2.3 };
-  g.position.set(
-    (Math.random() * 2 - 1) * bounds.x,
-    bounds.yMin + Math.random() * (bounds.yMax - bounds.yMin),
-    (Math.random() * 2 - 1) * bounds.z
-  );
-  const angle = Math.random() * Math.PI * 2;
-  const speed = 0.014 + Math.random() * 0.016;
-  mobGroup.add(g);
-  animatedMobs.push({ mesh: g, vx: Math.cos(angle) * speed, vz: Math.sin(angle) * speed, phase: Math.random() * 10, bounds });
+  lastFlyTap = now;
 }
 
-function runCode(shouldSync) {
-  clearWorldOnly();
-  if (!codeBlocks.length) {
-    showToast('Спочатку додай хоча б один блок у код зліва!');
-    return;
-  }
-
-  // Compute final voxel map (so overlapping blocks replace cleanly)
-  const voxelMap = new Map();
-  const mobsToSpawn = [];
-
-  codeBlocks.forEach(b => {
-    if (b.type === 'fill') {
-      const xMin = Math.min(b.x1, b.x2), xMax = Math.max(b.x1, b.x2);
-      const yMin = Math.min(b.y1, b.y2), yMax = Math.max(b.y1, b.y2);
-      const zMin = Math.min(b.z1, b.z2), zMax = Math.max(b.z1, b.z2);
-      for (let y = yMin; y <= yMax; y++) {
-        for (let x = xMin; x <= xMax; x++) {
-          for (let z = zMin; z <= zMax; z++) {
-            if (b.mode === 'hollow') {
-              const isEdge = (x === xMin || x === xMax || z === zMin || z === zMax);
-              if (!isEdge) continue;
-            }
-            voxelMap.set(`${x},${y},${z}`, { x, y, z, mat: b.mat });
-          }
-        }
-      }
-    } else if (b.type === 'place') {
-      voxelMap.set(`${b.x},${b.y},${b.z}`, { x: b.x, y: b.y, z: b.z, mat: b.mat });
-    } else if (b.type === 'mob') {
-      mobsToSpawn.push(b.mob);
-    } else if (b.type === 'loop') {
-      for (let k = 0; k < (b.count || 1); k++) mobsToSpawn.push(b.mob);
-    }
-  });
-
-  // Group voxels by Y layer for satisfying bottom-to-top build animation
-  const byY = {};
-  voxelMap.forEach(v => {
-    if (!byY[v.y]) byY[v.y] = [];
-    byY[v.y].push(v);
-  });
-  const yLevels = Object.keys(byY).map(Number).sort((a, b) => a - b);
-
-  let builtCount = 0;
-  yLevels.forEach((y, idx) => {
-    const tid = setTimeout(() => {
-      byY[y].forEach(v => {
-        const mesh = new THREE.Mesh(CUBE_GEO, MAT_THREE[v.mat] || MAT_THREE.stone);
-        mesh.position.set(v.x, v.y, v.z);
-        if (v.mat === 'glass') {
-          const edges = new THREE.LineSegments(GLASS_EDGES_GEO, GLASS_EDGE_MAT);
-          mesh.add(edges);
-        }
-        worldGroup.add(mesh);
-        builtCount++;
-      });
-      document.getElementById('statBlocks').textContent = builtCount;
-    }, idx * 140);
-    buildTimerIds.push(tid);
-  });
-
-  // Spawn mobs right after blocks finish building
-  const mobDelay = yLevels.length * 140 + 120;
-  const mobTid = setTimeout(() => {
-    mobsToSpawn.forEach(m => createVoxelMob(m));
-    document.getElementById('statMobs').textContent = mobsToSpawn.length;
-    if (shouldSync) showToast(`🚀 Код виконано! Блоків: ${voxelMap.size}, мобів: ${mobsToSpawn.length}`);
-  }, mobDelay);
-  buildTimerIds.push(mobTid);
-
-  if (shouldSync) syncStateToMik(true);
+function toggleFlyMode() {
+  player.flying = !player.flying;
+  player.vy = 0;
+  document.getElementById('btnFlyToggle').classList.toggle('active', player.flying);
+  document.getElementById('btnFlyUp').style.display = player.flying ? 'flex' : 'none';
+  document.getElementById('btnFlyDown').style.display = player.flying ? 'flex' : 'none';
+  showToast(player.flying ? '🪽 Режим польоту УВІМКНЕНО! Тицяй Вище/Нижче.' : '👟 Політ вимкнено — приземляємося!');
 }
 
+function resetLook() {
+  player.pitch = 0;
+}
+
+let lastPosSync = 0;
 function animate3D() {
   requestAnimationFrame(animate3D);
-  const t = Date.now() * 0.003;
-  animatedMobs.forEach(m => {
-    m.mesh.position.x += m.vx;
-    m.mesh.position.z += m.vz;
-    m.mesh.position.y += Math.sin(t + m.phase) * 0.004;
 
-    if (m.mesh.position.x > m.bounds.x || m.mesh.position.x < -m.bounds.x) m.vx *= -1;
-    if (m.mesh.position.z > m.bounds.z || m.mesh.position.z < -m.bounds.z) m.vz *= -1;
-    m.mesh.rotation.y = Math.atan2(-m.vz, m.vx);
-  });
+  const speed = 0.12;
+  const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+  let moved = false;
+
+  if (keys.fwd) { player.x -= sinY * speed; player.z -= cosY * speed; moved = true; }
+  if (keys.back) { player.x += sinY * speed; player.z += cosY * speed; moved = true; }
+  if (keys.left) { player.x -= cosY * speed; player.z += sinY * speed; moved = true; }
+  if (keys.right) { player.x += cosY * speed; player.z -= sinY * speed; moved = true; }
+
+  if (player.flying) {
+    if (keys.up) { player.y = Math.min(18, player.y + 0.12); moved = true; }
+    if (keys.down) { player.y = Math.max(0, player.y - 0.12); moved = true; }
+  } else {
+    player.y += player.vy;
+    if (player.y > 0) player.vy -= 0.012;
+    else { player.y = 0; player.vy = 0; }
+  }
+
+  // Clamp inside world
+  player.x = Math.max(-45, Math.min(45, player.x));
+  player.z = Math.max(-45, Math.min(45, player.z));
+
+  camera.position.set(player.x, player.y + 1.65, player.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+
+  // Gentle horse idle animation
+  if (horseMesh) {
+    const t = Date.now() * 0.001;
+    horseMesh.position.x = -5 + Math.sin(t * 0.5) * 2.2;
+    horseMesh.rotation.y = Math.cos(t * 0.5) > 0 ? -Math.PI / 2 : Math.PI / 2;
+  }
+
+  document.getElementById('posHud').textContent = `Позиція: ${Math.round(player.x)}, ${Math.round(player.y)}, ${Math.round(player.z)}`;
+
+  if (moved && Date.now() - lastPosSync > 180) {
+    lastPosSync = Date.now();
+    sendToMik({ type: 'posSync', player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch } });
+  }
+
   renderer.render(scene, camera);
 }
 
-function saveWorldPhoto() {
+/* ═══════════════════════════════════════════════════════════
+   7. SAVE PHOTO (IPAD GALLERY SHARE + PC DOWNLOAD)
+═══════════════════════════════════════════════════════════ */
+let lastPhotoUrl = '';
+function isTouchTablet() {
+  return /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function handlePhotoClick() {
   renderer.render(scene, camera);
-  const url = renderer.domElement.toDataURL('image/png');
+  lastPhotoUrl = renderer.domElement.toDataURL('image/png');
+  if (isTouchTablet()) {
+    document.getElementById('savePreviewImg').src = lastPhotoUrl;
+    document.getElementById('btnNativeShare').style.display = navigator.share ? 'inline-flex' : 'none';
+    document.getElementById('saveModal').classList.add('on');
+  } else {
+    forceFileDownload();
+  }
+}
+function closeSaveModal() { document.getElementById('saveModal').classList.remove('on'); }
+async function shareToGallery() {
+  try {
+    const blob = await new Promise(res => renderer.domElement.toBlob(res, 'image/png'));
+    const file = new File([blob], 'GoITeens_Minecraft.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Мій світ Minecraft — GoITeens' });
+      showToast('🎉 Готово!');
+    } else {
+      showToast('Затисни фото пальцем → «Зберегти у Фото»');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') showToast('Затисни фото пальцем → «Зберегти у Фото»');
+  }
+}
+function forceFileDownload() {
+  if (!lastPhotoUrl) { renderer.render(scene, camera); lastPhotoUrl = renderer.domElement.toDataURL('image/png'); }
   const a = document.createElement('a');
-  a.download = 'GoITeens_Minecraft_Aquarium.png';
-  a.href = url;
+  a.download = 'GoITeens_Minecraft.png';
+  a.href = lastPhotoUrl;
   a.click();
-  showToast('📸 Фото твого 3D-акваріума збережено!');
+  showToast('📸 Фото твого світу Minecraft збережено!');
 }
 
 /* ── INIT APP ── */
-selectCat('blocks');
-renderCodeWorkspace();
+selectDrawer('player');
+renderCodeCanvas();
 renderStepUI();
-init3D();
+init3DWorld();
 initAccess();
 </script>
 </body>
