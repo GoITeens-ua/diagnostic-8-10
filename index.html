@@ -135,6 +135,26 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .chk-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--brd);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
 .toggle-row.on .chk-box{background:var(--lilac);border-color:var(--lilac);color:#fff}
 
+/* ── PRACTICE LAUNCHER ── */
+.prac-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.4}
+.prac-note.demo{color:#1D4ED8;font-weight:600}
+.prac-more{margin-top:10px;border-top:1.5px solid var(--brd);padding-top:9px}
+.prac-more summary{font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.prac-more summary::-webkit-details-marker{display:none}
+.prac-more summary:hover{color:var(--navy)}
+.prac-more[open] summary{color:var(--navy);margin-bottom:8px}
+.prac-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prac-mini-btn{
+  background:var(--surf);color:var(--navy);border:1.5px solid var(--brd);border-radius:8px;
+  padding:7px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+  text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px;transition:var(--tr)
+}
+.prac-mini-btn:hover{border-color:var(--navy);background:#EEF2FF}
+.prac-mini-btn.cur{border-color:var(--y);background:var(--yl)}
+.prac-tag{font-size:9.5px;font-family:'IBM Plex Mono',monospace;padding:1px 5px;border-radius:4px;background:#E2E8F0;color:#475569}
+.prac-mini-btn.demo .prac-tag{background:#DBEAFE;color:#1D4ED8}
+
+
 /* ── INTERACTIVE TASK STYLES (SHARED WITH CLIENT) ── */
 .t-tag{display:inline-block;background:var(--yl);color:var(--navy);font-size:10.5px;font-weight:700;border-radius:5px;padding:3px 9px;margin-bottom:8px;letter-spacing:.7px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace}
 .t-h2{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px;line-height:1.25}
@@ -436,7 +456,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
             <div class="chk-box" id="softChk"></div>
           </div>
 
-          <button class="btn btn-navy" style="width:100%" onclick="openDemoPractice()">🎮 Перейти до веб-практики →</button>
+          <div id="practiceActionBox"></div>
         </div>
       </div>
 
@@ -1317,6 +1337,7 @@ function renderFinalMik() {
   document.getElementById('softChk').textContent = st.softOn ? '✓' : '';
   document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
 
+  renderPracticeLauncher();
   document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML(true);
 }
 
@@ -1339,9 +1360,50 @@ function revealToClient() {
   syncClient();
   syncToSheet();
 }
-function openDemoPractice() {
-  if (!checkArtDeviceSelected()) return;
-  alert(`Відкриваємо веб-демо практику для курсу «${getCourseTitle(st.mainKey, false)}».\n(Сюди підставимо пряме посилання на ваш веб-симулятор).`);
+const PRACTICE_MAP = {
+  art:      { isWebDemo: true,  label: '🎮 Запустити веб-практику: Малювання →', short: '🎨 Малювання', url: 'art.html?mik=goit2026' },
+  minecraft:{ isWebDemo: true,  label: '🎮 Запустити веб-практику: Minecraft →', short: '⛏️ Minecraft', url: 'minecraft.html?mik=goit2026' },
+  roblox:   { isWebDemo: true,  label: '🎮 Запустити веб-практику: Roblox →', short: '🕹️ Roblox', url: 'roblox.html?mik=goit2026' },
+  scratch:  { isWebDemo: false, label: '🌐 Відкрити Scratch →', short: '🐱 Scratch', url: 'https://scratch.mit.edu/projects/editor/' },
+  design:   { isWebDemo: false, label: '🌐 Відкрити Design Junior →', short: '✨ Design Junior', url: 'https://www.canva.com/' },
+  frontend: { isWebDemo: false, label: '🌐 Відкрити Frontend Junior →', short: '🌐 Frontend Junior', url: 'https://carrd.co/' },
+  ai:       { isWebDemo: false, label: '🌐 Відкрити AI Creator →', short: '🤖 AI Creator', url: 'https://www.krea.ai/' }
+};
+
+function renderPracticeLauncher() {
+  const box = document.getElementById('practiceActionBox');
+  if (!box) return;
+  const cur = PRACTICE_MAP[st.mainKey] || PRACTICE_MAP.minecraft;
+  const note = cur.isWebDemo
+    ? '<div class="prac-note demo">Відкриється наш веб-симулятор із пультом МІКа та PIN-кодом (20–25 хв)</div>'
+    : '<div class="prac-note">Стандартний сценарій пробного уроку (20–25 хв)</div>';
+
+  const order = ['art', 'minecraft', 'roblox', 'scratch', 'design', 'frontend', 'ai'];
+  const gridHtml = order.map(k => {
+    const p = PRACTICE_MAP[k];
+    const isCur = k === st.mainKey;
+    return `<button class="prac-mini-btn ${p.isWebDemo?'demo':''} ${isCur?'cur':''}" onclick="openDemoPractice('${k}')">
+      <span>${p.short}</span>
+      <span class="prac-tag">${p.isWebDemo?'DEMO':'WEB'}</span>
+    </button>`;
+  }).join('');
+
+  box.innerHTML = `
+    <button class="btn btn-navy" style="width:100%" onclick="openDemoPractice('${st.mainKey}')">${cur.label}</button>
+    ${note}
+    <details class="prac-more">
+      <summary><span>🔀 Обрати іншу практику (усі 7 курсів)</span><span>▾</span></summary>
+      <div class="prac-grid">${gridHtml}</div>
+    </details>
+  `;
+}
+
+function openDemoPractice(courseKey) {
+  const key = courseKey || st.mainKey;
+  if (key === 'art' && st.mainKey === 'art' && !checkArtDeviceSelected()) return;
+  const p = PRACTICE_MAP[key];
+  if (!p) return;
+  window.open(p.url, '_blank', 'noopener');
 }
 
 function lvlMeta(p) {
