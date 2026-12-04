@@ -200,6 +200,12 @@ input[type=range].t-range::-moz-range-thumb{
   box-shadow:0 4px 12px rgba(0,0,0,.35)
 }
 .live-badge-canvas.on{display:inline-flex;align-items:center;gap:5px}
+.touchpad-tip{
+  position:absolute;bottom:10px;left:12px;background:rgba(24,26,32,.78);color:#CBD5E1;
+  border:1px solid var(--brd);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:600;
+  pointer-events:none;z-index:9;backdrop-filter:blur(4px)
+}
+.touchpad-tip strong{color:var(--y)}
 .ref-float{
   position:absolute;top:12px;left:12px;background:rgba(24,26,32,.88);border:1.5px solid var(--brd);
   border-radius:12px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -328,21 +334,21 @@ input[type=range].t-range::-moz-range-thumb{
   <div class="topbar">
     <div class="tb-left">
       <span class="logo-pill">GoITeens</span>
-      <span class="tb-title">🎨 Малювання: Жужа</span>
+      <span class="tb-title">🎨 Digital Art: Жужа</span>
       <span class="sync-pill" id="studentSyncPill">🟢 Зв'язок з викладачем</span>
     </div>
 
     <div class="tb-tools">
-      <button class="tool-btn active" id="tool-brush" onclick="setTool('brush')">🖌️ Пензель</button>
-      <button class="tool-btn" id="tool-ellipse" onclick="setTool('ellipse')">⭕ Еліпс</button>
-      <button class="tool-btn" id="tool-fill" onclick="setTool('fill')">🪣 Заливка</button>
-      <button class="tool-btn" id="tool-move" onclick="setTool('move')">✋ Рухати</button>
-      <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')">🧽 Ластик</button>
-      <button class="tool-btn" onclick="undo()" title="Скасувати останню дію">↩️ Назад</button>
+      <button class="tool-btn active" id="tool-brush" onclick="setTool('brush')" title="Пензель">🖌️ Brush</button>
+      <button class="tool-btn" id="tool-ellipse" onclick="setTool('ellipse')" title="Еліпс / Овал">⭕ Ellipse</button>
+      <button class="tool-btn" id="tool-fill" onclick="setTool('fill')" title="Заливка кольором">🪣 Fill</button>
+      <button class="tool-btn" id="tool-move" onclick="setTool('move')" title="Рухати / Масштаб / Поворот">✋ Move</button>
+      <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')" title="Ластик">🧽 Eraser</button>
+      <button class="tool-btn" onclick="undo()" title="Назад — скасувати останню дію">↩️ Undo</button>
     </div>
 
     <div class="tb-right">
-      <button class="btn btn-ok btn-sm" onclick="handleSaveClick()">💾 Зберегти PNG</button>
+      <button class="btn btn-ok btn-sm" onclick="handleSaveClick()" title="Зберегти малюнок у PNG">💾 Export PNG</button>
     </div>
   </div>
 
@@ -358,7 +364,7 @@ input[type=range].t-range::-moz-range-thumb{
       <div class="hud-dot-wrap"><div id="hudDot"></div></div>
       <div>
         <div class="hud-txt" id="hudVal">14px</div>
-        <div class="hud-sub" id="hudSub">Прозорість 100%</div>
+        <div class="hud-sub" id="hudSub">Opacity 100%</div>
       </div>
     </div>
 
@@ -367,7 +373,7 @@ input[type=range].t-range::-moz-range-thumb{
       <!-- Brush Size Control -->
       <div class="ctrl-card">
         <div class="ctrl-hdr">
-          <span class="slider-lbl">Розмір</span>
+          <span class="slider-lbl" title="Розмір пензля">Size</span>
           <span class="slider-val" id="sizeVal">14px</span>
         </div>
         <div class="step-row">
@@ -385,7 +391,7 @@ input[type=range].t-range::-moz-range-thumb{
       <!-- Opacity Control -->
       <div class="ctrl-card">
         <div class="ctrl-hdr">
-          <span class="slider-lbl">Прозор.</span>
+          <span class="slider-lbl" title="Прозорість">Opacity</span>
           <span class="slider-val" id="alphaVal">100%</span>
         </div>
         <div class="step-row">
@@ -400,7 +406,7 @@ input[type=range].t-range::-moz-range-thumb{
       </div>
 
       <!-- Colors -->
-      <div class="slider-lbl">Колір</div>
+      <div class="slider-lbl" title="Колір">Color</div>
       <div class="palette" id="palette"></div>
       <div class="color-picker-wrap" title="Обрати будь-який колір">
         <input type="color" id="customColor" value="#FFE600" oninput="setColor(this.value)">
@@ -418,16 +424,18 @@ input[type=range].t-range::-moz-range-thumb{
         <canvas id="mainCanvas" width="800" height="800"></canvas>
       </div>
 
+      <div class="touchpad-tip" id="touchpadTip">💡 Ноутбук із тачпадом? Затисни <strong>Пробіл</strong> і просто веди пальцем!</div>
+
       <!-- Floating Transform Bar (shown only when Move tool is active) -->
       <div class="move-bar" id="moveBar">
         <div class="move-bar-grp">
-          <span class="move-bar-lbl">Розмір</span>
+          <span class="move-bar-lbl" title="Розмір">Scale</span>
           <button class="mb-btn" onclick="transformActiveLayer(0.9, 0)" title="Зменшити шар">➖</button>
           <button class="mb-btn" onclick="transformActiveLayer(1.1, 0)" title="Збільшити шар">➕</button>
         </div>
         <div class="move-sep"></div>
         <div class="move-bar-grp">
-          <span class="move-bar-lbl">Поворот</span>
+          <span class="move-bar-lbl" title="Поворот">Rotate</span>
           <button class="mb-btn" onclick="transformActiveLayer(1, -15)" title="Повернути ліворуч">↺</button>
           <button class="mb-btn" onclick="transformActiveLayer(1, 15)" title="Повернути праворуч">↻</button>
         </div>
@@ -437,20 +445,20 @@ input[type=range].t-range::-moz-range-thumb{
     <!-- Right Dock: Layers + MIK Panel -->
     <div class="right-dock">
       <div class="dock-tabs">
-        <button class="dock-tab active" id="tab-layers" onclick="switchDock('layers')">📑 Шари</button>
+        <button class="dock-tab active" id="tab-layers" onclick="switchDock('layers')" title="Шари">📑 Layers</button>
         <button class="dock-tab" id="tab-mik" style="display:none" onclick="switchDock('mik')">🎙️ Пульт МІКа</button>
       </div>
 
       <!-- Layers Pane -->
       <div class="dock-pane active" id="pane-layers">
         <div class="layers-hdr">
-          <span>Шари малюнка</span>
-          <button class="btn btn-y btn-sm" onclick="addLayer()">+ Шар</button>
+          <span>Layers</span>
+          <button class="btn btn-y btn-sm" onclick="addLayer()" title="Додати новий шар">+ Layer</button>
         </div>
 
         <div class="layer-actions">
           <button class="btn btn-dark btn-sm" id="btnAlphaLock" onclick="toggleAlphaLock()">🔒 Alpha Lock</button>
-          <button class="btn btn-dark btn-sm" onclick="duplicateActiveLayer()">📋 Дублювати</button>
+          <button class="btn btn-dark btn-sm" onclick="duplicateActiveLayer()" title="Дублювати шар">📋 Duplicate</button>
         </div>
 
         <div class="layer-list" id="layerList"></div>
@@ -491,6 +499,8 @@ input[type=range].t-range::-moz-range-thumb{
    1. DYNAMIC 2-HOUR PIN + SECRET MIK KEY + PEERJS LIVE SYNC
 ═══════════════════════════════════════════════════════════ */
 const MIK_SECRET_KEY = 'goit2026';
+const STORAGE_KEY = 'goiteens_art_state_v2';
+const STORAGE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 function getPinForHourOffset(offsetHours) {
   const d = new Date(Date.now() + offsetHours * 3600 * 1000);
@@ -615,6 +625,7 @@ function initAccess() {
   if (urlPin) {
     if (isValidPin(urlPin)) {
       document.getElementById('pinGate').classList.remove('on');
+      restoreLocalState();
       if (roomParam) initStudentPeer(roomParam);
       return;
     } else {
@@ -628,6 +639,7 @@ function verifyPin() {
   const val = document.getElementById('pinInput').value.trim();
   if (isValidPin(val)) {
     document.getElementById('pinGate').classList.remove('on');
+    restoreLocalState();
     showToast('🎉 Ласкаво просимо до майстерні GoITeens!');
     if (roomParam) initStudentPeer(roomParam);
   } else {
@@ -659,8 +671,98 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, 3200);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   1B. BROWSER AUTO-SAVE (2 HOURS — PROTECTION FROM ACCIDENTAL BACK)
+═══════════════════════════════════════════════════════════ */
+let saveTimer = null;
+function saveLocalState(immediate) {
+  if (isMikMode || viewingStudentLive) return;
+  const doSave = () => {
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        curStep,
+        activeLayerIdx,
+        layerCounter,
+        layers: layers.map(l => ({
+          id: l.id,
+          name: l.name,
+          visible: l.visible,
+          alphaLock: l.alphaLock,
+          dataUrl: l.canvas.toDataURL('image/png')
+        }))
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  };
+  if (immediate) {
+    clearTimeout(saveTimer);
+    doSave();
+  } else {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 400);
+  }
+}
+
+function restoreLocalState() {
+  if (isMikMode) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || !data.savedAt || (Date.now() - data.savedAt > STORAGE_TTL_MS)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    if (typeof data.curStep === 'number') {
+      curStep = Math.max(0, Math.min(STEPS.length - 1, data.curStep));
+      renderStepUI();
+    }
+    if (Array.isArray(data.layers) && data.layers.length) {
+      layers = data.layers.map(item => {
+        const l = createLayerObj(item.name);
+        l.id = item.id || l.id;
+        l.visible = item.visible !== false;
+        l.alphaLock = !!item.alphaLock;
+        return l;
+      });
+      activeLayerIdx = Math.max(0, Math.min(layers.length - 1, data.activeLayerIdx || 0));
+      layerCounter = data.layerCounter || (layers.length + 1);
+
+      let loaded = 0;
+      const total = data.layers.length;
+      data.layers.forEach((item, idx) => {
+        if (!item.dataUrl) {
+          loaded++;
+          if (loaded === total) { composite(); renderLayersUI(); sendCanvasToMik(true); }
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          layers[idx].ctx.drawImage(img, 0, 0);
+          loaded++;
+          if (loaded === total) {
+            composite();
+            renderLayersUI();
+            sendCanvasToMik(true);
+            showToast('💾 Відновлено твій збережений малюнок!');
+          }
+        };
+        img.onerror = () => {
+          loaded++;
+          if (loaded === total) { composite(); renderLayersUI(); }
+        };
+        img.src = item.dataUrl;
+      });
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('pagehide', () => saveLocalState(true));
+window.addEventListener('beforeunload', () => saveLocalState(true));
 
 /* ═══════════════════════════════════════════════════════════
    2. 6-STEP QUEST DATA («ЖУЖА» BASED ON PROCREATE PDF)
@@ -668,44 +770,44 @@ function showToast(msg) {
 const STEPS = [
   {
     title: '1. Тіло',
-    shortHint: 'Обери ⭕ Еліпс, жовтий колір, намалюй великий овал і залий 🪣 Заливкою.',
-    say: '«Давай створимо нашого першого персонажа — бджілку Жужу! Обери зверху інструмент "Еліпс", жовтий колір ліворуч і розтягни великий овал по центру. Потім візьми "Заливку" і клікни всередину!»',
-    watch: 'Дитина знайомиться з геометричними фігурами та заливкою. Якщо овал вийшов замалим — можна збільшити кнопкою ➕ в інструменті "Рухати".',
+    shortHint: 'Обери ⭕ Ellipse, жовтий колір, намалюй великий овал і залий 🪣 Fill.',
+    say: '«Давай створимо нашого першого персонажа — бджілку Жужу! Зверни увагу, що назви інструментів англійською — точно як у справжньому професійному Procreate! Обери зверху "Ellipse", жовтий колір ліворуч і розтягни великий овал по центру. Потім візьми "Fill" (Заливка) і клікни всередину!»',
+    watch: '💡 Якщо учень на ноутбуці без мишки (з тачпадом) — одразу підкажи: можна затиснути клавішу Пробіл лівою рукою і просто легко водити пальцем по тачпаду без натискання кнопки! Якщо є планшет — ідеально відкрити посилання там.',
     svg: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/></svg>'
   },
   {
     title: '2. Смужки (Alpha Lock)',
-    shortHint: 'Увімкни 🔒 Alpha Lock на Шарі 1, обери чорний пензель (кнопка 36) і намалюй 2 смужки!',
-    say: '«Тепер магія цифрового малювання! Натисни праворуч кнопку "Alpha Lock" (замочок) — вона не дасть фарбі вилізти за край бджілки. Візьми чорний пензель, натисни ліворуч розмір 36 і проведи 2 смужки!»',
-    watch: 'Це головний "вау-момент" уроку: дитина бачить, що смужки самі обрізаються рівно по контуру тіла.',
+    shortHint: 'Увімкни 🔒 Alpha Lock на Шарі 1, обери чорний 🖌️ Brush (Size 36) і намалюй 2 смужки!',
+    say: '«Тепер магія цифрового малювання! Натисни праворуч кнопку "Alpha Lock" (замочок) — вона не дасть фарбі вилізти за край бджілки. Візьми чорний "Brush", натисни ліворуч Size 36 і проведи 2 смужки!»',
+    watch: 'Це головний "вау-момент" уроку: дитина бачить, що смужки самі обрізаються рівно по контуру тіла. Лінія також плавно вирівнюється (StreamLine), як у Procreate.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b1"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b1)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g></svg>'
   },
   {
-    title: '3. Очі + Дублікат',
-    shortHint: 'Натисни "+ Шар", намалюй чорне око + білі відблиски → натисни 📋 Дублювати і ✋ Рухати!',
-    say: '«Щоб очі вийшли однаковими, створимо новий шар ("+ Шар"). Намалюй одне чорне очко та дві білі крапочки-відблиски. А тепер фокус — натисни "Дублювати", обери "Рухати" і посунь друге око поруч!»',
-    watch: 'Знайомимо з головним інструментом діджитал-художника — шарами, дублюванням і зміною розміру (➖/➕ внизу).',
+    title: '3. Очі + Duplicate',
+    shortHint: 'Натисни "+ Layer", намалюй чорне око + білі відблиски → натисни 📋 Duplicate і ✋ Move!',
+    say: '«Щоб очі вийшли однаковими, створимо новий шар ("+ Layer"). Намалюй одне чорне очко та дві білі крапочки-відблиски. А тепер фокус — натисни "Duplicate", обери "Move" і посунь друге око поруч!»',
+    watch: 'Знайомимо з головним інструментом діджитал-художника — шарами (Layers), дублюванням і зміною розміру (Scale ➖/➕ внизу).',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b2"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b2)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/></svg>'
   },
   {
     title: '4. Вусики й жало',
-    shortHint: 'Створи "+ Шар" для вусиків (чорний пензель, кнопка 6) та окремий шар для трикутного жала зліва.',
-    say: '«Супер! Тепер додамо новий шар, натиснемо ліворуч розмір 6 і намалюємо милі вусики-завитки зверху та маленьке жало зліва позаду бджілки!»',
+    shortHint: 'Створи "+ Layer" для вусиків (чорний Brush, Size 6) та окремий шар для трикутного жала зліва.',
+    say: '«Супер! Тепер додамо новий шар ("+ Layer"), натиснемо ліворуч Size 6 і намалюємо милі вусики-завитки зверху та маленьке жало зліва позаду бджілки!»',
     watch: 'Можна показати стрілочку ⬇️ на шарі, щоб сховати шар із жалом під тіло — точно як у Procreate.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b3"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b3)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/></svg>'
   },
   {
     title: '5. Щічки й крильця',
-    shortHint: 'Намалюй рожеві щічки, усмішку та блакитні крильця (кнопка 75% прозорості). Нахили їх через ✋ Рухати → ↺/↻!',
-    say: '«Залишились наймиліші деталі! Додай рожеві щічки, маленьку усмішку. Для крилець створи новий шар, візьми блакитний колір, натисни 75% прозорості, намалюй еліпс і нахили його кнопками ↺ / ↻ в інструменті "Рухати"!»',
-    watch: 'Покажіть, як прозорість робить крильця легкими, а поворот (↺/↻) дозволяє красиво нахилити кожне крильце.',
+    shortHint: 'Намалюй рожеві щічки, усмішку та блакитні крильця (Opacity 75%). Нахили їх через ✋ Move → Rotate ↺/↻!',
+    say: '«Залишились наймиліші деталі! Додай рожеві щічки, маленьку усмішку. Для крилець створи новий шар ("+ Layer"), візьми блакитний колір, натисни Opacity 75%, намалюй "Ellipse" і нахили його кнопками Rotate ↺ / ↻ в інструменті "Move"!»',
+    watch: 'Покажіть, як Opacity робить крильця легкими, а Rotate (↺/↻) дозволяє красиво нахилити кожне крильце.',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b4"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b4)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><ellipse cx="42" cy="28" rx="14" ry="9" transform="rotate(20 42 28)" fill="#60A5FA" opacity=".82"/><ellipse cx="54" cy="25" rx="13" ry="8" transform="rotate(-35 54 25)" fill="#93C5FD" opacity=".82"/><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/><ellipse cx="58" cy="59" rx="3.5" ry="2" fill="#F472B6"/><ellipse cx="77" cy="59" rx="3.5" ry="2" fill="#F472B6"/><path d="M65 59 Q68 63 71 59" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'
   },
   {
     title: '6. Фінал (PNG)',
-    shortHint: 'Натисни зелену кнопку 💾 Зберегти PNG у верхньому правому куті — забирай свою Жужу!',
-    say: '«Вау, яка крута Жужа вийшла! Натискай зелену кнопку "Зберегти PNG" зверху — і збережи картинку собі в Галерею на пам\'ять. Як тобі процес? Уяви, що на курсі ми створюємо цілі серії стікерів та ілюстрацій!»',
-    watch: 'Ідеальний момент для переходу до презентації курсу та продажу батькам.',
+    shortHint: 'Натисни зелену кнопку 💾 Export PNG у верхньому правому куті — забирай свою Жужу!',
+    say: '«Вау, яка крута Жужа вийшла! Натискай зелену кнопку "Export PNG" зверху — і збережи картинку собі в Галерею на пам\'ять. Як тобі процес? Уяви, що на курсі ми створюємо цілі серії стікерів та ілюстрацій!»',
+    watch: '💬 Важливо проговорити дитині й батькам у фіналі: «Сьогодні ми малювали в нашій полегшеній веб-демо версії, щоб не витрачати час уроку на встановлення програми й одразу отримати крутий результат. На курсі ми працюємо у професійному софті Procreate або Sketchbook англійською мовою — це не просто хобі-гурток, а справжній проф. курс, і викладач крок за кроком усього навчить!»',
     svg: '<svg viewBox="0 0 100 100"><defs><clipPath id="b5"><ellipse cx="50" cy="54" rx="32" ry="23"/></clipPath></defs><polygon points="10,54 22,49 22,59" fill="#111"/><ellipse cx="50" cy="54" rx="32" ry="23" fill="#FFE600"/><g clip-path="url(#b5)"><path d="M36 28 Q30 54 36 80" stroke="#111" stroke-width="8" fill="none"/><path d="M51 28 Q45 54 51 80" stroke="#111" stroke-width="8" fill="none"/></g><ellipse cx="42" cy="28" rx="14" ry="9" transform="rotate(20 42 28)" fill="#60A5FA" opacity=".82"/><ellipse cx="54" cy="25" rx="13" ry="8" transform="rotate(-35 54 25)" fill="#93C5FD" opacity=".82"/><path d="M62 34 Q58 20 66 20" stroke="#111" stroke-width="2" fill="none"/><path d="M72 36 Q72 22 80 23" stroke="#111" stroke-width="2" fill="none"/><circle cx="62" cy="53" r="4.5" fill="#111"/><circle cx="63.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="74" cy="53" r="4.5" fill="#111"/><circle cx="75.5" cy="51.5" r="1.4" fill="#fff"/><ellipse cx="58" cy="59" rx="3.5" ry="2" fill="#F472B6"/><ellipse cx="77" cy="59" rx="3.5" ry="2" fill="#F472B6"/><path d="M65 59 Q68 63 71 59" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'
   }
 ];
@@ -728,6 +830,7 @@ function renderStepUI() {
 function goStep(i, fromRemote) {
   curStep = Math.max(0, Math.min(STEPS.length - 1, i));
   renderStepUI();
+  if (!isMikMode) saveLocalState();
   if (isMikMode && !fromRemote && activeConn && activeConn.open) {
     activeConn.send({ type: 'step', step: curStep });
   }
@@ -741,7 +844,8 @@ function switchDock(tab) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   3. CANVAS ENGINE: LAYERS, ALPHA LOCK, CLEAN FILL, TRANSFORM
+   3. CANVAS ENGINE: LAYERS, ALPHA LOCK, CLEAN FILL, TRANSFORM,
+      TOUCHPAD SPACEBAR DRAWING + STREAMLINE SMOOTHING
 ═══════════════════════════════════════════════════════════ */
 const SIZE = 800;
 const mainCanvas = document.getElementById('mainCanvas');
@@ -756,6 +860,9 @@ let brushSize = 14;
 let brushAlpha = 1.0;
 
 let isDrawing = false;
+let spaceDrawing = false;
+let isHoveringCanvas = false;
+let hoverX = SIZE / 2, hoverY = SIZE / 2;
 let startX = 0, startY = 0, lastX = 0, lastY = 0;
 let dragSnap = null;
 let undoStack = [];
@@ -783,7 +890,7 @@ function showBrushHud() {
   dot.style.background = brushColor === '#FFFFFF' ? '#CBD5E1' : brushColor;
   dot.style.opacity = brushAlpha;
   document.getElementById('hudVal').textContent = brushSize + 'px';
-  document.getElementById('hudSub').textContent = 'Прозорість ' + Math.round(brushAlpha * 100) + '%';
+  document.getElementById('hudSub').textContent = 'Opacity ' + Math.round(brushAlpha * 100) + '%';
   hud.classList.add('on');
   clearTimeout(window._hudT);
   window._hudT = setTimeout(() => hud.classList.remove('on'), 1200);
@@ -838,18 +945,19 @@ function createLayerObj(name) {
   return { id: 'L' + Date.now() + Math.random(), name, visible: true, alphaLock: false, canvas: c, ctx: c.getContext('2d') };
 }
 function addLayer(customName) {
-  const l = createLayerObj(customName || ('Шар ' + layerCounter++));
+  const l = createLayerObj(customName || ('Layer ' + layerCounter++));
   const insertAt = layers.length === 0 ? 0 : activeLayerIdx + 1;
   layers.splice(insertAt, 0, l);
   activeLayerIdx = insertAt;
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
+  saveLocalState();
 }
 function duplicateActiveLayer() {
   const src = layers[activeLayerIdx];
   if (!src) return;
-  const copy = createLayerObj(src.name + ' (копія)');
+  const copy = createLayerObj(src.name + ' (copy)');
   copy.ctx.drawImage(src.canvas, 0, 0);
   layers.splice(activeLayerIdx + 1, 0, copy);
   activeLayerIdx = activeLayerIdx + 1;
@@ -857,13 +965,15 @@ function duplicateActiveLayer() {
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
-  showToast('📋 Шар продубльовано! Потягни, збільш або поверни його в ✋ Рухати.');
+  saveLocalState();
+  showToast('📋 Шар продубльовано! Потягни, збільш (Scale) або поверни (Rotate) його в ✋ Move.');
 }
 function toggleAlphaLock() {
   const l = layers[activeLayerIdx];
   if (!l) return;
   l.alphaLock = !l.alphaLock;
   renderLayersUI();
+  saveLocalState();
   showToast(l.alphaLock ? '🔒 Alpha Lock увімкнено — малюнок не вийде за край!' : '🔓 Alpha Lock вимкнено');
 }
 function toggleLayerVis(idx, ev) {
@@ -872,6 +982,7 @@ function toggleLayerVis(idx, ev) {
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
+  saveLocalState();
 }
 function moveLayerOrder(idx, dir, ev) {
   ev.stopPropagation();
@@ -883,6 +994,7 @@ function moveLayerOrder(idx, dir, ev) {
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
+  saveLocalState();
 }
 function deleteLayer(idx, ev) {
   ev.stopPropagation();
@@ -892,6 +1004,7 @@ function deleteLayer(idx, ev) {
   renderLayersUI();
   composite();
   sendCanvasToMik(true);
+  saveLocalState();
 }
 
 /* ── SCALE & ROTATE ACTIVE LAYER AROUND ITS CONTENT CENTER ── */
@@ -937,6 +1050,7 @@ function transformActiveLayer(scaleFactor, angleDeg) {
   composite();
   renderLayersUI();
   sendCanvasToMik(true);
+  saveLocalState();
 }
 
 function renderLayersUI() {
@@ -957,7 +1071,7 @@ function renderLayersUI() {
       <img class="layer-thumb" src="${thumbUrl}" alt="">
       <div class="layer-info">
         <div class="layer-name">${l.name}</div>
-        <div class="layer-meta">${l.alphaLock?'<span class="alpha-tag">🔒 Alpha Lock</span>':'<span>Звичайний</span>'}</div>
+        <div class="layer-meta">${l.alphaLock?'<span class="alpha-tag">🔒 Alpha Lock</span>':'<span>Normal</span>'}</div>
       </div>
       <button class="l-icon-btn" onclick="moveLayerOrder(${i},1,event)" title="Вище">⬆️</button>
       <button class="l-icon-btn" onclick="moveLayerOrder(${i},-1,event)" title="Нижче">⬇️</button>
@@ -995,6 +1109,7 @@ function undo() {
     composite();
     renderLayersUI();
     sendCanvasToMik(true);
+    saveLocalState();
   }
 }
 
@@ -1067,7 +1182,7 @@ function floodFill(ctx, startX, startY, fillHex, alphaFloat, alphaLock) {
   ctx.putImageData(img, 0, 0);
 }
 
-/* ── POINTER EVENTS (MOUSE + TOUCH + APPLE PENCIL) ── */
+/* ── POINTER EVENTS + TOUCHPAD SPACEBAR MODE + STREAMLINE SMOOTHING ── */
 function getPos(e) {
   const rect = mainCanvas.getBoundingClientRect();
   return {
@@ -1076,23 +1191,21 @@ function getPos(e) {
   };
 }
 
-mainCanvas.addEventListener('pointerdown', (e) => {
+function beginStrokeAt(px, py) {
   if (viewingStudentLive) return;
-  e.preventDefault();
-  mainCanvas.setPointerCapture(e.pointerId);
   const l = layers[activeLayerIdx];
   if (!l || !l.visible) { showToast('Активний шар схований — увімкни 👁️'); return; }
 
-  const p = getPos(e);
-  startX = lastX = p.x;
-  startY = lastY = p.y;
+  startX = lastX = px;
+  startY = lastY = py;
   pushUndo();
 
   if (currentTool === 'fill') {
-    floodFill(l.ctx, p.x, p.y, brushColor, brushAlpha, l.alphaLock);
+    floodFill(l.ctx, px, py, brushColor, brushAlpha, l.alphaLock);
     composite();
     renderLayersUI();
     sendCanvasToMik(true);
+    saveLocalState();
     return;
   }
 
@@ -1106,45 +1219,46 @@ mainCanvas.addEventListener('pointerdown', (e) => {
   }
 
   if (currentTool === 'brush' || currentTool === 'eraser') {
-    drawStrokeSegment(l, p.x, p.y, p.x + 0.1, p.y + 0.1);
+    drawStrokeSegment(l, px, py, px + 0.1, py + 0.1);
     composite();
     sendCanvasToMik(false);
   }
-});
+}
 
-mainCanvas.addEventListener('pointermove', (e) => {
+function moveStrokeTo(px, py) {
   if (!isDrawing || viewingStudentLive) return;
-  e.preventDefault();
   const l = layers[activeLayerIdx];
-  const p = getPos(e);
 
   if (currentTool === 'brush' || currentTool === 'eraser') {
-    drawStrokeSegment(l, lastX, lastY, p.x, p.y);
-    lastX = p.x; lastY = p.y;
+    // Light StreamLine smoothing (Procreate-style) for cleaner touchpad/mouse lines
+    const smooth = 0.58;
+    const sx = lastX + (px - lastX) * smooth;
+    const sy = lastY + (py - lastY) * smooth;
+    drawStrokeSegment(l, lastX, lastY, sx, sy);
+    lastX = sx; lastY = sy;
     composite();
     sendCanvasToMik(false);
   } else if (currentTool === 'ellipse') {
     composite((ctx) => {
-      drawEllipseShape(ctx, startX, startY, p.x, p.y, l.alphaLock);
+      drawEllipseShape(ctx, startX, startY, px, py, l.alphaLock);
     });
     sendCanvasToMik(false);
   } else if (currentTool === 'move' && dragSnap) {
-    const dx = p.x - startX, dy = p.y - startY;
+    const dx = px - startX, dy = py - startY;
     l.ctx.clearRect(0, 0, SIZE, SIZE);
     l.ctx.drawImage(dragSnap, dx, dy);
     composite();
     sendCanvasToMik(false);
   }
-});
+}
 
-function endPointer(e) {
+function finishStrokeAt(px, py) {
   if (!isDrawing) return;
   isDrawing = false;
   const l = layers[activeLayerIdx];
-  const p = getPos(e);
 
   if (currentTool === 'ellipse') {
-    drawEllipseShape(l.ctx, startX, startY, p.x, p.y, l.alphaLock);
+    drawEllipseShape(l.ctx, startX, startY, px, py, l.alphaLock);
     composite();
   } else if (currentTool === 'move') {
     dragSnap = null;
@@ -1152,9 +1266,60 @@ function endPointer(e) {
   }
   renderLayersUI();
   sendCanvasToMik(true);
+  saveLocalState();
+}
+
+mainCanvas.addEventListener('pointerenter', () => { isHoveringCanvas = true; });
+mainCanvas.addEventListener('pointerleave', () => { isHoveringCanvas = false; });
+
+mainCanvas.addEventListener('pointerdown', (e) => {
+  if (viewingStudentLive) return;
+  e.preventDefault();
+  mainCanvas.setPointerCapture(e.pointerId);
+  const p = getPos(e);
+  hoverX = p.x; hoverY = p.y;
+  beginStrokeAt(p.x, p.y);
+});
+
+mainCanvas.addEventListener('pointermove', (e) => {
+  const p = getPos(e);
+  hoverX = p.x; hoverY = p.y;
+  if (!isDrawing || viewingStudentLive) return;
+  e.preventDefault();
+  moveStrokeTo(p.x, p.y);
+});
+
+function endPointer(e) {
+  if (!isDrawing) return;
+  const p = getPos(e);
+  hoverX = p.x; hoverY = p.y;
+  finishStrokeAt(p.x, p.y);
 }
 mainCanvas.addEventListener('pointerup', endPointer);
 mainCanvas.addEventListener('pointercancel', endPointer);
+
+/* ── TOUCHPAD MODE: HOLD SPACEBAR TO DRAW WITHOUT PRESSING TRACKPAD BUTTON ── */
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+    if (e.repeat || spaceDrawing || isDrawing || !isHoveringCanvas || viewingStudentLive) return;
+    spaceDrawing = true;
+    beginStrokeAt(hoverX, hoverY);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && spaceDrawing) {
+    spaceDrawing = false;
+    finishStrokeAt(hoverX, hoverY);
+  }
+});
+window.addEventListener('blur', () => {
+  if (spaceDrawing) {
+    spaceDrawing = false;
+    finishStrokeAt(hoverX, hoverY);
+  }
+});
 
 function drawStrokeSegment(layer, x1, y1, x2, y2) {
   const ctx = layer.ctx;
@@ -1246,9 +1411,13 @@ function forceFileDownload() {
 }
 
 /* ── INIT APP ── */
+if (isTouchTablet()) {
+  const tip = document.getElementById('touchpadTip');
+  if (tip) tip.style.display = 'none';
+}
 buildPalette();
 syncBrushControlsUI();
-addLayer('Шар 1 (Тіло)');
+addLayer('Layer 1 (Body)');
 renderStepUI();
 initAccess();
 </script>
