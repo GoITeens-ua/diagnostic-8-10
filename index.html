@@ -64,9 +64,28 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .ferr.on{display:block}
 
 /* ── STATE 2: PRESENTER VIEW ── */
-.pv-grid{display:grid;grid-template-columns:0.82fr 1.38fr;gap:16px;align-items:start}
+.pv-grid{display:grid;grid-template-columns:0.95fr 1.25fr;gap:16px;align-items:start}
 .pv-left-col{display:flex;flex-direction:column;gap:12px}
-#pvStageBody{zoom:0.9}
+/* Compact horizontal layout strictly inside MIK preview (Client Window stays full size) */
+#pvStageBody .t-h2{font-size:17.5px;margin-bottom:4px}
+#pvStageBody .t-p{font-size:12.5px;margin-bottom:9px}
+#pvStageBody .robot-stage{flex-wrap:nowrap;gap:14px!important;padding:12px 14px;align-items:center}
+#pvStageBody .robot-stage > div{min-width:0!important}
+#pvStageBody .robot-ctrl{min-width:0!important;max-width:none;flex:1}
+#pvStageBody .rg4{grid-template-columns:repeat(4,44px);gap:4px}
+#pvStageBody .rg4 .cell{width:44px;height:44px;font-size:18px}
+#pvStageBody .rg5{grid-template-columns:repeat(5,38px);gap:3px}
+#pvStageBody .rg5 .cell{width:38px;height:38px;font-size:16px}
+#pvStageBody .dir-pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:4px;margin:2px 0 6px}
+#pvStageBody .db{width:36px;height:36px;font-size:16px;border-radius:8px}
+#pvStageBody .cmds{min-height:34px;font-size:16px;padding:4px 8px;margin:4px 0 8px}
+#pvStageBody .prog-cmd{width:38px;height:38px;font-size:17px}
+#pvStageBody .shape-tbl th{padding:4px 8px;font-size:10.5px}
+#pvStageBody .shape-tbl td{padding:6px 10px;font-size:22px}
+#pvStageBody .cov img{height:155px;aspect-ratio:auto}
+#pvStageBody .cc{padding:8px 7px;font-size:12px}
+#pvStageBody .story-card{padding:7px 6px;font-size:11.5px}
+#pvStageBody .story-slot{min-height:54px;font-size:10.5px}
 @media(max-width:1020px){.pv-grid{grid-template-columns:1fr}}
 .pv-stage{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
 .pv-stage-hdr{background:#EEF2FF;padding:9px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #C7D2FE;font-size:12px;font-weight:700;color:var(--navy)}
@@ -254,13 +273,13 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cc .ic{font-size:23px;line-height:1}
 
 /* Compact covers + 2-column reasons so EVERYTHING fits on 1 screen without scroll */
-.cov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
-.cov{border:2.5px solid var(--brd);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;transition:var(--tr);max-height:220px}
-.cov:hover{transform:translateY(-2px)}
-.cov.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.2)}
+.cov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+.cov{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;transition:var(--tr);background:#0f172a}
+.cov:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,67,164,.16)}
+.cov.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.28)}
 .cov.ok{border-color:var(--ok)}
-.cov svg{width:100%;height:195px;display:block;object-fit:cover}
-.cov-lbl{position:absolute;bottom:0;left:0;right:0;padding:4px;text-align:center;font-size:11px;font-weight:700;background:rgba(0,0,0,.62);color:#fff}
+.cov img{width:100%;aspect-ratio:3/4;max-height:315px;display:block;object-fit:cover;object-position:center top}
+.cov-lbl{position:absolute;bottom:0;left:0;right:0;padding:5px;text-align:center;font-size:12px;font-weight:700;background:rgba(15,23,42,.74);color:#fff;backdrop-filter:blur(3px)}
 .reasons-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .chk-card{border:2px solid var(--brd);border-radius:9px;padding:7px 10px;cursor:pointer;background:#fff;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
 .chk-card.chk{border-color:var(--navy);background:var(--navy);color:#fff}
@@ -404,8 +423,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="ferr" id="errMik">Вкажіть ім'я та прізвище МІКа</div>
         </div>
         <div class="fg">
-          <label class="fl">Ім'я батьків (для скрипта питань)</label>
-          <input class="fi" id="inParent" type="text" placeholder="Наприклад: Олено (кличний)">
+          <label class="fl">Ім'я батьків (для скрипта питань) *</label>
+          <input class="fi" id="inParent" type="text" placeholder="Наприклад: Олено (кличний)" oninput="document.getElementById('errParent').classList.remove('on')">
+          <div class="ferr" id="errParent">Вкажіть ім'я батьків</div>
         </div>
       </div>
 
@@ -663,7 +683,7 @@ function getPresentationUrl(courseKey) {
 const TASK_CATALOG = [
   { id:'alg1', cat:'algo', diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Робот і батарея 4×4 🤖',       say:'«Допоможи роботу дістатися до батареї, оминаючи стіни! Диктуй мені кроки: вгору, вправо, вниз чи вліво — а потім запустимо програму.»', watch:'Чи планує маршрут наперед, чи диктує навмання. Як реагує, якщо робот врізався у стіну.' },
   { id:'sp1',  cat:'spat', diff:'hard', diffLbl:'складне', defaultOn:true,  title:'Знайди фрагмент 3×3 🧩',       say:'«У цій таблиці кожен колір і кожна форма в кожному рядку та стовпці зустрічаються лише один раз. Подумай, яка фігура має стояти замість знака питання?»', watch:'Чудова задача на логіку — дайте дитині спокійно подумати, батьки це дуже цінують.' },
-  { id:'vis1', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Обкладинка гри 🎨',            say:'«Три дизайнери зробили обкладинки для гри "Космічна експедиція". Яка, на твою думку, найкраща? А чому саме вона?»', watch:'Чи помічає контраст, читабельність заголовка та головного героя.' },
+  { id:'vis1', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Обкладинка гри 🎨',            say:'«Уяви, що ти створюєш обкладинку для гри "Космічна експедиція". Головний герой цієї гри — космонавт. Яка обкладинка найкраще підходить для гри? А чому саме вона?»', watch:'Усі три обкладинки мають якісні ілюстрації, але відрізняються композицією, контрастом і розташуванням візуальних акцентів.<ul style="margin:5px 0 6px 16px"><li><b>Варіант А:</b> забагато яскравих деталей, які відволікають увагу від головного героя.</li><li><b>Варіант Б (правильний):</b> головний герой одразу привертає увагу, назву легко прочитати, кольори добре поєднуються, а другорядні елементи не відволікають.</li><li><b>Варіант В:</b> космічний корабель привертає більше уваги, ніж головний герой, а назву гри складно прочитати через недостатній контраст із фоном.</li></ul>Важливо звернути увагу не лише на вибір обкладинки, а й на те, чи розуміє дитина, чому одне дизайнерське рішення вдаліше за інше.<br><i>Не підказувати правильний варіант і не пояснювати принципи дизайну до завершення завдання.</i>' },
   { id:'alg2', cat:'algo', diff:'hard', diffLbl:'складне', defaultOn:false, title:'Ключ і скриня 5×5 🔑',         say:'«Складніший рівень! Проклади маршрут: спочатку роботу треба забрати ключ, а вже потім відкрити скриню, оминаючи стіни.»', watch:'Перевіряє багатошагове планування (чудово для 9–10 років або сильних 8-річок).' },
   { id:'sp2',  cat:'spat', diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Поворот фігури на 90° 🔄',     say:'«Уяви, що ми повернули цю блакитну фігуру на столі за годинниковою стрілкою. Який із чотирьох варіантів вийде?»', watch:'Швидкість просторової уяви. Якщо вагається — підбадьорте.' },
   { id:'vis2', cat:'vis',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Оформлення океану 🌊',         say:'«Уяви, що ти створюєш спокійну та дружню гру про дослідження океану. Яке оформлення підходить найкраще і чому?»', watch:'Відчуття настрою, кольорової палітри та відповідності темі.' },
@@ -1083,10 +1103,12 @@ function pickDev(d, el) {
 
 function startSession(openWin) {
   const mikVal = document.getElementById('inMik').value.trim();
+  const parentVal = document.getElementById('inParent').value.trim();
   const n = document.getElementById('inName').value.trim();
   const s = document.getElementById('inSurname').value.trim();
   let ok = true;
   if (!mikVal) { document.getElementById('errMik').classList.add('on'); ok = false; } else document.getElementById('errMik').classList.remove('on');
+  if (!parentVal) { document.getElementById('errParent').classList.add('on'); ok = false; } else document.getElementById('errParent').classList.remove('on');
   if (!n) { document.getElementById('errName').classList.add('on'); ok = false; } else document.getElementById('errName').classList.remove('on');
   if (!s) { document.getElementById('errSurname').classList.add('on'); ok = false; } else document.getElementById('errSurname').classList.remove('on');
   if (!st.age) { document.getElementById('errAge').classList.add('on'); ok = false; } else document.getElementById('errAge').classList.remove('on');
@@ -1286,7 +1308,7 @@ function renderSlide() {
   } else {
     const tm = TASK_CATALOG.find(t => t.id === id);
     document.getElementById('noteSay').textContent = tm ? tm.say : '';
-    document.getElementById('noteWatch').textContent = tm ? ('👀 ' + tm.watch) : '';
+    document.getElementById('noteWatch').innerHTML = tm ? ('👀 ' + tm.watch) : '';
     renderNotesTags(false);
   }
 
@@ -1341,10 +1363,10 @@ function renderSlide() {
   } else if (id === 'vis1') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Візуальне мислення</div>
       <h2 class="t-h2">Обери найкращу обкладинку гри 🎨</h2>
-      <p class="t-p">Яка обкладинка для гри <strong>«Космічна експедиція»</strong> найкраще привертає увагу?</p>
+      <p class="t-p">Уяви, що ти створюєш обкладинку для гри <strong>«Космічна експедиція»</strong>. Яка з цих обкладинок найкраще підходить для гри, у якій головний герой — космонавт?</p>
       <div class="cov-grid" id="covGrid"></div>
-      <div id="covReasonWrap" style="display:${st.covSel?'block':'none'};margin-top:8px">
-        <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px">Чому ця обкладинка краща? (обери все, що підходить):</div>
+      <div id="covReasonWrap" style="display:${st.covSel?'block':'none'};margin-top:10px">
+        <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px">Чому ти ${gForm('обрав','обрала')} саме цю обкладинку? (обери всі варіанти, які підходять):</div>
         <div class="reasons-grid" id="covReasons"></div>
       </div><div class="fb" id="fb-cur"></div>`;
     buildCovers();
@@ -1683,27 +1705,49 @@ function pickTower(i){
   }
 }
 
-/* vis1: Best Cover (compact 2-col reasons) */
+/* vis1: Best Cover (real images + 6 reasons + exact scoring table) */
 const COV_R=[
-  {id:'hero',l:'👁️ Добре видно головного героя',g:true},
-  {id:'title',l:'📝 Легко прочитати назву гри',g:true},
-  {id:'bal',l:'🎨 Гарний контраст і баланс',g:true},
-  {id:'busy',l:'🔀 Забагато дрібного тексту',g:false}
+  {id:'hero',   l:'👁️ Головний герой одразу привертає увагу',     g:true},
+  {id:'title',  l:'📝 Легко прочитати назву гри',                  g:true},
+  {id:'equal',  l:'⚖️ Усі елементи однаково привертають увагу',    g:false},
+  {id:'colors', l:'🎨 Кольори добре поєднуються між собою',        g:true},
+  {id:'clean',  l:'✨ Деталі не відволікають від головного героя', g:true},
+  {id:'more',   l:'🌟 Чим більше яскравих деталей, тим краще',     g:false}
 ];
+function covImgFallback(img, letter){
+  const list = [`cover-${letter}.png`, `cover_${letter}.png`, `cover-${letter}.jpg`, `cover_${letter}.jpg`, `cover-${letter}.webp`, `cover_${letter}.webp`];
+  const next = (parseInt(img.dataset.fb || '0', 10)) + 1;
+  if (next < list.length) { img.dataset.fb = String(next); img.src = list[next]; }
+}
 function buildCovers(){
-  document.getElementById('covGrid').innerHTML = `
-    <div class="cov ${st.covSel==='A'?'sel':''}" onclick="pickCov('A')"><svg viewBox="0 0 160 185"><rect width="160" height="185" fill="#1a1a2e"/><text x="8" y="16" font-size="7" fill="#ff6b6b" font-weight="700">КОСМІЧНА ЕКСПЕДИЦІЯ</text><text x="15" y="28" font-size="6" fill="#ffd93d">★ НОВА ГРА ★ PRO ★</text><text x="80" y="102" font-size="38" text-anchor="middle">🚀</text><text x="8" y="150" font-size="6.5" fill="#a8dadc">100+ рівнів · PvP · FREE</text></svg><div class="cov-lbl">Варіант А</div></div>
-    <div class="cov ${st.covSel==='B'?'sel':''}" onclick="pickCov('B')"><svg viewBox="0 0 160 185"><rect width="160" height="185" fill="#122466"/><circle cx="80" cy="76" r="44" fill="#1a3a8f" stroke="#4d7de8" stroke-width="3"/><text x="80" y="92" font-size="42" text-anchor="middle">👨‍🚀</text><rect x="10" y="128" width="140" height="34" rx="7" fill="#FEC830"/><text x="80" y="143" font-size="11" text-anchor="middle" font-weight="800" fill="#0d1b4b">КОСМІЧНА</text><text x="80" y="157" font-size="11" text-anchor="middle" font-weight="800" fill="#0d1b4b">ЕКСПЕДИЦІЯ</text></svg><div class="cov-lbl">Варіант Б</div></div>
-    <div class="cov ${st.covSel==='C'?'sel':''}" onclick="pickCov('C')"><svg viewBox="0 0 160 185"><rect width="160" height="185" fill="#0a0a14"/><text x="80" y="96" font-size="38" text-anchor="middle" opacity=".35">🚀</text><text x="80" y="28" font-size="9" text-anchor="middle" fill="#252540" font-weight="700">КОСМІЧНА ЕКСПЕДИЦІЯ</text></svg><div class="cov-lbl">Варіант В</div></div>`;
-  document.getElementById('covReasons').innerHTML = COV_R.map(r=>`<div class="chk-card ${st.covReasons.includes(r.id)?'chk':''}" onclick="togCovR('${r.id}')"><div class="chkb">${st.covReasons.includes(r.id)?'✓':''}</div>${r.l}</div>`).join('');
+  const defs = [
+    {k:'A', file:'cover-a.png', l:'Варіант А', f:'a'},
+    {k:'B', file:'cover-b.png', l:'Варіант Б', f:'b'},
+    {k:'C', file:'cover-c.png', l:'Варіант В', f:'c'}
+  ];
+  document.getElementById('covGrid').innerHTML = defs.map(c=>`
+    <div class="cov ${st.covSel===c.k?'sel':''}" onclick="pickCov('${c.k}')">
+      <img src="${c.file}" alt="${c.l}" data-fb="0" onerror="covImgFallback(this,'${c.f}')">
+      <div class="cov-lbl">${c.l}</div>
+    </div>`).join('');
+  document.getElementById('covReasons').innerHTML = COV_R.map(r=>`<div class="chk-card ${st.covReasons.includes(r.id)?'chk':''}" onclick="togCovR('${r.id}')"><div class="chkb">${st.covReasons.includes(r.id)?'✓':''}</div><span>${r.l}</span></div>`).join('');
 }
 function pickCov(c){ st.covSel=c; document.getElementById('covReasonWrap').style.display='block'; buildCovers(); syncClient(); }
 function togCovR(id){ const i=st.covReasons.indexOf(id); if(i>-1)st.covReasons.splice(i,1); else st.covReasons.push(id); buildCovers(); syncClient(); }
 function scoreCovers(){
   st.done.vis1=true;
+  if (!st.covSel) { st.sc.vis1 = 0; return; }
   const gCnt = st.covReasons.filter(id=>COV_R.find(x=>x.id===id)?.g).length;
-  const bad = st.covReasons.some(id=>!COV_R.find(x=>x.id===id)?.g);
-  st.sc.vis1 = (st.covSel==='B'&&gCnt>=2&&!bad)?3:(st.covSel==='B')?2:(gCnt>=1?1:0);
+  const bCnt = st.covReasons.filter(id=>!COV_R.find(x=>x.id===id)?.g).length;
+  if (st.covSel === 'B') {
+    if (gCnt >= 2 && bCnt === 0) st.sc.vis1 = 3;
+    else if ((gCnt === 1 && bCnt === 0) || (gCnt >= 1 && bCnt === 1)) st.sc.vis1 = 2;
+    else st.sc.vis1 = 1;
+  } else {
+    if (bCnt >= 2 || gCnt === 0) st.sc.vis1 = 0;
+    else if (gCnt >= 2 && bCnt === 0) st.sc.vis1 = 2;
+    else st.sc.vis1 = 1;
+  }
 }
 
 /* vis2: Ocean design */
@@ -2068,14 +2112,12 @@ function renderFinalMik() {
   }
   document.getElementById('mikAdviceBox').innerHTML = adv;
 
-  // MIK-ONLY reminders: Computer Literacy (for objections) + PC Tech Specs for Web-Demos
+  // MIK-ONLY concise reminder for Web-Demo courses
   const isDemoCourse = ['art','minecraft','roblox'].includes(st.mainKey);
-  document.getElementById('mikTechReminder').innerHTML = `
+  document.getElementById('mikTechReminder').innerHTML = isDemoCourse ? `
     <div class="alert-box tech">
-      <strong>📌 Підказка тільки для МІКа (клієнт цього не бачить):</strong><br>
-      • <b>Комп'ютерна грамотність:</b> прибрана з картки клієнта (щоб не знецінювати бонус за 24 год). Проговоріть її точково, якщо батьки хвилюються за навички ПК.<br>
-      ${isDemoCourse ? '• <b>⚠️ Тех. вимоги та веб-демо:</b> обов\'язково попередьте, що веб-практика — це спрощений прототип, а перед продажем перевірте, чи потягне пристрій реальну програму (і передайте сервісу/клоузеру, що програму ще не встановлено).' : ''}
-    </div>`;
+      <strong>⚠️ Веб-демо:</strong> попередьте, що це спрощений прототип. Перед продажем перевірте, чи потягне ПК реальну програму, та передайте сервісу/клоузеру, що вона ще не встановлена.
+    </div>` : '';
 
   const totalTags = st.tags.err + st.tags.hint + st.tags.focus + st.tags.shy;
   document.getElementById('softToggleRow').classList.toggle('on', st.softOn);
