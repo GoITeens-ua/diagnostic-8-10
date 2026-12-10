@@ -64,14 +64,15 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .ferr.on{display:block}
 
 /* ── STATE 2: PRESENTER VIEW ── */
-.pv-grid{display:grid;grid-template-columns:1.05fr 1.15fr;gap:16px;align-items:start}
+.pv-grid{display:grid;grid-template-columns:0.82fr 1.38fr;gap:16px;align-items:start}
 .pv-left-col{display:flex;flex-direction:column;gap:12px}
+#pvStageBody{zoom:0.9}
 @media(max-width:1020px){.pv-grid{grid-template-columns:1fr}}
 .pv-stage{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
 .pv-stage-hdr{background:#EEF2FF;padding:9px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #C7D2FE;font-size:12px;font-weight:700;color:var(--navy)}
 .live-dot{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-family:'IBM Plex Mono',monospace;font-size:11px}
 .live-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.pv-stage-body{padding:18px 22px;min-height:430px}
+.pv-stage-body{padding:14px 16px;min-height:310px}
 .pv-stage-ftr{padding:11px 16px;border-top:1.5px solid var(--brd);background:var(--surf);display:flex;flex-direction:column;gap:8px}
 .pv-ftr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .next-preview-bar{background:#fff;border:1.5px solid #C7D2FE;border-radius:10px;padding:7px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
@@ -485,21 +486,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="note-sec-lbl" id="noteTagsLbl">⚡ Швидкі відмітки поведінки</div>
           <div class="tag-list" id="noteTags"></div>
         </div>
-
-        <!-- FLEXIBLE PLAYLIST (13 TASKS, CLEARLY EXPLAINED) -->
-        <details class="pl-details" id="playlistDetails">
-          <summary style="flex-direction:column;align-items:flex-start">
-            <div class="pl-hdr-top">
-              <span id="playlistSummary">📋 Керування завданнями (8 з 13)</span>
-              <span style="display:inline-flex;align-items:center;gap:6px">
-                <span class="pl-reserve-badge" id="playlistReserveBadge">+5 у резерві</span>
-                <span style="font-size:11px;color:var(--muted)">відкрити ▾</span>
-              </span>
-            </div>
-            <div class="pl-hdr-sub">Натисніть, щоб додати складніші завдання або прибрати зайві прямо під час уроку (клієнт бачить лише активні).</div>
-          </summary>
-          <div class="pl-list" id="playlistList"></div>
-        </details>
       </div>
 
       <div class="pv-notes">
@@ -528,6 +514,21 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="say-box" id="noteSay"></div>
           <div class="watch-box" id="noteWatch"></div>
         </div>
+
+        <!-- 3. FLEXIBLE PLAYLIST (13 TASKS, CLEARLY EXPLAINED) -->
+        <details class="pl-details" id="playlistDetails">
+          <summary style="flex-direction:column;align-items:flex-start">
+            <div class="pl-hdr-top">
+              <span id="playlistSummary">📋 Керування завданнями (8 з 13)</span>
+              <span style="display:inline-flex;align-items:center;gap:6px">
+                <span class="pl-reserve-badge" id="playlistReserveBadge">+5 у резерві</span>
+                <span style="font-size:11px;color:var(--muted)">відкрити ▾</span>
+              </span>
+            </div>
+            <div class="pl-hdr-sub">Натисніть, щоб додати складніші завдання або прибрати зайві прямо під час уроку (клієнт бачить лише активні).</div>
+          </summary>
+          <div class="pl-list" id="playlistList"></div>
+        </details>
       </div>
     </div>
   </section>
@@ -948,9 +949,9 @@ function getSalesQuestions() {
         <ul>
           <li>Що саме тебе зацікавило?</li>
           <li>Звідки ти ${knew} про нас?</li>
-          <li>Підкажи, цей напрям цікавить тебе як щось серйозне на майбутнє чи поки що як цікаве хобі?</li>
+          <li>Підкажи, ти хочеш знайти для себе цікаве хобі чи вже замислюєшся про майбутню професію?</li>
         </ul>
-        <p><b>До батьків:</b> «${pn}, а як Вам ідея, що ${cn} хоче спробувати себе у новому напрямі та розкрити свої здібності?»</p>
+        <p><b>До батьків:</b> «${pn}, а як Вам ідея, що ${cn} хоче спробувати нові завдання та розкрити свої здібності?»</p>
         <h4>👨‍👩‍👧 Якщо ініціатор — батьки</h4>
         <p><b>Приєднуємося:</b> «Завжди приємно бачити батьків, які підтримують дітей у розвитку сучасних навичок та пошуку власних талантів!»</p>
         <ul>
