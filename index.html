@@ -82,7 +82,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 #pvStageBody .prog-cmd{width:38px;height:38px;font-size:17px}
 #pvStageBody .shape-tbl th{padding:4px 8px;font-size:10.5px}
 #pvStageBody .shape-tbl td{padding:6px 10px;font-size:22px}
-#pvStageBody .cov img{height:155px;aspect-ratio:auto}
+#pvStageBody .cov img{max-height:150px;width:100%;height:auto;object-fit:contain}
+#pvStageBody .cov-lbl{padding:4px;font-size:11px}
+#pvStageBody .style-card img{height:76px}
 #pvStageBody .cc{padding:8px 7px;font-size:12px}
 #pvStageBody .story-card{padding:7px 6px;font-size:11.5px}
 #pvStageBody .story-slot{min-height:54px;font-size:10.5px}
@@ -160,6 +162,29 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .status-pill.cloud{background:#F0F9FF;color:#0369A1;border:1.5px solid #BAE6FD}
 .final-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
+.final-stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--navy);border-radius:var(--rl);padding:11px 16px;margin-bottom:16px;box-shadow:var(--sh)}
+.fs-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fs-step{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--surf);color:var(--muted);border:1.5px solid var(--brd);transition:var(--tr)}
+.fs-step.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fs-step.done{background:var(--okl);color:#3F6212;border-color:#A3E635;cursor:pointer}
+.fs-step.done:hover{filter:brightness(.96)}
+.fs-arr{color:var(--muted);font-weight:700;font-size:12px}
+.fs-pane{display:none;animation:fi .2s ease}
+.fs-pane.active{display:block}
+.wiz-card{max-width:740px;margin:0 auto;background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:20px 22px;box-shadow:var(--sh)}
+.wiz-card h2{font-size:18px;color:var(--navy);margin-bottom:4px}
+.wiz-card .wiz-sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.wiz-ftr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1.5px solid var(--brd)}
+.wiz-step2-bar{max-width:940px;margin:0 auto 12px;background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
+.wiz-step2-preview{max-width:940px;margin:0 auto;background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);padding:18px;box-shadow:var(--sh)}
+.wiz-sec{background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.wiz-sec-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace}
+.wiz-quiet-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--brd)}
+.wiz-quiet-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wiz-profile-spoiler{max-width:740px;margin:12px auto 0;background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);padding:12px 16px;box-shadow:var(--sh)}
+.wiz-profile-spoiler summary{font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.wiz-profile-spoiler summary::-webkit-details-marker{display:none}
+.wiz-profile-spoiler[open] summary{margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid var(--brd)}
 .final-grid{display:grid;grid-template-columns:0.88fr 1.32fr;gap:16px;align-items:start}
 @media(max-width:1060px){.final-grid{grid-template-columns:1fr}}
 .final-left-col{display:flex;flex-direction:column;gap:12px}
@@ -274,12 +299,23 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
 /* Compact covers + 2-column reasons so EVERYTHING fits on 1 screen without scroll */
 .cov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
-.cov{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;transition:var(--tr);background:#0f172a}
-.cov:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,67,164,.16)}
-.cov.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.28)}
+.cov{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:var(--tr);background:#fff}
+.cov:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,67,164,.16);border-color:var(--y)}
+.cov.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.25)}
 .cov.ok{border-color:var(--ok)}
-.cov img{width:100%;aspect-ratio:3/4;max-height:315px;display:block;object-fit:cover;object-position:center top}
-.cov-lbl{position:absolute;bottom:0;left:0;right:0;padding:5px;text-align:center;font-size:12px;font-weight:700;background:rgba(15,23,42,.74);color:#fff;backdrop-filter:blur(3px)}
+.cov img{width:100%;height:auto;max-height:305px;display:block;object-fit:contain;background:#0f172a}
+.cov-lbl{padding:7px 6px;text-align:center;font-size:12.5px;font-weight:700;background:var(--surf);color:var(--navy);border-top:1.5px solid var(--brd)}
+.cov.sel .cov-lbl{background:var(--navy);color:#fff;border-top-color:var(--navy)}
+
+/* Style task (vis3) real image cards */
+.style-card{border:2.5px solid var(--brd);border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;display:flex;flex-direction:column;transition:var(--tr);user-select:none}
+.style-card:hover{border-color:var(--y);transform:translateY(-2px);box-shadow:0 6px 16px rgba(46,67,164,.12)}
+.style-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#F8FAFC}
+.style-card-lbl{padding:7px 6px;text-align:center;font-size:12px;font-weight:700;color:var(--tx);border-top:1.5px solid var(--brd);line-height:1.25;flex:1;display:flex;align-items:center;justify-content:center}
+.style-card.ok{border-color:var(--ok)!important;box-shadow:0 0 0 3px rgba(112,168,40,.22)}
+.style-card.ok .style-card-lbl{background:var(--okl);color:#365314}
+.style-card.bad{border-color:var(--err)!important;opacity:.72}
+.style-card.bad .style-card-lbl{background:#FEE2E2;color:#991B1B}
 .reasons-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .chk-card{border:2px solid var(--brd);border-radius:9px;padding:7px 10px;cursor:pointer;background:#fff;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
 .chk-card.chk{border-color:var(--navy);background:var(--navy);color:#fff}
@@ -565,85 +601,126 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     </div>
   </section>
 
-  <!-- ═══ STATE 3: FINAL SALES CARD + LIVE CLIENT PREVIEW ═══ -->
+  <!-- ═══ STATE 3: FINAL 3-STEP WIZARD ═══ -->
   <section class="state" id="st-final">
-    <div class="final-top-bar">
+    <div class="final-stepper">
+      <div class="fs-steps">
+        <div class="fs-step active" id="fsStep1" onclick="goFinalStep(1)">1. Налаштування</div>
+        <span class="fs-arr">→</span>
+        <div class="fs-step" id="fsStep2" onclick="goFinalStep(2)">2. Показ профілю</div>
+        <span class="fs-arr">→</span>
+        <div class="fs-step" id="fsStep3" onclick="goFinalStep(3)">3. Практика</div>
+      </div>
       <div class="final-top-info">
         <span class="crm-pill" id="crmBadge">Курс: —</span>
         <span class="status-pill wait" id="clientStatusPill">⏳ Клієнт на екрані очікування</span>
         <span class="status-pill cloud" id="sheetStatusPill" style="display:none"></span>
       </div>
-      <div class="final-top-actions">
-        <button class="btn btn-s btn-sm" onclick="backToSlides()">← До слайдів</button>
-        <button class="btn btn-ok" id="btnReveal" onclick="revealToClient()">🚀 Показати результат клієнту</button>
-        <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
-        <button class="btn btn-s btn-sm" onclick="copySmartLink()" title="Скопіювати розумне посилання на профіль">🔗 Посилання</button>
-        <button class="btn btn-o btn-sm" onclick="resetSession()" title="Завершити поточну сесію та почати з новим учнем">✨ Нова діагностика</button>
+    </div>
+
+    <!-- STEP 1: CONFIGURE -->
+    <div class="fs-pane active" id="finalPane1">
+      <div class="wiz-card">
+        <h2>⚙️ Крок 1. Налаштування результату</h2>
+        <p class="wiz-sub">Клієнт зараз бачить екран очікування. Перевірте бали, курс та опції перед формуванням профілю.</p>
+
+        <div class="wiz-sec">
+          <div class="wiz-sec-lbl">📊 Точні % за підсумками завдань (бачить тільки МІК)</div>
+          <div class="mini-metrics" id="mikBars"></div>
+          <div class="mini-totals" id="mikTotals"></div>
+        </div>
+
+        <div class="override-box">
+          <label>🔀 Рекомендований курс (можна змінити вручну)</label>
+          <div class="override-row">
+            <select class="override-sel" id="manualCourseSel" onchange="overrideCourse(this.value)">
+              <option value="scratch">🐱 Scratch (7–8 років)</option>
+              <option value="minecraft">⛏️ Minecraft (8–11 років)</option>
+              <option value="roblox">🕹️ Roblox Kids (8–10 років)</option>
+              <option value="art">🎨 Малювання (Procreate / Sketchbook)</option>
+              <option value="design">✨ Design Junior (10–12 років)</option>
+              <option value="frontend">🌐 Frontend Junior (10–12 років)</option>
+              <option value="ai">🤖 AI Creator (10–15 років)</option>
+            </select>
+            <button class="btn btn-s btn-xs" id="btnResetAuto" style="display:none" onclick="resetAutoCourse()" title="Повернути авто-рекомендацію">↺ Авто</button>
+          </div>
+        </div>
+
+        <div id="mikAdviceBox"></div>
+
+        <div id="artDeviceBox" class="art-box" style="margin-bottom:10px">
+          <div class="art-box-title">🎨 Обов'язково уточніть планшет перед показом *</div>
+          <div class="art-script">
+            🗣️ <strong>Скажіть клієнту:</strong> «Поки система формує результати, уточню технічний момент: якщо вдома є планшет — це iPad чи Android? Це допоможе точніше налаштувати рекомендацію під ваш пристрій».
+          </div>
+          <div class="chips">
+            <div class="art-chip" id="art-ipad" onclick="setArtDevice('ipad')">🍎 iPad → Procreate</div>
+            <div class="art-chip" id="art-android" onclick="setArtDevice('android')">🤖 Android → Sketchbook</div>
+          </div>
+          <div class="ferr" id="errArtDevice">⚠️ Спочатку оберіть планшет (iPad або Android), щоб сформувати профіль!</div>
+        </div>
+
+        <div class="toggle-row" id="softToggleRow" onclick="toggleSoftSkills()">
+          <div>
+            <div style="font-weight:700;font-size:13px;color:#4C1D95">✨ Додати «Курс життєвих навичок»</div>
+            <div style="font-size:11.5px;color:var(--muted)" id="softToggleSub">Відмічено тегів за сесію: 0</div>
+          </div>
+          <div class="chk-box" id="softChk"></div>
+        </div>
+
+        <div class="wiz-ftr">
+          <button class="btn btn-s btn-sm" onclick="backToSlides()">← До слайдів</button>
+          <button class="btn btn-navy" onclick="goFinalStep(2)">Сформувати профіль →</button>
+        </div>
       </div>
     </div>
 
-    <div class="final-grid">
-      <div class="final-left-col">
-        <div class="panel">
-          <h3>📊 Точні % (бачить ТІЛЬКИ МІК)</h3>
-          <div class="mini-metrics" id="mikBars"></div>
-          <div class="mini-totals" id="mikTotals"></div>
-
-          <div id="artDeviceBox" class="art-box">
-            <div class="art-box-title">🎨 Обов'язково уточніть планшет перед показом *</div>
-            <div class="art-script">
-              🗣️ <strong>Скажіть клієнту:</strong> «Поки система формує результати, уточню технічний момент: якщо вдома є планшет — це iPad чи Android? Це допоможе точніше налаштувати рекомендацію під ваш пристрій».
-            </div>
-            <div class="chips">
-              <div class="art-chip" id="art-ipad" onclick="setArtDevice('ipad')">🍎 iPad → Procreate</div>
-              <div class="art-chip" id="art-android" onclick="setArtDevice('android')">🤖 Android → Sketchbook</div>
-            </div>
-            <div class="ferr" id="errArtDevice">⚠️ Спочатку оберіть планшет (iPad або Android), щоб показати результат клієнту!</div>
-          </div>
+    <!-- STEP 2: PREVIEW & REVEAL TO CLIENT -->
+    <div class="fs-pane" id="finalPane2">
+      <div class="wiz-step2-bar">
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14.5px">👁️ Крок 2. Перевірте профіль перед показом клієнту</div>
+          <div style="font-size:12px;color:var(--muted)">Саме цей екран побачить учень та батьки після натискання зеленої кнопки.</div>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-s btn-sm" onclick="goFinalStep(1)">← Змінити налаштування</button>
+          <button class="btn btn-ok" id="btnReveal" onclick="revealToClient()">🚀 Показати результат клієнту</button>
+        </div>
+      </div>
+      <div class="wiz-step2-preview" id="mikClientPreview"></div>
+    </div>
 
-        <div class="panel">
-          <h3>🎯 Картка продажу та рекомендації</h3>
+    <!-- STEP 3: PRACTICE & FINISH -->
+    <div class="fs-pane" id="finalPane3">
+      <div class="wiz-card">
+        <h2>🚀 Крок 3. Практика та завершення</h2>
+        <p class="wiz-sub">Результат уже на екрані клієнта та збережено в Google Таблицю. Переходьте до практики, а після неї — до презентації.</p>
 
-          <!-- MANUAL COURSE OVERRIDE -->
-          <div class="override-box">
-            <label>🔀 Рекомендований курс (можна змінити вручну)</label>
-            <div class="override-row">
-              <select class="override-sel" id="manualCourseSel" onchange="overrideCourse(this.value)">
-                <option value="scratch">🐱 Scratch (7–8 років)</option>
-                <option value="minecraft">⛏️ Minecraft (8–11 років)</option>
-                <option value="roblox">🕹️ Roblox Kids (8–10 років)</option>
-                <option value="art">🎨 Малювання (Procreate / Sketchbook)</option>
-                <option value="design">✨ Design Junior (10–12 років)</option>
-                <option value="frontend">🌐 Frontend Junior (10–12 років)</option>
-                <option value="ai">🤖 AI Creator (10–15 років)</option>
-              </select>
-              <button class="btn btn-s btn-xs" id="btnResetAuto" style="display:none" onclick="resetAutoCourse()" title="Повернути авто-рекомендацію">↺ Авто</button>
-            </div>
-          </div>
-
-          <div id="mikAdviceBox"></div>
-          <div id="mikTechReminder"></div>
-
-          <div class="toggle-row" id="softToggleRow" onclick="toggleSoftSkills()">
-            <div>
-              <div style="font-weight:700;font-size:13px;color:#4C1D95">✨ Додати «Курс життєвих навичок»</div>
-              <div style="font-size:11.5px;color:var(--muted)" id="softToggleSub">Відмічено тегів за сесію: 0</div>
-            </div>
-            <div class="chk-box" id="softChk"></div>
-          </div>
-
+        <div class="wiz-sec">
+          <div class="wiz-sec-lbl">🎮 1. Практична частина</div>
           <div id="practiceActionBox"></div>
+          <div id="mikTechReminder" style="margin-top:10px"></div>
+        </div>
+
+        <div class="wiz-sec">
+          <div class="wiz-sec-lbl">📊 2. Після практики — презентація курсу</div>
+          <div id="presentationActionBox"></div>
+        </div>
+
+        <div class="wiz-quiet-bar">
+          <div class="wiz-quiet-left">
+            <button class="btn btn-s btn-xs" onclick="goFinalStep(1)">⚙️ Змінити курс / налаштування</button>
+            <button class="btn btn-s btn-xs" onclick="savePDF()">📄 Зберегти PDF профілю</button>
+            <button class="btn btn-s btn-xs" onclick="copySmartLink()">🔗 Посилання на профіль</button>
+          </div>
+          <button class="btn btn-o btn-sm" onclick="resetSession()">✨ Нова діагностика</button>
         </div>
       </div>
 
-      <div class="preview-panel">
-        <div class="preview-panel-hdr">
-          <span>👁️ ПОПЕРЕДНІЙ ПЕРЕГЛЯД: Який профіль побачить клієнт</span>
-          <span style="font-size:11px;color:var(--muted)">Оновлюється миттєво</span>
-        </div>
-        <div class="preview-panel-body" id="mikClientPreview"></div>
-      </div>
+      <details class="wiz-profile-spoiler">
+        <summary><span>👁️ Переглянути профіль клієнта (щоб підглянути текст висновку)</span><span style="font-size:11.5px;color:var(--muted)">розгорнути ▾</span></summary>
+        <div id="mikClientPreviewStep3"></div>
+      </details>
     </div>
   </section>
 
@@ -702,7 +779,7 @@ const TASK_CATALOG = [
   { id:'vis2', cat:'vis',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Оформлення океану 🌊',         say:'«Уяви, що ти створюєш спокійну та дружню гру про дослідження океану. Яке оформлення підходить найкраще і чому?»', watch:'Відчуття настрою, кольорової палітри та відповідності темі.' },
   { id:'alg3', cat:'algo', diff:'med',  diffLbl:'середнє', defaultOn:true,  title:'Помилка в командах 🛠️',        say:'«У програмі робота є одна помилка — через неї він іде не туди. Натиснемо "Перевірити маршрут", знайдемо помилкову стрілку і замінимо її!»', watch:'Тест на готовність до Roblox/Frontend: вміння знайти й виправити баг.' },
   { id:'sp3',  cat:'spat', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Вежа зверху 🏗️',              say:'«Подивись на конструкцію з кубиків збоку. Який вигляд вона матиме, якщо подивитися на неї рівно зверху?»', watch:'Просторове уявлення 3D-об’єктів (важливо для Minecraft/Roblox).' },
-  { id:'vis3', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Зайва деталь у лісі 🔍',       say:'«Художник малює затишний чарівний ліс. Але одна деталь тут точно не пасує до стилю. Знайди зайву!»', watch:'Швидке відчуття стилю та доречності деталей.' },
+  { id:'vis3', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Загадка чарівного лісу 🔍',    say:'«Поглянь на екран! Художники створювали гру про чарівний казковий ліс і намалювали п\'ять предметів. Усі ці речі чудово підходять для лісу, але один із художників помилився і намалював свій предмет зовсім в іншому художньому стилі, ніби з іншої гри! Який із цих предметів відрізняється за стилем? Чому ти так вважаєш?»', watch:'<b>Правильна відповідь:</b> Скриня зі скарбами (реалістична 3D-графіка, а решта 4 — стилізована мультяшна 3D-графіка).<ul style="margin:5px 0 6px 16px"><li><b>Якщо дитина мовчить:</b> «Подивись, які перші чотири — м\'які, мультяшні, кругленькі. А який предмет виглядає не мультяшним, а справжнім, реалістичним?»</li><li><b>На що звертати увагу:</b> чи помічає дитина різницю стилістики 3D та аргументує вибір візуальними ознаками, а не функцією предмета.</li><li><b>Для батьків:</b> якщо вгадала одразу й пояснила — сильний фундамент для Design Junior або Малювання.</li></ul>' },
   { id:'alg4', cat:'algo', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Робот за правилом 🚦',         say:'«Робот знає правило: зелена клітинка — крок, червона — стрибок. Яка послідовність команд проведе його по цій доріжці?»', watch:'Перевіряє розуміння умов (якщо / то) в алгоритміці.' },
   { id:'cr1',  cat:'cre',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Перебратися через прірву 🌋',  say:'«Герою треба перебратися через прірву. Обери рівно 3 способи, які справді спрацюють!»', watch:'Гнучкість мислення та вміння відкидати неробочі ідеї.' },
   { id:'cr2',  cat:'cre',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Безлюдний острів 🏝️',         say:'«Ти опинився на безлюдному острові з рюкзаком. Обери рівно 3 предмети, які найбільше допоможуть вижити та подати сигнал.»', watch:'Логіка вибору, системність та пріоритетність.' },
@@ -726,6 +803,7 @@ const st = {
   curSlideId: 'intro', // 'intro' | taskId | 'interest' | 'final'
   salesQIdx: 0, // 0..7 independent queue
   revealed: false,
+  finalStep: 1,
   mood: null,
   tags: { err: 0, hint: 0, focus: 0, shy: 0 },
   slideTags: {},
@@ -1505,8 +1583,8 @@ function renderSlide() {
     buildTower();
   } else if (id === 'vis3') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Відчуття стилю</div>
-      <h2 class="t-h2">Знайди деталь, що не пасує до стилю 🔍</h2>
-      <p class="t-p">Художник малює <strong>чарівний казковий ліс</strong>. Один елемент вибивається з настрою. Який?</p>
+      <h2 class="t-h2">Загадка чарівного лісу 🔍</h2>
+      <p class="t-p">Усі 5 предметів підходять для чарівного лісу, але один намальований <strong>зовсім в іншому художньому стилі</strong>, ніби з іншої гри. Який?</p>
       <div class="cg c5" id="styleGrid"></div><div class="fb" id="fb-cur"></div>`;
     buildStyle();
   } else if (id === 'alg4') {
@@ -1623,6 +1701,7 @@ function nextSlide() {
     if (!st.interest) { showFB('warn', 'Оберіть один варіант інтересу.'); return; }
     st.curSlideId = 'final';
     st.revealed = false;
+    st.finalStep = 1;
     st.manualOverride = false;
     calcResults();
     renderFinalMik();
@@ -1908,24 +1987,30 @@ async function runBugAnim(){
   st.bugRunning=false;
 }
 
-/* vis3: Style mismatch */
+/* vis3: Style mismatch (5 real 3D images: 4 stylized cartoon vs 1 realistic chest) */
 const STYLE_IT=[
-  {id:'h',em:'🏚️',l:'Будиночок на дереві',w:false},{id:'m',em:'🍄',l:'Сяючий гриб',w:false},
-  {id:'c',em:'💎',l:'Кристалічний ліхтар',w:false},{id:'b',em:'🌉',l:'Місток',w:false},
-  {id:'d',em:'🤖',l:'Металевий дрон',w:true}
+  {id:'h', file:'Будиночок на дереві.jpeg', l:'Будиночок на дереві', w:false},
+  {id:'m', file:'Чарівний гриб.jpeg',       l:'Чарівний гриб',       w:false},
+  {id:'c', file:'Чарівний ліхтар.jpeg',     l:'Чарівний ліхтар',     w:false},
+  {id:'b', file:"Дерев'яний місток.jpeg",   l:"Дерев'яний місток",   w:false},
+  {id:'d', file:'Скриня зі скарбами.jpeg',  l:'Скриня зі скарбами',  w:true}
 ];
 function buildStyle(){
-  document.getElementById('styleGrid').innerHTML = STYLE_IT.map((x,i)=>`<div class="cc ${st.done.vis3&&x.w?'ok':''}" id="sty-${i}" onclick="pickStyle(${i})"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
+  document.getElementById('styleGrid').innerHTML = STYLE_IT.map((x,i)=>`
+    <div class="style-card ${st.done.vis3&&x.w?'ok':''}" id="sty-${i}" onclick="pickStyle(${i})">
+      <img src="${encodeURI(x.file)}" alt="${x.l}">
+      <div class="style-card-lbl">${x.l}</div>
+    </div>`).join('');
 }
 function pickStyle(i){
   if(st.done.vis3) return;
   st.att.vis3=(st.att.vis3||0)+1;
   if(STYLE_IT[i].w){
     st.done.vis3=true; st.sc.vis3 = score3(st.att.vis3); buildStyle(); renderPlaylist();
-    showFB('ok','✅ Точно! Металевий дрон — це технологічний стиль, він не пасує до казкового лісу.');
+    showFB('ok', `✅ Супер! Ти справжній дизайнер-детектив! 🕵️‍♂️ Ти одразу ${gForm('помітив','помітила')}, що скриня намальована в реалістичному 3D-стилі, а інші чотири предмети — затишна казкова мультяшна 3D-графіка!`);
   } else {
     document.getElementById('sty-'+i).classList.add('bad');
-    showFB('warn','🤔 Цей елемент пасує до казкового лісу. Шукай щось технологічне!');
+    showFB('warn', `🤔 Цікава думка! «${STYLE_IT[i].l}» справді пасує до лісу, але зверни увагу на те, ЯК намальовані предмети: чотири з них кругленькі й мультяшні, а один — реалістичний, ніби з кіно. Спробуй знайти його!`);
   }
 }
 
@@ -2157,12 +2242,36 @@ function calcResults() {
 /* ═══════════════════════════════════════════════════════════
    FINAL MIK VIEW + MANUAL OVERRIDE + CLIENT PREVIEW
 ═══════════════════════════════════════════════════════════ */
+function goFinalStep(step) {
+  if (step >= 2 && !checkArtDeviceSelected()) return;
+  if (step === 3 && !st.revealed) {
+    revealToClient();
+    return;
+  }
+  st.finalStep = step;
+  renderFinalMik();
+}
+
 function renderFinalMik() {
+  if (!st.finalStep) st.finalStep = st.revealed ? 3 : 1;
+
+  // Stepper pills & panes
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('fsStep' + i);
+    const pane = document.getElementById('finalPane' + i);
+    if (el) {
+      el.className = 'fs-step' + (st.finalStep === i ? ' active' : (i < st.finalStep || (i === 3 && st.revealed)) ? ' done' : '');
+    }
+    if (pane) pane.classList.toggle('active', st.finalStep === i);
+  }
+
   document.getElementById('crmBadge').textContent = 'Курс: ' + getCourseTitle(st.mainKey, true);
   const sp = document.getElementById('clientStatusPill');
   sp.className = 'status-pill ' + (st.revealed ? 'shown' : 'wait');
   sp.textContent = st.revealed ? '✅ Результат відкрито клієнту' : '⏳ Клієнт на екрані очікування';
-  document.getElementById('btnReveal').textContent = st.revealed ? '🔄 Оновити екран клієнта' : '🚀 Показати результат клієнту';
+
+  const btnRev = document.getElementById('btnReveal');
+  if (btnRev) btnRev.textContent = st.revealed ? '🔄 Оновити екран клієнта і далі →' : '🚀 Показати результат клієнту';
 
   document.getElementById('manualCourseSel').value = st.mainKey;
   document.getElementById('btnResetAuto').style.display = st.manualOverride ? 'inline-flex' : 'none';
@@ -2198,18 +2307,19 @@ function renderFinalMik() {
     adv = `<div class="alert-box warn"><strong>⚠️ М'який старт:</strong> ${st.name} хоче <b>Minecraft</b>, але IT-готовність на старті низька (${st.pct.it}%). Робимо акцент на творчому будівництві.</div>`;
   } else if (st.conflictType === 'shift_mc' || st.conflictType === 'shift_scratch') {
     const target = getCourseTitle(st.mainKey, false);
-    adv = `<div class="alert-box warn"><strong>⚠️ М'який перехід на ${target}:</strong> IT-готовність зараз ${st.pct.it}%. За бажанням клієнта можете перемкнути курс вище вручну і перевірити комп'ютерну грамотність на практиці.</div>`;
+    adv = `<div class="alert-box warn"><strong>⚠️ М'який перехід на ${target}:</strong> IT-готовність зараз ${st.pct.it}%. За бажанням клієнта можете перемкнути курс вище вручну.</div>`;
   } else {
     adv = `<div class="alert-box ok"><strong>✅ Гармонійний вибір: ${getCourseTitle(st.mainKey, false)}</strong><br>
       Інтерес ${declineFirstName(st.name)} та результати діагностики чудово збігаються.</div>`;
   }
   document.getElementById('mikAdviceBox').innerHTML = adv;
 
-  // MIK-ONLY concise reminder for Web-Demo courses
+  // Full web-demo remark on Step 3 (only for Art / Minecraft / Roblox)
   const isDemoCourse = ['art','minecraft','roblox'].includes(st.mainKey);
   document.getElementById('mikTechReminder').innerHTML = isDemoCourse ? `
-    <div class="alert-box tech">
-      <strong>⚠️ Веб-демо:</strong> попередьте, що це спрощений прототип. Перед продажем перевірте, чи потягне ПК реальну програму, та передайте сервісу/клоузеру, що вона ще не встановлена.
+    <div class="alert-box tech" style="margin-bottom:0">
+      <strong>⚠️ Обов'язково проговоріть батькам (веб-демо):</strong><br>
+      Веб-практика — це спрощений прототип спеціально для пробного уроку (щоб не витрачати час на встановлення). Реальна програма на курсі має більше функцій і може бути складнішою. Перед продажем обов'язково перевірте, чи потягне пристрій реальну програму, та передайте сервісу/клоузеру, що вона ще не встановлена.
     </div>` : '';
 
   const totalTags = st.tags.err + st.tags.hint + st.tags.focus + st.tags.shy;
@@ -2218,7 +2328,13 @@ function renderFinalMik() {
   document.getElementById('softToggleSub').textContent = `Відмічено тегів за сесію: ${totalTags} ${totalTags>=2?'(увімкнено автоматично)':'(можна увімкнути вручну)'}`;
 
   renderPracticeLauncher();
-  document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML(true);
+
+  const profileHtml = buildClientProfileHTML(true);
+  const p2 = document.getElementById('mikClientPreview');
+  const p3 = document.getElementById('mikClientPreviewStep3');
+  if (p2) p2.innerHTML = profileHtml;
+  if (p3) p3.innerHTML = profileHtml;
+
   saveSession();
 }
 
@@ -2249,6 +2365,7 @@ function toggleSoftSkills() {
 function revealToClient() {
   if (!checkArtDeviceSelected()) return;
   st.revealed = true;
+  st.finalStep = 3;
   renderFinalMik();
   syncClient();
   syncToSheet();
@@ -2266,6 +2383,7 @@ const PRACTICE_MAP = {
 
 function renderPracticeLauncher() {
   const box = document.getElementById('practiceActionBox');
+  const presBox = document.getElementById('presentationActionBox');
   if (!box) return;
   const cur = PRACTICE_MAP[st.mainKey] || PRACTICE_MAP.minecraft;
   const note = cur.isWebDemo
@@ -2280,20 +2398,23 @@ function renderPracticeLauncher() {
     </button>`;
   }).join('');
 
-  const presTitle = getCourseTitle(st.mainKey, true);
-  const softPresBtn = st.softOn
-    ? `<button class="btn btn-s btn-sm" style="width:100%;margin-top:6px;border-color:#C4B5FD;color:#4C1D95" onclick="window.open(PRESENTATION_MAP.letme,'_blank','noopener')">✨ Презентація: LetMe Teens (7–10) →</button>`
-    : '';
-  const presBtn = `<button class="btn btn-o btn-sm" style="width:100%;margin-top:8px" onclick="openPresentation()">📊 Презентація: ${presTitle} →</button>${softPresBtn}`;
-
   box.innerHTML = `
-    <button class="btn btn-navy" style="width:100%" onclick="openDemoPractice('${st.mainKey}')">${cur.label}</button>
+    <button class="btn btn-navy" style="width:100%;padding:11px 16px;font-size:14.5px" onclick="openDemoPractice('${st.mainKey}')">${cur.label}</button>
     ${note}
-    ${presBtn}
     <details class="prac-more">
       <summary><span>🔀 Обрати іншу практику (усі 7 курсів)</span><span>▾</span></summary>
       <div class="prac-grid">${gridHtml}</div>
     </details>`;
+
+  if (presBox) {
+    const presTitle = getCourseTitle(st.mainKey, true);
+    const softPresBtn = st.softOn
+      ? `<button class="btn btn-s btn-sm" style="width:100%;margin-top:8px;border-color:#C4B5FD;color:#4C1D95" onclick="window.open(PRESENTATION_MAP.letme,'_blank','noopener')">✨ Відкрити презентацію: LetMe Teens (7–10) →</button>`
+      : '';
+    presBox.innerHTML = `
+      <button class="btn btn-o" style="width:100%" onclick="openPresentation()">📊 Відкрити презентацію курсу: ${presTitle} →</button>
+      ${softPresBtn}`;
+  }
 }
 
 function openDemoPractice(courseKey) {
