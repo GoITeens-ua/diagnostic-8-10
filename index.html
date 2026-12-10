@@ -364,6 +364,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
 .archive-bar{max-width:940px;margin:0 auto 14px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
 
+.restore-banner{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#EFF6FF;border:2px solid #3B82F6;color:#1E3A8A;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600;box-shadow:var(--sh)}
+.restore-banner.on{display:flex}
+.restore-banner-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .wait-screen{text-align:center;padding:56px 24px}
 .spinner{width:46px;height:46px;border:4px solid var(--yl);border-top-color:var(--navy);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -389,11 +392,20 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
   </div>
   <div class="tb-right" id="topbarActions">
     <button class="btn btn-o btn-sm" id="btnOpenWin" style="display:none" onclick="openClientWindow()">🖥️ Вікно клієнта</button>
-    <button class="btn btn-s btn-sm" onclick="if(confirm('Почати нову діагностику?'))location.href=location.origin+location.pathname">↺ Спочатку</button>
+    <button class="btn btn-s btn-sm" onclick="resetSession()">↺ Спочатку</button>
   </div>
 </div>
 
 <div class="shell">
+
+  <!-- ═══ SESSION RESTORE BANNER ═══ -->
+  <div class="restore-banner no-print" id="restoreBanner">
+    <span id="restoreBannerText">🔄 Сесію відновлено. Натисніть «🖥️ Вікно клієнта», щоб знову відкрити екран для учня.</span>
+    <div class="restore-banner-actions">
+      <button class="btn btn-navy btn-xs" onclick="openClientWindow()">🖥️ Відкрити вікно клієнта</button>
+      <button class="btn btn-s btn-xs" onclick="hideRestoreBanner()">✕</button>
+    </div>
+  </div>
 
   <!-- ═══ STATE 0: ARCHIVE SMART-LINK VIEWER (?pdf=...) ═══ -->
   <section class="state" id="st-archive">
@@ -566,6 +578,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
         <button class="btn btn-ok" id="btnReveal" onclick="revealToClient()">🚀 Показати результат клієнту</button>
         <button class="btn btn-p" onclick="savePDF()">📄 Зберегти PDF</button>
         <button class="btn btn-s btn-sm" onclick="copySmartLink()" title="Скопіювати розумне посилання на профіль">🔗 Посилання</button>
+        <button class="btn btn-o btn-sm" onclick="resetSession()" title="Завершити поточну сесію та почати з новим учнем">✨ Нова діагностика</button>
       </div>
     </div>
 
@@ -699,7 +712,12 @@ const TASK_CATALOG = [
 /* ═══════════════════════════════════════════════════════════
    STATE
 ═══════════════════════════════════════════════════════════ */
+const SESSION_STORAGE_KEY = 'goiteens_diag_8_10_session_v1';
+const SESSION_TTL_MS = 4 * 60 * 60 * 1000; // 4 години
+
 const st = {
+  started: false,
+  isArchiveMode: false,
   sessionId: 'S_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
   mik: '', parentName: '',
   name: '', surname: '', age: null, gender: null, device: 'pc',
@@ -734,6 +752,72 @@ const st = {
   conflictType: 'ok'
 };
 TASK_CATALOG.forEach(t => { st.enabledTasks[t.id] = t.defaultOn; });
+
+function saveSession() {
+  if (!st.started || st.isArchiveMode) return;
+  try {
+    const snap = { ...st, run4: false, run5: false, bugRunning: false, _savedAt: Date.now() };
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(snap));
+  } catch (e) {}
+}
+
+function clearSavedSession() {
+  try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+}
+
+function resetSession() {
+  if (st.started && !confirm('Почати нову діагностику? Поточну сесію буде очищено.')) return;
+  clearSavedSession();
+  try { if (clientWin && !clientWin.closed) clientWin.close(); } catch (e) {}
+  location.href = location.origin + location.pathname;
+}
+
+function hideRestoreBanner() {
+  const b = document.getElementById('restoreBanner');
+  if (b) b.classList.remove('on');
+}
+
+function restoreSessionIfValid() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.started || !saved._savedAt || (Date.now() - saved._savedAt > SESSION_TTL_MS)) {
+      clearSavedSession();
+      return false;
+    }
+    const { _savedAt, ...fields } = saved;
+    Object.assign(st, fields);
+    st.isArchiveMode = false;
+    st.run4 = false;
+    st.run5 = false;
+    st.bugRunning = false;
+
+    const devLbl = st.device === 'pc' ? 'ПК' : st.device === 'buy' ? 'Готові купити' : 'Тільки планшет';
+    const pill = document.getElementById('clientPill');
+    pill.textContent = `${st.name} ${st.surname} · ${st.age} р. · ${devLbl}`;
+    pill.classList.add('on');
+    document.getElementById('btnOpenWin').style.display = 'inline-flex';
+
+    if (st.curSlideId === 'final') {
+      calcResults();
+      renderFinalMik();
+      showState('st-final');
+    } else {
+      showState('st-pv');
+      renderSlide();
+    }
+
+    const banner = document.getElementById('restoreBanner');
+    const bTxt = document.getElementById('restoreBannerText');
+    if (bTxt) bTxt.textContent = `🔄 Сесію відновлено (${st.name} ${st.surname}). Натисніть «🖥️ Вікно клієнта», щоб знову відкрити екран для учня.`;
+    if (banner) banner.classList.add('on');
+    return true;
+  } catch (e) {
+    clearSavedSession();
+    return false;
+  }
+}
 
 let clientWin = null;
 
@@ -1073,6 +1157,7 @@ function renderSalesQuestion() {
 function stepSalesQ(d) {
   st.salesQIdx = Math.max(0, Math.min(7, st.salesQIdx + d));
   renderSalesQuestion();
+  saveSession();
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1126,10 +1211,12 @@ function startSession(openWin) {
   pill.classList.add('on');
   document.getElementById('btnOpenWin').style.display = 'inline-flex';
 
+  st.started = true;
   showState('st-pv');
   st.curSlideId = 'intro';
   st.salesQIdx = 0;
   renderSlide();
+  saveSession();
   if (openWin) openClientWindow();
 }
 
@@ -1177,6 +1264,7 @@ function openClientWindow() {
       <div class="c-main"><div class="c-card"><div id="cRoot"></div></div></div>
       </body></html>`);
     clientWin.document.close();
+    hideRestoreBanner();
     syncClient();
   } catch (e) {
     alert('Браузер заблокував спливаюче вікно клієнта. Дозвольте спливаючі вікна для цього сайту і натисніть «🖥️ Вікно клієнта» ще раз.');
@@ -1205,6 +1293,7 @@ function syncClient() {
     if (r) r.innerHTML = html;
     if (p) p.style.width = pct + '%';
   }
+  saveSession();
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1260,6 +1349,7 @@ function toggleTaskInPlaylist(id) {
   st.enabledTasks[id] = !st.enabledTasks[id];
   renderPlaylist();
   updateSlideCounter();
+  saveSession();
 }
 
 function skipUpcomingTask() {
@@ -1270,6 +1360,7 @@ function skipUpcomingTask() {
     st.enabledTasks[nextId] = false;
     renderPlaylist();
     updateSlideCounter();
+    saveSession();
   }
 }
 
@@ -1494,12 +1585,14 @@ function setMood(m) {
     st.mood = m;
   }
   renderNotesTags(true);
+  saveSession();
 }
 function toggleTag(k) {
   const key = `${st.curSlideId}_${k}`;
   if (st.slideTags[key]) { st.slideTags[key] = false; st.tags[k] = Math.max(0, st.tags[k] - 1); }
   else { st.slideTags[key] = true; st.tags[k]++; }
   renderNotesTags(false);
+  saveSession();
 }
 
 function autoScoreBeforeLeave() {
@@ -2126,6 +2219,7 @@ function renderFinalMik() {
 
   renderPracticeLauncher();
   document.getElementById('mikClientPreview').innerHTML = buildClientProfileHTML(true);
+  saveSession();
 }
 
 function overrideCourse(val) {
@@ -2336,6 +2430,7 @@ function savePDF() {
   const pdfParam = params.get('pdf');
   if (pdfParam) {
     try {
+      st.isArchiveMode = true;
       const d = decodePdfState(pdfParam);
       st.name = d.n || '';
       st.surname = d.s || '';
@@ -2363,6 +2458,7 @@ function savePDF() {
     const savedMik = localStorage.getItem('goiteens_mik_name');
     if (savedMik) document.getElementById('inMik').value = savedMik;
   } catch (e) {}
+  restoreSessionIfValid();
 })();
 </script>
 </body>
