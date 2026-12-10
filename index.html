@@ -64,7 +64,8 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .ferr.on{display:block}
 
 /* ── STATE 2: PRESENTER VIEW ── */
-.pv-grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px;align-items:start}
+.pv-grid{display:grid;grid-template-columns:1.05fr 1.15fr;gap:16px;align-items:start}
+.pv-left-col{display:flex;flex-direction:column;gap:12px}
 @media(max-width:1020px){.pv-grid{grid-template-columns:1fr}}
 .pv-stage{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
 .pv-stage-hdr{background:#EEF2FF;padding:9px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #C7D2FE;font-size:12px;font-weight:700;color:var(--navy)}
@@ -108,6 +109,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .pl-details{background:#fff;border:2px solid var(--brd);border-radius:var(--rl);padding:11px 14px;box-shadow:var(--sh)}
 .pl-details summary{font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;list-style:none}
 .pl-details summary::-webkit-details-marker{display:none}
+.pl-hdr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.pl-reserve-badge{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:700;background:#EEF2FF;color:var(--navy);border:1px solid #C7D2FE;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.pl-hdr-sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:4px;line-height:1.35}
 .pl-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;padding-right:3px}
 .pl-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1.5px solid var(--brd);border-radius:8px;font-size:12px;background:#fff;cursor:pointer;transition:var(--tr)}
 .pl-item:hover{border-color:var(--navy)}
@@ -290,11 +294,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .story-slot{min-height:66px;border:2px dashed var(--brd);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surf);font-size:11.5px;color:var(--muted);cursor:pointer;text-align:center;padding:5px;line-height:1.25}
 .story-slot.filled{border-style:solid;border-color:var(--navy);background:#fff;color:var(--tx);font-weight:600}
 
-/* ── SPLIT TEST PREVIEW ── */
-.split-wrap{margin-top:16px;border:2px dashed #94A3B8;border-radius:var(--rl);background:#fff;overflow:hidden;display:none}
-.split-wrap.on{display:block}
-.split-hdr{background:#1E293B;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.split-body{padding:18px;background:#fff}
+
 
 /* ── COMPACT SYMMETRICAL CLIENT PROFILE & PDF ── */
 .cp-wrap{max-width:940px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
@@ -368,7 +368,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     <div class="client-pill" id="clientPill"></div>
   </div>
   <div class="tb-right" id="topbarActions">
-    <button class="btn btn-s btn-sm" id="btnSplit" style="display:none" onclick="toggleSplit()">👁️ Екран клієнта поруч</button>
     <button class="btn btn-o btn-sm" id="btnOpenWin" style="display:none" onclick="openClientWindow()">🖥️ Вікно клієнта</button>
     <button class="btn btn-s btn-sm" onclick="if(confirm('Почати нову діагностику?'))location.href=location.origin+location.pathname">↺ Спочатку</button>
   </div>
@@ -458,26 +457,49 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
     </div>
   </section>
 
-  <!-- ═══ STATE 2: PRESENTER VIEW ── -->
+  <!-- ═══ STATE 2: PRESENTER VIEW ═══ -->
   <section class="state" id="st-pv">
     <div class="pv-grid">
-      <div class="pv-stage">
-        <div class="pv-stage-hdr">
-          <span>📺 ЩО ЗАРАЗ БАЧИТЬ УЧЕНЬ (натискайте тут зі слів)</span>
-          <span class="live-dot">LIVE</span>
-        </div>
-        <div class="pv-stage-body" id="pvStageBody"></div>
-        <div class="pv-stage-ftr">
-          <div class="next-preview-bar" id="nextPreviewBar">
-            <div class="next-preview-txt" id="nextPreviewTxt"></div>
-            <button class="btn btn-warn btn-xs" id="btnSkipNext" onclick="skipUpcomingTask()">Пропустити ⏭️</button>
+      <div class="pv-left-col">
+        <div class="pv-stage">
+          <div class="pv-stage-hdr">
+            <span>📺 ЩО ЗАРАЗ БАЧИТЬ УЧЕНЬ (натискайте тут зі слів)</span>
+            <span class="live-dot">LIVE</span>
           </div>
-          <div class="pv-ftr-row">
-            <button class="btn btn-s btn-sm" id="btnPrev" onclick="prevSlide()">← Назад</button>
-            <span class="slide-counter" id="slideCounter">Слайд 1</span>
-            <button class="btn btn-navy btn-sm" id="btnNext" onclick="nextSlide()">Далі →</button>
+          <div class="pv-stage-body" id="pvStageBody"></div>
+          <div class="pv-stage-ftr">
+            <div class="next-preview-bar" id="nextPreviewBar">
+              <div class="next-preview-txt" id="nextPreviewTxt"></div>
+              <button class="btn btn-warn btn-xs" id="btnSkipNext" onclick="skipUpcomingTask()">Пропустити ⏭️</button>
+            </div>
+            <div class="pv-ftr-row">
+              <button class="btn btn-s btn-sm" id="btnPrev" onclick="prevSlide()">← Назад</button>
+              <span class="slide-counter" id="slideCounter">Слайд 1</span>
+              <button class="btn btn-navy btn-sm" id="btnNext" onclick="nextSlide()">Далі →</button>
+            </div>
           </div>
         </div>
+
+        <!-- BEHAVIOR TAGS (ALWAYS VISIBLE UNDER STAGE) -->
+        <div class="note-card">
+          <div class="note-sec-lbl" id="noteTagsLbl">⚡ Швидкі відмітки поведінки</div>
+          <div class="tag-list" id="noteTags"></div>
+        </div>
+
+        <!-- FLEXIBLE PLAYLIST (13 TASKS, CLEARLY EXPLAINED) -->
+        <details class="pl-details" id="playlistDetails">
+          <summary style="flex-direction:column;align-items:flex-start">
+            <div class="pl-hdr-top">
+              <span id="playlistSummary">📋 Керування завданнями (8 з 13)</span>
+              <span style="display:inline-flex;align-items:center;gap:6px">
+                <span class="pl-reserve-badge" id="playlistReserveBadge">+5 у резерві</span>
+                <span style="font-size:11px;color:var(--muted)">відкрити ▾</span>
+              </span>
+            </div>
+            <div class="pl-hdr-sub">Натисніть, щоб додати складніші завдання або прибрати зайві прямо під час уроку (клієнт бачить лише активні).</div>
+          </summary>
+          <div class="pl-list" id="playlistList"></div>
+        </details>
       </div>
 
       <div class="pv-notes">
@@ -495,7 +517,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           </div>
           <div class="sales-main-q" id="salesQMain"></div>
           <details class="sales-extra" id="salesQExtraWrap">
-            <summary>▾ Додатково (скрипт і гілки розмови)</summary>
+            <summary>Додатково (скрипт і гілки розмови)</summary>
             <div class="sales-extra-body" id="salesQExtra"></div>
           </details>
         </div>
@@ -505,24 +527,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="note-sec-lbl"><span>🗣️ Що сказати по поточному слайду</span></div>
           <div class="say-box" id="noteSay"></div>
           <div class="watch-box" id="noteWatch"></div>
-        </div>
-
-        <!-- 3. FLEXIBLE PLAYLIST (13 TASKS) -->
-        <details class="pl-details" id="playlistDetails">
-          <summary>
-            <span id="playlistSummary">📋 Плейлист завдань (8 з 13 увімкнено)</span>
-            <span style="font-size:11px;color:var(--muted)">налаштувати ▾</span>
-          </summary>
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35">
-            Вмикайте або вимикайте завдання на льоту — клієнт бачить лише активні, без пропусків у нумерації.
-          </div>
-          <div class="pl-list" id="playlistList"></div>
-        </details>
-
-        <!-- 4. BEHAVIOR TAGS -->
-        <div class="note-card">
-          <div class="note-sec-lbl" id="noteTagsLbl">⚡ Швидкі відмітки поведінки</div>
-          <div class="tag-list" id="noteTags"></div>
         </div>
       </div>
     </div>
@@ -608,15 +612,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
       </div>
     </div>
   </section>
-
-  <!-- ═══ SPLIT TEST PREVIEW (for slides) ═══ -->
-  <div class="split-wrap" id="splitWrap">
-    <div class="split-hdr">
-      <span>👁️ ОКРЕМЕ ВІКНО КЛІЄНТА (тестовий режим поруч)</span>
-      <button class="btn btn-s btn-sm" style="padding:3px 9px;font-size:11px" onclick="toggleSplit()">Сховати</button>
-    </div>
-    <div class="split-body" id="splitBody"></div>
-  </div>
 
 </div>
 
@@ -720,7 +715,6 @@ const st = {
 TASK_CATALOG.forEach(t => { st.enabledTasks[t.id] = t.defaultOn; });
 
 let clientWin = null;
-let splitOn = false;
 
 const G4  = { robot: [4,1], batt: [1,4], walls: [[3,2],[2,3]] };
 const G5  = { robot: [5,1], key: [3,3], chest: [1,5], walls: [[4,2],[2,2],[2,4],[3,4],[4,4]] };
@@ -954,20 +948,20 @@ function getSalesQuestions() {
         <ul>
           <li>Що саме тебе зацікавило?</li>
           <li>Звідки ти ${knew} про нас?</li>
-          <li>Підкажи, ІТ (малювання) цікавить як майбутня професія чи поки що як хобі?</li>
+          <li>Підкажи, цей напрям цікавить тебе як щось серйозне на майбутнє чи поки що як цікаве хобі?</li>
         </ul>
-        <p><b>До батьків:</b> «${pn}, а як Вам ідея, що ${cn} хоче спробувати себе в ІТ / малюванні?»</p>
+        <p><b>До батьків:</b> «${pn}, а як Вам ідея, що ${cn} хоче спробувати себе у новому напрямі та розкрити свої здібності?»</p>
         <h4>👨‍👩‍👧 Якщо ініціатор — батьки</h4>
-        <p><b>Приєднуємося:</b> «Завжди приємно бачити батьків, які підтримують дітей у вивченні сучасних технологій!»</p>
+        <p><b>Приєднуємося:</b> «Завжди приємно бачити батьків, які підтримують дітей у розвитку сучасних навичок та пошуку власних талантів!»</p>
         <ul>
           <li>Що саме Вас зацікавило? Звідки Ви дізналися про академію?</li>
-          <li>${cn}, а як тобі ідея спробувати себе в ІТ? Ти знаєш, що таке ІТ?</li>
+          <li>${cn}, а як тобі ідея спробувати різні цікаві завдання й дізнатися, що в тебе виходить найкраще?</li>
         </ul>`
     },
     {
       title: '2. Досвід навчання',
       timing: 'Після завдання',
-      main: `«${pn}, а чи був у ${cg} досвід навчання в ІТ? Можливо, ${cn} відвідува${gForm('в','ла')} якісь інші гуртки чи заняття?»`,
+      main: `«${pn}, а чи був у ${cg} досвід онлайн-навчання або додаткових гуртків чи занять?»`,
       extra: `<ul>
         <li>Це було онлайн чи офлайн?</li>
         <li>Навчання завершили повністю чи припинили (чому)?</li>
@@ -1027,11 +1021,11 @@ function getSalesQuestions() {
     {
       title: '8. Термін навчання',
       timing: 'Після завдання',
-      main: `«${cn}, як ти думаєш, скільки часу потрібно, щоб навчитися створювати власну гру / мультфільм / сайт / оформлювати сторінки як дизайнер?»`,
+      main: `«${cn}, як ти думаєш, скільки часу потрібно, щоб навчитися самостійно створювати власні проєкти у напрямі, який тобі найбільше сподобається?»`,
       extra: `<h4>✅ Якщо відповідь реалістична:</h4>
         <p>Похваліть: «Клас! Ти мислиш дуже по-дорослому. Справді, щоб навчитися з нуля, потрібен час і багато практики. Орієнтуйся саме на … місяців.»</p>
         <h4>💡 Якщо відповідь занадто оптимістична:</h4>
-        <p>Не сперечаємося — погоджуємося і пояснюємо: «Так, звісно. За тиждень можна створити гру чи мультфільм, <b>якщо вже вміти це робити</b>. А ти зараз тільки починаєш, тому щоб робити все самостійно, знадобиться трохи більше часу — приблизно (тривалість курсу).»</p>`
+        <p>Не сперечаємося — погоджуємося і пояснюємо: «Так, звісно. За тиждень можна зробити перший проєкт, <b>якщо вже вміти це робити</b>. А ти зараз тільки починаєш, тому щоб робити все самостійно, знадобиться трохи більше часу — приблизно (тривалість курсу).»</p>`
     }
   ];
 }
@@ -1107,7 +1101,6 @@ function startSession(openWin) {
   const pill = document.getElementById('clientPill');
   pill.textContent = `${st.name} ${st.surname} · ${st.age} р. · ${devLbl}`;
   pill.classList.add('on');
-  document.getElementById('btnSplit').style.display = 'inline-flex';
   document.getElementById('btnOpenWin').style.display = 'inline-flex';
 
   showState('st-pv');
@@ -1127,27 +1120,44 @@ function showState(id) {
 ═══════════════════════════════════════════════════════════ */
 function openClientWindow() {
   try {
-    clientWin = window.open('', 'GoITeensClient', 'width=1140,height=780');
+    clientWin = window.open('', 'GoITeensClient', 'width=1180,height=800');
     if (!clientWin || clientWin.closed) throw new Error('blocked');
     const styles = document.querySelector('style').innerHTML;
     clientWin.document.open();
     clientWin.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>GoITeens — Діагностика</title>
       <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
-      <style>${styles} body{background:#fff;padding:16px 26px} .c-hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #E2E6F0;padding-bottom:9px;margin-bottom:14px} .c-prog{flex:1;max-width:340px;height:7px;background:#EEF2FF;border-radius:99px;overflow:hidden;margin-left:16px} .c-prog-f{height:100%;background:#FEC830;transition:width .35s} #cRoot{max-width:920px;margin:0 auto}</style>
+      <style>${styles}
+        body{
+          margin:0;min-height:100vh;display:flex;flex-direction:column;
+          background:radial-gradient(circle at 8% 15%, rgba(254,200,48,.18) 0%, transparent 32%),
+                     radial-gradient(circle at 92% 85%, rgba(46,67,164,.12) 0%, transparent 36%),
+                     linear-gradient(145deg,#EEF2FF 0%,#F8FAFC 52%,#FFFDF2 100%);
+        }
+        .c-hdr{
+          background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+          border-bottom:2px solid #E2E6F0;padding:11px 28px;
+          display:flex;align-items:center;justify-content:space-between;flex-shrink:0
+        }
+        .c-prog{flex:1;max-width:360px;height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-left:18px}
+        .c-prog-f{height:100%;background:#FEC830;transition:width .35s}
+        .c-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 28px 36px}
+        .c-card{
+          width:100%;max-width:980px;background:#fff;border-radius:22px;
+          border:2px solid #DDE3F3;padding:26px 32px;
+          box-shadow:0 16px 46px rgba(46,67,164,.10)
+        }
+        #cRoot{zoom:1.08}
+        @media(max-width:960px){#cRoot{zoom:1}}
+      </style>
       </head><body>
       <div class="c-hdr"><div class="logo-badge"><span class="logo-pill">GoITeens</span> Діагностична подорож</div><div class="c-prog"><div class="c-prog-f" id="cProg" style="width:10%"></div></div></div>
-      <div id="cRoot"></div></body></html>`);
+      <div class="c-main"><div class="c-card"><div id="cRoot"></div></div></div>
+      </body></html>`);
     clientWin.document.close();
     syncClient();
   } catch (e) {
-    if (!splitOn) toggleSplit();
+    alert('Браузер заблокував спливаюче вікно клієнта. Дозвольте спливаючі вікна для цього сайту і натисніть «🖥️ Вікно клієнта» ще раз.');
   }
-}
-
-function toggleSplit() {
-  splitOn = !splitOn;
-  document.getElementById('splitWrap').classList.toggle('on', splitOn);
-  syncClient();
 }
 
 function syncClient() {
@@ -1166,7 +1176,6 @@ function syncClient() {
     html = buildClientProfileHTML(true);
   }
 
-  if (splitOn) document.getElementById('splitBody').innerHTML = html;
   if (clientWin && !clientWin.closed) {
     const r = clientWin.document.getElementById('cRoot');
     const p = clientWin.document.getElementById('cProg');
@@ -1180,7 +1189,10 @@ function syncClient() {
 ═══════════════════════════════════════════════════════════ */
 function renderPlaylist() {
   const onCount = TASK_CATALOG.filter(t => st.enabledTasks[t.id]).length;
-  document.getElementById('playlistSummary').textContent = `📋 Плейлист завдань (${onCount} з ${TASK_CATALOG.length} увімкнено)`;
+  const offCount = TASK_CATALOG.length - onCount;
+  document.getElementById('playlistSummary').textContent = `📋 Керування завданнями (${onCount} з ${TASK_CATALOG.length})`;
+  const rBadge = document.getElementById('playlistReserveBadge');
+  if (rBadge) rBadge.textContent = offCount > 0 ? `+${offCount} у резерві` : 'усі активні';
 
   document.getElementById('playlistList').innerHTML = TASK_CATALOG.map(t => {
     const isOn = !!st.enabledTasks[t.id];
@@ -1359,7 +1371,7 @@ function renderSlide() {
       <h2 class="t-h2">Знайди помилку в командах робота 🛠️</h2>
       <p class="t-p">Одна команда веде не туди. Перевір маршрут, натисни на помилкову команду і заміни її.</p>
       <div class="robot-stage">
-        <div style="text-align:center"><div class="rg rg4" id="grid3"></div><button class="btn btn-o btn-sm" style="margin-top:9px" onclick="runBugAnim()">▶ Перевірити маршрут</button></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="rg rg4" id="grid3"></div><button class="btn btn-o btn-sm" onclick="runBugAnim()">▶ Перевірити маршрут</button></div>
         <div style="flex:1;min-width:210px">
           <div style="font-size:12.5px;font-weight:700;color:var(--navy)">Програма робота (натисни на помилкову):</div>
           <div class="prog-seq" id="progSeq"></div>
