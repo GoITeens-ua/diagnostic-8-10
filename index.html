@@ -360,7 +360,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 
 
 /* ── COMPACT SYMMETRICAL CLIENT PROFILE & PDF ── */
-.cp-wrap{max-width:940px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
+.cp-wrap{max-width:1060px;margin:0 auto;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tx)}
 .cp-hero{background:linear-gradient(135deg,#1D2E7A 0%,#2E43A4 100%);color:#fff;border-radius:14px;padding:15px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .cp-hero-tag{display:inline-block;background:rgba(254,200,48,.22);color:#FEC830;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.8px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
 .cp-hero h1{font-size:22px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:2px}
@@ -390,10 +390,13 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cp-why-item{display:flex;gap:7px;font-size:12.5px;line-height:1.4}
 .cp-why-item::before{content:'✓';color:var(--ok);font-weight:800;flex-shrink:0}
 
-.cp-summary{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 15px;margin-bottom:12px;font-size:13px;line-height:1.5;color:#1F2937}
+.cp-bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;align-items:stretch}
+@media(max-width:720px){.cp-bottom-row{grid-template-columns:1fr}}
+.cp-summary{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 15px;margin-bottom:10px;font-size:13px;line-height:1.48;color:#1F2937}
+.cp-bottom-row .cp-summary,.cp-bottom-row .cp-soft{margin-bottom:0;display:flex;flex-direction:column;justify-content:center}
 .cp-summary strong{color:var(--navy);margin-right:6px;font-size:12.5px}
 
-.cp-soft{background:linear-gradient(135deg,#F5F0FF,#EEF2FF);border:2px solid #C4B5FD;border-radius:14px;padding:13px 15px;margin-bottom:12px}
+.cp-soft{background:linear-gradient(135deg,#F5F0FF,#EEF2FF);border:2px solid #C4B5FD;border-radius:14px;padding:11px 15px;margin-bottom:10px}
 .cp-soft h3{font-size:14px;color:#4C1D95;margin-bottom:4px}
 .cp-soft p{font-size:12.5px;line-height:1.48;color:#3B0764}
 
@@ -1368,13 +1371,14 @@ function openClientWindow() {
         }
         .c-prog{flex:1;max-width:360px;height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;margin-left:18px}
         .c-prog-f{height:100%;background:#FEC830;transition:width .35s}
-        .c-main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 28px 36px}
+        .c-main{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 20px 18px}
         .c-card{
-          width:100%;max-width:980px;background:#fff;border-radius:22px;
-          border:2px solid #DDE3F3;padding:26px 32px;
+          width:100%;max-width:1100px;background:#fff;border-radius:22px;
+          border:2px solid #DDE3F3;padding:20px 26px;
           box-shadow:0 16px 46px rgba(46,67,164,.10)
         }
         #cRoot{zoom:1.08}
+        #cRoot:has(.cp-wrap){zoom:1}
         @media(max-width:960px){#cRoot{zoom:1}}
       </style>
       </head><body>
@@ -2632,9 +2636,9 @@ function buildClientProfileHTML(showNextBanner) {
       </div>
     </div>
 
-    <div class="cp-summary"><strong>💬 Короткий висновок:</strong>${summary}</div>
-
-    ${st.softOn ? `<div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div>` : ''}
+    ${st.softOn
+      ? `<div class="cp-bottom-row"><div class="cp-summary"><strong>💬 Короткий висновок:</strong>${summary}</div><div class="cp-soft"><h3>✨ Курс життєвих навичок</h3><p>${softText}</p></div></div>`
+      : `<div class="cp-summary"><strong>💬 Короткий висновок:</strong>${summary}</div>`}
     ${nextBanner}
   </div>`;
 }
