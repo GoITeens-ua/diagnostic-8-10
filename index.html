@@ -89,6 +89,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 #pvStageBody .story-card{padding:0}
 #pvStageBody .story-slot{min-height:52px}
 #pvStageBody .mood-card img{aspect-ratio:4/3}
+#pvStageBody .story-top-row,#pvStageBody .story-cards,#pvStageBody .story-drop-hdr,#pvStageBody .story-drop,#pvStageBody .cre-grid,#pvStageBody .tiny-world-wrap{max-width:100%}
 #pvStageBody .cre-grid{gap:7px}
 #pvStageBody .tiny-world-img{max-height:240px}
 @media(max-width:1020px){.pv-grid{grid-template-columns:1fr}}
@@ -342,10 +343,11 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cmd-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .chip{background:var(--surf2);border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace}
 
-/* Story sequence (6 real 4:3 illustrations, no text captions) */
-.story-step-pill{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;margin-bottom:8px}
+/* Story sequence (6 real 4:3 illustrations, no text captions — compact 1-screen Variant 1) */
+.story-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:680px;margin:0 auto 6px}
+.story-step-pill{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
 .story-step-pill.step2{background:var(--okl);border-color:#A3E635;color:#365314}
-.story-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.story-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:680px;margin:0 auto 6px}
 .story-card{border:3px solid var(--brd);border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;position:relative;transition:var(--tr);user-select:none}
 .story-card:hover{border-color:var(--y);transform:translateY(-2px);box-shadow:0 6px 16px rgba(46,67,164,.14)}
 .story-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -353,8 +355,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .story-card.removed::after{content:'✕ ЗАЙВИЙ';position:absolute;inset:0;background:rgba(224,87,68,.55);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:.6px}
 .story-card.used{border-color:var(--navy);opacity:.55}
 .story-card .story-num-badge{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#FEC830;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:'IBM Plex Mono',monospace}
-.story-drop{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
-.story-slot{aspect-ratio:4/3;min-height:62px;border:2px dashed var(--brd);border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--surf);font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;font-family:'IBM Plex Mono',monospace}
+.story-drop-hdr{max-width:680px;margin:4px auto 4px;font-size:11.5px;font-weight:700;color:var(--navy)}
+.story-drop{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:680px;margin:0 auto}
+.story-slot{aspect-ratio:4/3;min-height:54px;border:2px dashed var(--brd);border-radius:9px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--surf);font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer;font-family:'IBM Plex Mono',monospace}
 .story-slot.filled{border-style:solid;border-color:var(--navy);background:#fff}
 .story-slot img{width:100%;height:100%;object-fit:cover;display:block}
 .story-slot .slot-num{position:absolute;top:4px;left:4px;background:rgba(29,46,122,.85);color:#FEC830;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:99px}
@@ -374,7 +377,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .mood-card.warn-pick .mood-lbl{background:var(--warnl)!important;color:#9A3412!important;border-top-color:var(--warn)!important}
 
 /* Creative task 7 (cr1: 8 square 1:1 3D objects, 4x2 grid, no text captions) */
-.cre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}
+.cre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:820px;margin:6px auto}
 .cre-card{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;position:relative;transition:var(--tr);user-select:none}
 .cre-card:hover{border-color:var(--y);transform:translateY(-2px);box-shadow:0 6px 16px rgba(46,67,164,.12)}
 .cre-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#F8FAFC}
@@ -382,9 +385,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .cre-card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#FEC830;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .cre-hint-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;margin-top:8px}
 
-/* Creative task 14 (cr2: 1 large 16:9 scene) */
-.tiny-world-wrap{border:2.5px solid var(--brd);border-radius:14px;overflow:hidden;background:#F8FAFC;margin:8px 0;box-shadow:0 6px 20px rgba(46,67,164,.08)}
-.tiny-world-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+/* Creative task 14 (cr2: 1 large 16:9 scene — fits 1 screen with hint bar) */
+.tiny-world-wrap{max-width:780px;border:2.5px solid var(--brd);border-radius:14px;overflow:hidden;background:#F8FAFC;margin:6px auto;box-shadow:0 6px 20px rgba(46,67,164,.08)}
+.tiny-world-img{width:100%;max-height:54vh;aspect-ratio:16/9;object-fit:cover;display:block}
 
 /* MIK Creativity Evaluator Card (shown only on cr1 / cr2) */
 .cre-eval-card{display:none;background:#FFFDF5;border:2px solid var(--y);border-radius:var(--rl);padding:13px 15px;box-shadow:var(--sh)}
@@ -663,7 +666,6 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           <div class="cre-eval-tags" id="creEvalTags"></div>
           <div class="cre-eval-ftr">
             <span class="cre-score-lbl" id="creScoreLbl">Оцінка: 0 / 3</span>
-            <button class="btn btn-ok btn-xs" id="btnCreFinish" onclick="finishCreativeTask()">✨ Показати похвалу учню</button>
           </div>
         </div>
 
@@ -872,8 +874,8 @@ const TASK_CATALOG = [
   { id:'sp3',  cat:'spat', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Вежа зверху 🏗️',              say:'«Подивись на конструкцію з кубиків збоку. Який вигляд вона матиме, якщо подивитися на неї рівно зверху?»', watch:'Просторове уявлення 3D-об’єктів (важливо для Minecraft/Roblox).' },
   { id:'vis3', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Загадка чарівного лісу 🔍',    say:'«Поглянь на екран! Художники створювали гру про чарівний казковий ліс і намалювали п\'ять предметів. Усі ці речі чудово підходять для лісу, але один із художників помилився і намалював свій предмет зовсім в іншому художньому стилі, ніби з іншої гри! Який із цих предметів відрізняється за стилем? Чому ти так вважаєш?»', watch:'<b>Правильна відповідь:</b> Скриня зі скарбами (реалістична 3D-графіка, а решта 4 — стилізована мультяшна 3D-графіка).<ul style="margin:5px 0 6px 16px"><li><b>Якщо обрав(ла) Скриню:</b> «Клас, ти справжній дизайнер-детектив! 🕵️‍♂️ А скажи своїми словами — чим саме вона відрізняється від інших чотирьох? Як ти це помітив(ла)?» <i>(Якщо пояснює візуально — «реалістична / як справжня / інші мультяшні» → сильне відчуття стилю; якщо «просто здалося» або мовчить → радше вгадав навмання).</i></li><li><b>Якщо обрав(ла) інший варіант / вагається:</b> «Цікава думка! А подивись не на те, що це за предмет, а <b>як</b> він намальований — які предмети виглядають м\'якими й мультяшними, а який як справжній?»</li><li><b>Для батьків:</b> якщо дитина пояснює візуальні ознаки — це сильний фундамент для Design Junior або Малювання.</li></ul>' },
   { id:'alg4', cat:'algo', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Робот за правилом 🚦',         say:'«Робот знає правило: зелена клітинка — крок, червона — стрибок. Яка послідовність команд проведе його по цій доріжці?»', watch:'Перевіряє розуміння умов (якщо / то) в алгоритміці.' },
-  { id:'cr1',  cat:'cre',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Дай предметам нове життя 💡',  say:'«Поглянь на ці звичайні речі. Уяви, що ними не можна користуватися так, як зазвичай. Обери 2–3 предмети й придумай, чим ще вони можуть стати!»', watch:'<b>Навідні репліки під час обговорення:</b><ul style="margin:5px 0 6px 16px"><li>«Як ще можна використати цей предмет?» / «А можеш придумати для нього зовсім інше призначення?»</li><li>«А що буде, якщо поєднати два предмети разом?»</li><li>«Як працюватиме твоя ідея?» / «Для кого або для чого це може бути корисно?»</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — можна вигадувати навіть найсмішніші або фантастичні речі. З якого предмета почнемо?»</li><li><b>Для батьків:</b> 2–3 бали — сильна база для творчих і проєктних напрямів (AI Creator, Design Junior, Малювання, створення світів у Minecraft / Roblox).</li></ul>' },
-  { id:'cr2',  cat:'cre',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Маленькі люди 🔍',             say:'«Уяви, що одного дня всі люди стали завбільшки з олівець, а всі речі навколо залишилися звичайного розміру. Роздивись картинку: як, на твою думку, змінилося б життя людей?»', watch:'<b>Додаткові навідні питання (за потреби):</b><ul style="margin:5px 0 6px 16px"><li><i>Побут:</i> «Де б люди жили, як би пересувалися кімнатою або чим користувалися щодня?»</li><li><i>Можливості:</i> «Які круті нові можливості з\'явилися б у таких маленьких людей?»</li><li><i>Труднощі:</i> «А що стало б найскладнішим у такому величезному світі?»</li><li><i>Винаходи:</i> «Що людям точно довелося б винайти, щоб зручно жити серед величезних речей?»</li><li><i>Розвиток думки:</i> «Цікаво! А як саме це працювало б? Розкажи трохи детальніше».</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — поглянь на чашку або книжки на столі: на що вони могли б перетворитися для маленьких людей?»</li></ul><i>Звертайте увагу на якість ідей: самостійність, різні сторони ситуації та вміння пояснити свою думку.</i>' },
+  { id:'cr1',  cat:'cre',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Дай предметам нове життя 💡',  say:'«Поглянь на ці звичайні речі. Уяви, що ними не можна користуватися так, як зазвичай. Обери 2–3 предмети й придумай, чим ще вони можуть стати!»', watch:'<b>Навідні репліки під час обговорення:</b><ul style="margin:5px 0 6px 16px"><li>«Як ще можна використати цей предмет?» / «А можеш придумати для нього зовсім інше призначення?»</li><li>«А що буде, якщо поєднати два предмети разом?»</li><li>«Як працюватиме твоя ідея?» / «Для кого або для чого це може бути корисно?»</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — можна вигадувати навіть найсмішніші або фантастичні речі. З якого предмета почнемо?»</li><li><b>Для батьків:</b> 2–3 бали — сильна база для творчих і проєктних напрямів (AI Creator, Design Junior, Малювання, створення світів у Minecraft / Roblox).</li><li><b>Похвала вголос наприкінці:</b> «Крута фантазія! Ти подивився(лася) на звичайні речі зовсім по-новому — саме так народжуються найцікавіші винаходи!»</li></ul>' },
+  { id:'cr2',  cat:'cre',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Маленькі люди 🔍',             say:'«Уяви, що одного дня всі люди стали завбільшки з олівець, а всі речі навколо залишилися звичайного розміру. Роздивись картинку: як, на твою думку, змінилося б життя людей?»', watch:'<b>Додаткові навідні питання (за потреби):</b><ul style="margin:5px 0 6px 16px"><li><i>Побут:</i> «Де б люди жили, як би пересувалися кімнатою або чим користувалися щодня?»</li><li><i>Можливості:</i> «Які круті нові можливості з\'явилися б у таких маленьких людей?»</li><li><i>Труднощі:</i> «А що стало б найскладнішим у такому величезному світі?»</li><li><i>Винаходи:</i> «Що людям точно довелося б винайти, щоб зручно жити серед величезних речей?»</li><li><i>Розвиток думки:</i> «Цікаво! А як саме це працювало б? Розкажи трохи детальніше».</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — поглянь на чашку або книжки на столі: на що вони могли б перетворитися для маленьких людей?»</li><li><b>Похвала вголос наприкінці:</b> «Неймовірна уява! Ти придумав(ла) стільки цікавого про світ маленьких людей — саме з таких сміливих запитань „а що, якби?“ починаються великі ідеї!»</li></ul><i>Звертайте увагу на якість ідей: самостійність, різні сторони ситуації та вміння пояснити свою думку.</i>' },
   { id:'seq1', cat:'seq',  diff:'hard', diffLbl:'складне', defaultOn:true,  title:'Склади історію (1→5) 🗺️',     say:'«Уяви, що це кадри з мультфільму або гри про пошуки скарбів, але вони перемішалися! Спочатку знайди один зайвий кадр, який сюди не підходить, а потім розстав решту п\'ять по порядку — що було спочатку, а чим усе закінчилося».', watch:'<b>Правильний порядок:</b> 1. Карта → 2. Рюкзак → 3. Зламаний міст → 4. Переправа по камінцях → 5. Скриня. <b>Зайвий кадр:</b> малювання біля озера.<ul style="margin:5px 0 6px 16px"><li><b>Якщо вагається (зайвий кадр):</b> «Подивись, на яких картинках герой кудись іде або готується до пригоди, а на якій він просто спокійно займається іншою справою?»</li><li><b>Якщо вагається (порядок):</b> «Із чого зазвичай починається пошук скарбів? А чому герой переходить річку саме по камінцях — що він побачив перед цим?»</li><li><b>На що звернути увагу:</b> чи бачить візуальні причинно-наслідкові зв\'язки без тексту (карта на столі, зламаний міст на фоні).</li><li><b>Для батьків:</b> 2–3 бали — сильна база для програмування та створення ігор (Scratch, Minecraft, Roblox, Frontend).</li></ul>' }
 ];
 
@@ -1462,7 +1464,7 @@ function openClientWindow() {
           box-shadow:0 16px 46px rgba(46,67,164,.10)
         }
         #cRoot{zoom:1.08}
-        #cRoot:has(.cp-wrap){zoom:1}
+        #cRoot:has(.cp-wrap),#cRoot:has(.story-cards),#cRoot:has(.tiny-world-wrap),#cRoot:has(.cre-grid){zoom:1}
         @media(max-width:960px){#cRoot{zoom:1}}
       </style>
       </head><body>
@@ -1757,13 +1759,13 @@ function renderSlide() {
   } else if (id === 'seq1') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Послідовність та логіка</div>
       <h2 class="t-h2">Склади історію в правильному порядку 🗺️</h2>
-      <p class="t-p">Герой вирушає на пошуки скарбів. Знайди один зайвий кадр, а потім розташуй решту п'ять кадрів у правильному порядку, щоб утворилася історія.</p>
-      <div class="story-step-pill" id="storyStepPill">Крок 1: Обери один зайвий кадр, який не належить до цієї пригоди</div>
-      <div class="story-cards" id="storyCards"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
-        <span style="font-size:12px;font-weight:700;color:var(--navy)">Твоя послідовність (1 → 5):</span>
+      <p class="t-p" style="margin-bottom:8px">Герой вирушає на пошуки скарбів. Знайди один зайвий кадр, а потім розташуй решту п'ять по порядку.</p>
+      <div class="story-top-row">
+        <div class="story-step-pill" id="storyStepPill">Крок 1: Обери один зайвий кадр</div>
         <button class="btn btn-s btn-xs" onclick="resetStory()">✕ Скинути</button>
       </div>
+      <div class="story-cards" id="storyCards"></div>
+      <div class="story-drop-hdr">Твоя послідовність (1 → 5):</div>
       <div class="story-drop" id="storyDrop"></div><div class="fb" id="fb-cur"></div>`;
     buildStory();
   } else if (id === 'interest') {
@@ -2087,7 +2089,7 @@ function scoreCovers(){
 const MOOD_OPTS=[
   {id:'A', file:'mood-a.jpeg', l:'Варіант А', ok:true},
   {id:'B', file:'mood-b.jpeg', l:'Варіант Б', ok:false},
-  {id:'V', file:'mood-v.jpeg', l:'Варіант В', ok:false}
+  {id:'V', file:'mood-c.jpeg', l:'Варіант В', ok:false}
 ];
 function buildMood(){
   document.getElementById('moodOpts').innerHTML = MOOD_OPTS.map(c=>{
@@ -2277,9 +2279,6 @@ function renderCreativityEvaluator(){
   }).join('');
   const res = calcCreativeScore(selTags.length);
   document.getElementById('creScoreLbl').textContent = `Оцінка: ${res.sc} / 3 — ${res.lbl}`;
-  const fin = id === 'cr1' ? st.cr1Finished : st.cr2Finished;
-  const btn = document.getElementById('btnCreFinish');
-  if (btn) btn.textContent = fin ? '✅ Похвалу показано' : '✨ Показати похвалу учню';
 }
 
 function toggleCreativeTag(taskId, tagId){
@@ -2292,29 +2291,11 @@ function toggleCreativeTag(taskId, tagId){
   saveSession();
 }
 
-function finishCreativeTask(){
-  const id = st.curSlideId;
-  if (id !== 'cr1' && id !== 'cr2') return;
-  scoreCreative(id);
-  if (id === 'cr1') {
-    st.cr1Finished = true;
-    showFB('ok', `Крута фантазія! 💡 Ти ${gForm('подивився','подивилася')} на звичайні речі зовсім по-новому — саме так народжуються найцікавіші винаходи!`);
-  } else {
-    st.cr2Finished = true;
-    showFB('ok', `Неймовірна уява! 💡 Ти ${gForm('придумав','придумала')} стільки цікавого про світ маленьких людей — саме з таких сміливих запитань «а що, якби?» починаються великі ідеї!`);
-  }
-  renderCreativityEvaluator();
-  renderPlaylist();
-}
-
 function buildCr1(){
   document.getElementById('cre1Grid').innerHTML = CR1_ITEMS.map(x => `
     <div class="cre-card ${st.cr1Sel.includes(x.id)?'sel':''}" onclick="togCr1('${x.id}')">
       <img src="${x.file}" alt="${x.alt}">
     </div>`).join('');
-  if (st.cr1Finished) {
-    showFB('ok', `Крута фантазія! 💡 Ти ${gForm('подивився','подивилася')} на звичайні речі зовсім по-новому — саме так народжуються найцікавіші винаходи!`);
-  }
 }
 function togCr1(id){
   const i = st.cr1Sel.indexOf(id);
@@ -2323,11 +2304,7 @@ function togCr1(id){
   syncClient();
 }
 
-function buildCr2(){
-  if (st.cr2Finished) {
-    showFB('ok', `Неймовірна уява! 💡 Ти ${gForm('придумав','придумала')} стільки цікавого про світ маленьких людей — саме з таких сміливих запитань «а що, якби?» починаються великі ідеї!`);
-  }
-}
+function buildCr2(){}
 
 /* seq1: Story sequence (6 shuffled 4:3 images, no text captions, 0-3 auto-scoring) */
 const STORY_IT=[
