@@ -88,6 +88,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 #pvStageBody .cc{padding:8px 7px;font-size:12px}
 #pvStageBody .story-card{padding:0}
 #pvStageBody .story-slot{min-height:52px}
+#pvStageBody .mood-card img{aspect-ratio:4/3}
+#pvStageBody .cre-grid{gap:7px}
+#pvStageBody .tiny-world-img{max-height:240px}
 @media(max-width:1020px){.pv-grid{grid-template-columns:1fr}}
 .pv-stage{background:#fff;border:2px solid #C7D2FE;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh)}
 .pv-stage-hdr{background:#EEF2FF;padding:9px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #C7D2FE;font-size:12px;font-weight:700;color:var(--navy)}
@@ -357,6 +360,46 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
 .story-slot .slot-num{position:absolute;top:4px;left:4px;background:rgba(29,46,122,.85);color:#FEC830;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:99px}
 .sales-done-note{background:var(--okl);border:1.5px solid #A3E635;color:#365314;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;line-height:1.45}
 
+/* Mood task (vis2: 3 horizontal 4:3 illustrations, neutral labels) */
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}
+.mood-card{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;display:flex;flex-direction:column;transition:var(--tr);user-select:none}
+.mood-card:hover{border-color:var(--y);transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,67,164,.14)}
+.mood-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#F8FAFC}
+.mood-lbl{padding:8px 6px;text-align:center;font-size:13px;font-weight:700;background:var(--surf);color:var(--navy);border-top:1.5px solid var(--brd)}
+.mood-card.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.22)}
+.mood-card.sel .mood-lbl{background:var(--navy);color:#fff;border-top-color:var(--navy)}
+.mood-card.ok{border-color:var(--ok)!important;box-shadow:0 0 0 3px rgba(112,168,40,.22)}
+.mood-card.ok .mood-lbl{background:var(--okl)!important;color:#365314!important;border-top-color:var(--ok)!important}
+.mood-card.warn-pick{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(229,136,69,.22)}
+.mood-card.warn-pick .mood-lbl{background:var(--warnl)!important;color:#9A3412!important;border-top-color:var(--warn)!important}
+
+/* Creative task 7 (cr1: 8 square 1:1 3D objects, 4x2 grid, no text captions) */
+.cre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}
+.cre-card{border:3px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;position:relative;transition:var(--tr);user-select:none}
+.cre-card:hover{border-color:var(--y);transform:translateY(-2px);box-shadow:0 6px 16px rgba(46,67,164,.12)}
+.cre-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#F8FAFC}
+.cre-card.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(46,67,164,.24)}
+.cre-card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#FEC830;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cre-hint-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:#EEF2FF;border:1.5px solid #C7D2FE;color:var(--navy);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;margin-top:8px}
+
+/* Creative task 14 (cr2: 1 large 16:9 scene) */
+.tiny-world-wrap{border:2.5px solid var(--brd);border-radius:14px;overflow:hidden;background:#F8FAFC;margin:8px 0;box-shadow:0 6px 20px rgba(46,67,164,.08)}
+.tiny-world-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+
+/* MIK Creativity Evaluator Card (shown only on cr1 / cr2) */
+.cre-eval-card{display:none;background:#FFFDF5;border:2px solid var(--y);border-radius:var(--rl);padding:13px 15px;box-shadow:var(--sh)}
+.cre-eval-card.on{display:block}
+.cre-eval-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cre-eval-title{font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;font-family:'IBM Plex Mono',monospace}
+.cre-eval-tags{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.cre-tag-btn{display:flex;align-items:center;gap:7px;border:1.5px solid var(--brd);background:#fff;border-radius:9px;padding:7px 9px;cursor:pointer;font-size:12px;font-weight:600;color:var(--tx);text-align:left;font-family:inherit;transition:var(--tr)}
+.cre-tag-btn:hover{border-color:var(--y);background:var(--yl)}
+.cre-tag-btn.on{border-color:var(--ok);background:var(--okl);color:#365314}
+.cre-tag-chk{width:16px;height:16px;border-radius:4px;border:1.5px solid #94A3B8;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.cre-tag-btn.on .cre-tag-chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.cre-eval-ftr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid #FDE68A;border-radius:9px;padding:7px 10px}
+.cre-score-lbl{font-size:12px;font-weight:700;color:var(--navy)}
+
 
 
 /* ── COMPACT SYMMETRICAL CLIENT PROFILE & PDF ── */
@@ -612,6 +655,18 @@ body{background:var(--bg);color:var(--tx);min-height:100vh}
           </details>
         </div>
 
+        <!-- 1.5 CREATIVITY EVALUATOR (ONLY ON cr1 / cr2) -->
+        <div class="cre-eval-card" id="creEvalCard">
+          <div class="cre-eval-hdr">
+            <span class="cre-eval-title">🎨 Прояви креативності (оцінка в 1 клік)</span>
+          </div>
+          <div class="cre-eval-tags" id="creEvalTags"></div>
+          <div class="cre-eval-ftr">
+            <span class="cre-score-lbl" id="creScoreLbl">Оцінка: 0 / 3</span>
+            <button class="btn btn-ok btn-xs" id="btnCreFinish" onclick="finishCreativeTask()">✨ Показати похвалу учню</button>
+          </div>
+        </div>
+
         <!-- 2. TASK SCRIPT & WATCH -->
         <div class="note-card">
           <div class="note-sec-lbl"><span>🗣️ Що сказати по поточному слайду</span></div>
@@ -809,16 +864,16 @@ function getPresentationUrl(courseKey) {
 const TASK_CATALOG = [
   { id:'alg1', cat:'algo', diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Робот і батарея 4×4 🤖',       say:'«Допоможи роботу дістатися до батареї, оминаючи стіни! Диктуй мені кроки: вгору, вправо, вниз чи вліво — а потім запустимо програму.»', watch:'Чи планує маршрут наперед, чи диктує навмання. Як реагує, якщо робот врізався у стіну.' },
   { id:'sp1',  cat:'spat', diff:'hard', diffLbl:'складне', defaultOn:true,  title:'Знайди фрагмент 3×3 🧩',       say:'«У цій таблиці кожен колір і кожна форма в кожному рядку та стовпці зустрічаються лише один раз. Подумай, яка фігура має стояти замість знака питання?»', watch:'Чудова задача на логіку — дайте дитині спокійно подумати, батьки це дуже цінують.' },
-  { id:'vis1', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Обкладинка гри 🎨',            say:'«Уяви, що ти створюєш обкладинку для гри "Космічна експедиція". Головний герой цієї гри — космонавт. Яка обкладинка найкраще підходить для гри? А чому саме вона?»', watch:'Усі три обкладинки мають якісні ілюстрації, але відрізняються композицією, контрастом і розташуванням візуальних акцентів.<ul style="margin:5px 0 6px 16px"><li><b>Варіант А:</b> забагато яскравих деталей, які відволікають увагу від головного героя.</li><li><b>Варіант Б (правильний):</b> головний герой одразу привертає увагу, назву легко прочитати, кольори добре поєднуються, а другорядні елементи не відволікають.</li><li><b>Варіант В:</b> космічний корабель привертає більше уваги, ніж головний герой, а назву гри складно прочитати через недостатній контраст із фоном.</li></ul>Важливо звернути увагу не лише на вибір обкладинки, а й на те, чи розуміє дитина, чому одне дизайнерське рішення вдаліше за інше.<br><i>Не підказувати правильний варіант і не пояснювати принципи дизайну до завершення завдання.</i>' },
+  { id:'vis1', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Обкладинка гри 🎨',            say:'«Уяви, що ти створюєш обкладинку для гри "Космічна експедиція". Головний герой цієї гри — космонавт. Яка обкладинка найкраще підходить для гри? А чому саме вона?»', watch:'<b>Як вести розмову після вибору дитини:</b><ul style="margin:5px 0 6px 16px"><li><b>Якщо обрав(ла) Варіант Б (правильний):</b> «Класний вибір! А що тобі одразу впало в око на цій обкладинці? Легко помітити космонавта й прочитати назву?»</li><li><b>Якщо обрав(ла) Варіант А (забагато деталей):</b> «О, вона дуже яскрава! А скажи, коли дивишся на неї вперше, що помічаєш швидше — самого космонавта чи все навколо нього?»</li><li><b>Якщо обрав(ла) Варіант В (акцент на кораблі, слабкий контраст):</b> «Крутий космічний корабель! А ти одразу помітив(ла), хто тут головний герой, і чи легко було прочитати назву гри?»</li></ul><b>Резюме після вибору причин:</b> «У дизайні обкладинок найважливіше — щоб головний герой і назва одразу читалися (як у Варіанті Б), а деталі допомагали, а не заважали».<br><i>Не підказуйте правильний варіант до завершення вибору причин.</i>' },
   { id:'alg2', cat:'algo', diff:'hard', diffLbl:'складне', defaultOn:false, title:'Ключ і скриня 5×5 🔑',         say:'«Складніший рівень! Проклади маршрут: спочатку роботу треба забрати ключ, а вже потім відкрити скриню, оминаючи стіни.»', watch:'Перевіряє багатошагове планування (чудово для 9–10 років або сильних 8-річок).' },
-  { id:'sp2',  cat:'spat', diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Поворот фігури на 90° 🔄',     say:'«Уяви, що ми повернули цю блакитну фігуру на столі за годинниковою стрілкою. Який із чотирьох варіантів вийде?»', watch:'Швидкість просторової уяви. Якщо вагається — підбадьорте.' },
-  { id:'vis2', cat:'vis',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Оформлення океану 🌊',         say:'«Уяви, що ти створюєш спокійну та дружню гру про дослідження океану. Яке оформлення підходить найкраще і чому?»', watch:'Відчуття настрою, кольорової палітри та відповідності темі.' },
+  { id:'sp2',  cat:'spat', diff:'easy', diffLbl:'базове',  defaultOn:false, title:'Поворот фігури на 90° 🔄',     say:'«Уяви, що ми повернули цю блакитну фігуру на столі за годинниковою стрілкою. Який із чотирьох варіантів вийде?»', watch:'Швидкість просторової уяви. Якщо вагається — підбадьорте.' },
+  { id:'vis2', cat:'vis',  diff:'med',  diffLbl:'середнє', defaultOn:true,  title:'Настрій ілюстрації 🎨',        say:'«Поглянь на всі три ілюстрації. Яка з них найкраще передає відчуття спокою та затишку?»', watch:'Усі три ілюстрації якісні, але передають різний настрій.<ul style="margin:5px 0 6px 16px"><li><b>Варіант А (правильний):</b> спокій та затишок (м\'яке світло, ніжні кольори, плавні лінії).</li><li><b>Варіант Б:</b> таємничість (глибокі сині відтінки, контрастні тіні).</li><li><b>Варіант В:</b> енергія та рух (динаміка, яскраві контрасти).</li></ul>Зверніть увагу, чи може дитина обрати зображення відповідно до поставленого завдання, а не лише за власними вподобаннями.' },
   { id:'alg3', cat:'algo', diff:'med',  diffLbl:'середнє', defaultOn:true,  title:'Помилка в командах 🛠️',        say:'«У програмі робота є одна помилка — через неї він іде не туди. Натиснемо "Перевірити маршрут", знайдемо помилкову стрілку і замінимо її!»', watch:'Тест на готовність до Roblox/Frontend: вміння знайти й виправити баг.' },
   { id:'sp3',  cat:'spat', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Вежа зверху 🏗️',              say:'«Подивись на конструкцію з кубиків збоку. Який вигляд вона матиме, якщо подивитися на неї рівно зверху?»', watch:'Просторове уявлення 3D-об’єктів (важливо для Minecraft/Roblox).' },
-  { id:'vis3', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Загадка чарівного лісу 🔍',    say:'«Поглянь на екран! Художники створювали гру про чарівний казковий ліс і намалювали п\'ять предметів. Усі ці речі чудово підходять для лісу, але один із художників помилився і намалював свій предмет зовсім в іншому художньому стилі, ніби з іншої гри! Який із цих предметів відрізняється за стилем? Чому ти так вважаєш?»', watch:'<b>Правильна відповідь:</b> Скриня зі скарбами (реалістична 3D-графіка, а решта 4 — стилізована мультяшна 3D-графіка).<ul style="margin:5px 0 6px 16px"><li><b>Якщо дитина мовчить:</b> «Подивись, які перші чотири — м\'які, мультяшні, кругленькі. А який предмет виглядає не мультяшним, а справжнім, реалістичним?»</li><li><b>На що звертати увагу:</b> чи помічає дитина різницю стилістики 3D та аргументує вибір візуальними ознаками, а не функцією предмета.</li><li><b>Для батьків:</b> якщо вгадала одразу й пояснила — сильний фундамент для Design Junior або Малювання.</li></ul>' },
+  { id:'vis3', cat:'vis',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Загадка чарівного лісу 🔍',    say:'«Поглянь на екран! Художники створювали гру про чарівний казковий ліс і намалювали п\'ять предметів. Усі ці речі чудово підходять для лісу, але один із художників помилився і намалював свій предмет зовсім в іншому художньому стилі, ніби з іншої гри! Який із цих предметів відрізняється за стилем? Чому ти так вважаєш?»', watch:'<b>Правильна відповідь:</b> Скриня зі скарбами (реалістична 3D-графіка, а решта 4 — стилізована мультяшна 3D-графіка).<ul style="margin:5px 0 6px 16px"><li><b>Якщо обрав(ла) Скриню:</b> «Клас, ти справжній дизайнер-детектив! 🕵️‍♂️ А скажи своїми словами — чим саме вона відрізняється від інших чотирьох? Як ти це помітив(ла)?» <i>(Якщо пояснює візуально — «реалістична / як справжня / інші мультяшні» → сильне відчуття стилю; якщо «просто здалося» або мовчить → радше вгадав навмання).</i></li><li><b>Якщо обрав(ла) інший варіант / вагається:</b> «Цікава думка! А подивись не на те, що це за предмет, а <b>як</b> він намальований — які предмети виглядають м\'якими й мультяшними, а який як справжній?»</li><li><b>Для батьків:</b> якщо дитина пояснює візуальні ознаки — це сильний фундамент для Design Junior або Малювання.</li></ul>' },
   { id:'alg4', cat:'algo', diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Робот за правилом 🚦',         say:'«Робот знає правило: зелена клітинка — крок, червона — стрибок. Яка послідовність команд проведе його по цій доріжці?»', watch:'Перевіряє розуміння умов (якщо / то) в алгоритміці.' },
-  { id:'cr1',  cat:'cre',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Перебратися через прірву 🌋',  say:'«Герою треба перебратися через прірву. Обери рівно 3 способи, які справді спрацюють!»', watch:'Гнучкість мислення та вміння відкидати неробочі ідеї.' },
-  { id:'cr2',  cat:'cre',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Безлюдний острів 🏝️',         say:'«Ти опинився на безлюдному острові з рюкзаком. Обери рівно 3 предмети, які найбільше допоможуть вижити та подати сигнал.»', watch:'Логіка вибору, системність та пріоритетність.' },
+  { id:'cr1',  cat:'cre',  diff:'easy', diffLbl:'базове',  defaultOn:true,  title:'Дай предметам нове життя 💡',  say:'«Поглянь на ці звичайні речі. Уяви, що ними не можна користуватися так, як зазвичай. Обери 2–3 предмети й придумай, чим ще вони можуть стати!»', watch:'<b>Навідні репліки під час обговорення:</b><ul style="margin:5px 0 6px 16px"><li>«Як ще можна використати цей предмет?» / «А можеш придумати для нього зовсім інше призначення?»</li><li>«А що буде, якщо поєднати два предмети разом?»</li><li>«Як працюватиме твоя ідея?» / «Для кого або для чого це може бути корисно?»</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — можна вигадувати навіть найсмішніші або фантастичні речі. З якого предмета почнемо?»</li><li><b>Для батьків:</b> 2–3 бали — сильна база для творчих і проєктних напрямів (AI Creator, Design Junior, Малювання, створення світів у Minecraft / Roblox).</li></ul>' },
+  { id:'cr2',  cat:'cre',  diff:'med',  diffLbl:'середнє', defaultOn:false, title:'Маленькі люди 🔍',             say:'«Уяви, що одного дня всі люди стали завбільшки з олівець, а всі речі навколо залишилися звичайного розміру. Роздивись картинку: як, на твою думку, змінилося б життя людей?»', watch:'<b>Додаткові навідні питання (за потреби):</b><ul style="margin:5px 0 6px 16px"><li><i>Побут:</i> «Де б люди жили, як би пересувалися кімнатою або чим користувалися щодня?»</li><li><i>Можливості:</i> «Які круті нові можливості з\'явилися б у таких маленьких людей?»</li><li><i>Труднощі:</i> «А що стало б найскладнішим у такому величезному світі?»</li><li><i>Винаходи:</i> «Що людям точно довелося б винайти, щоб зручно жити серед величезних речей?»</li><li><i>Розвиток думки:</i> «Цікаво! А як саме це працювало б? Розкажи трохи детальніше».</li><li><b>Якщо вагається на старті:</b> «Тут немає правильних чи неправильних відповідей — поглянь на чашку або книжки на столі: на що вони могли б перетворитися для маленьких людей?»</li></ul><i>Звертайте увагу на якість ідей: самостійність, різні сторони ситуації та вміння пояснити свою думку.</i>' },
   { id:'seq1', cat:'seq',  diff:'hard', diffLbl:'складне', defaultOn:true,  title:'Склади історію (1→5) 🗺️',     say:'«Уяви, що це кадри з мультфільму або гри про пошуки скарбів, але вони перемішалися! Спочатку знайди один зайвий кадр, який сюди не підходить, а потім розстав решту п\'ять по порядку — що було спочатку, а чим усе закінчилося».', watch:'<b>Правильний порядок:</b> 1. Карта → 2. Рюкзак → 3. Зламаний міст → 4. Переправа по камінцях → 5. Скриня. <b>Зайвий кадр:</b> малювання біля озера.<ul style="margin:5px 0 6px 16px"><li><b>Якщо вагається (зайвий кадр):</b> «Подивись, на яких картинках герой кудись іде або готується до пригоди, а на якій він просто спокійно займається іншою справою?»</li><li><b>Якщо вагається (порядок):</b> «Із чого зазвичай починається пошук скарбів? А чому герой переходить річку саме по камінцях — що він побачив перед цим?»</li><li><b>На що звернути увагу:</b> чи бачить візуальні причинно-наслідкові зв\'язки без тексту (карта на столі, зламаний міст на фоні).</li><li><b>Для батьків:</b> 2–3 бали — сильна база для програмування та створення ігор (Scratch, Minecraft, Roblox, Frontend).</li></ul>' }
 ];
 
@@ -854,10 +909,10 @@ const st = {
   cmds4: [], run4: false,
   cmds5: [], run5: false,
   covSel: null, covReasons: [],
-  oceanSel: null, oceanReasons: [],
+  moodSel: null,
   bugFixed: false, bugSelIdx: null, bugRunning: false,
-  chasmSel: [],
-  expedSel: [],
+  cr1Sel: [], cr1Tags: [], cr1Finished: false,
+  cr2Tags: [], cr2Finished: false,
   storyRemoved: null, storyOrder: [], storyMode: 'remove',
   interest: null,
   pct: { algo: 0, spat: 0, vis: 0, cre: 0, seq: 0, it: 0, art: 0 },
@@ -910,6 +965,9 @@ function restoreSessionIfValid() {
     Object.assign(st, fields);
     if (!Array.isArray(st.slideQueue) || st.slideQueue.length < 2) rebuildCanonicalQueue();
     if (typeof st.insertOffset !== 'number') st.insertOffset = 0;
+    if (!Array.isArray(st.cr1Sel)) st.cr1Sel = [];
+    if (!Array.isArray(st.cr1Tags)) st.cr1Tags = [];
+    if (!Array.isArray(st.cr2Tags)) st.cr2Tags = [];
     st.isArchiveMode = false;
     st.run4 = false;
     st.run5 = false;
@@ -1218,7 +1276,7 @@ function getSalesQuestions() {
     {
       title: '5. 👨‍👩‍👧 Мета батьків',
       timing: 'Після завдання',
-      main: `«${pn}, як Вам ідея, що ${cn} хоче навчитися цього? Я знаю, що батьки зазвичай мають власні цілі. Які навички Ви хотіли б розвинути у ${cg} під час навчання?»`,
+      main: `«${pn}, я знаю, що батьки зазвичай мають власні цілі та очікування. Які навички Ви хотіли б розвинути у ${cg} під час навчання?»`,
       extra: `<h4>Якщо батьки вагаються з відповіддю:</h4>
         <p>«Дивіться, більшість батьків звертаються до нас, щоб:</p>
         <ul>
@@ -1552,6 +1610,7 @@ function renderSlide() {
   updateSlideCounter();
   renderPlaylist();
   renderSalesQuestion();
+  renderCreativityEvaluator();
 
   // Notes & behavior tags
   if (id === 'intro') {
@@ -1639,14 +1698,10 @@ function renderSlide() {
     buildRot();
   } else if (id === 'vis2') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Візуальне мислення</div>
-      <h2 class="t-h2">Обери оформлення для гри про океан 🌊</h2>
-      <p class="t-p">Ти створюєш <strong>спокійну та дружню</strong> гру про океан. Яке оформлення пасує найкраще?</p>
-      <div class="cg c3" id="oceanOpts"></div>
-      <div id="oceanReasonWrap" style="display:${st.oceanSel?'block':'none'};margin-top:8px">
-        <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px">Чому цей варіант підходить краще?</div>
-        <div class="reasons-grid" id="oceanReasons"></div>
-      </div><div class="fb" id="fb-cur"></div>`;
-    buildOcean();
+      <h2 class="t-h2">Обери ілюстрацію з потрібним настроєм 🎨</h2>
+      <p class="t-p">Уяви, що ти створюєш ілюстрацію для книжки про океан. Вона має передавати відчуття <strong>спокою та затишку</strong>. Який варіант підійде найкраще?</p>
+      <div class="mood-grid" id="moodOpts"></div><div class="fb" id="fb-cur"></div>`;
+    buildMood();
   } else if (id === 'alg3') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Пошук помилки (Алгоритми)</div>
       <h2 class="t-h2">Знайди помилку в командах робота 🛠️</h2>
@@ -1685,18 +1740,20 @@ function renderSlide() {
     buildRuleTask();
   } else if (id === 'cr1') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Креативне мислення</div>
-      <h2 class="t-h2">Допоможи герою перебратися через прірву 🌋</h2>
-      <p class="t-p">Обери <strong>рівно 3 способи</strong>, які справді допоможуть перебратися на інший бік.</p>
-      <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px" id="chasmCnt">Обрано: ${st.chasmSel.length} / 3</div>
-      <div class="cg c4" id="chasmGrid"></div><div class="fb" id="fb-cur"></div>`;
-    buildChasm();
+      <h2 class="t-h2">Дай предметам нове життя 💡</h2>
+      <p class="t-p">Поглянь на ці звичайні предмети. Уяви, що їх можна використовувати зовсім не так, як зазвичай. Обери кілька предметів і придумай для них нове призначення.</p>
+      <div class="cre-grid" id="cre1Grid"></div>
+      <div class="cre-hint-bar">🗣️ Обери 2–3 предмети та розкажи свою ідею вголос</div>
+      <div class="fb" id="fb-cur"></div>`;
+    buildCr1();
   } else if (id === 'cr2') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Креативне мислення</div>
-      <h2 class="t-h2">Ти опинився на безлюдному острові 🏝️</h2>
-      <p class="t-p">Обери <strong>рівно 3 предмети</strong> в рюкзак, які найбільше допоможуть вижити та подати сигнал.</p>
-      <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px" id="expedCnt">Обрано: ${st.expedSel.length} / 3</div>
-      <div class="cg c4" id="expedGrid"></div><div class="fb" id="fb-cur"></div>`;
-    buildExped();
+      <h2 class="t-h2">А що, якби люди стали маленькими? 🔍</h2>
+      <p class="t-p">Уяви, що одного дня всі люди стали завбільшки з олівець, а предмети навколо залишилися звичайного розміру. Як змінилося б життя людей?</p>
+      <div class="tiny-world-wrap"><img class="tiny-world-img" src="creative-tiny-world.jpeg" alt="Світ маленьких людей"></div>
+      <div class="cre-hint-bar">🗣️ Роздивись картинку та розкажи свої ідеї вголос</div>
+      <div class="fb" id="fb-cur"></div>`;
+    buildCr2();
   } else if (id === 'seq1') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Послідовність та логіка</div>
       <h2 class="t-h2">Склади історію в правильному порядку 🗺️</h2>
@@ -1766,9 +1823,8 @@ function toggleTag(k) {
 function autoScoreBeforeLeave() {
   const id = st.curSlideId;
   if (id === 'vis1' && st.covSel && !st.done.vis1) scoreCovers();
-  if (id === 'vis2' && st.oceanSel && !st.done.vis2) scoreOcean();
-  if (id === 'cr1' && st.chasmSel.length > 0 && !st.done.cr1) scoreChasm();
-  if (id === 'cr2' && st.expedSel.length > 0 && !st.done.cr2) scoreExped();
+  if (id === 'cr1' && !st.done.cr1 && (st.cr1Sel.length > 0 || st.cr1Tags.length > 0)) scoreCreative('cr1');
+  if (id === 'cr2' && !st.done.cr2 && st.cr2Tags.length > 0) scoreCreative('cr2');
   if (id === 'seq1' && (st.storyRemoved || st.storyOrder.length > 0) && !st.done.seq1) scoreStory();
 }
 
@@ -2027,27 +2083,42 @@ function scoreCovers(){
   }
 }
 
-/* vis2: Ocean design */
-const OCEAN_R=[
-  {id:'calm',l:'🌈 Кольори передають спокій',g:true},{id:'theme',l:'🐠 Деталі пасують до океану',g:true},
-  {id:'kids',l:'😊 Виглядає привітно',g:true},{id:'dark',l:'🌑 Тривожний настрій',g:false}
+/* vis2: Illustration mood (3 real 4:3 images, single-choice, no reasons, 3 or 0 pts) */
+const MOOD_OPTS=[
+  {id:'A', file:'mood-a.jpeg', l:'Варіант А', ok:true},
+  {id:'B', file:'mood-b.jpeg', l:'Варіант Б', ok:false},
+  {id:'V', file:'mood-v.jpeg', l:'Варіант В', ok:false}
 ];
-function buildOcean(){
-  const cards=[
-    {id:'A',em:'🌊🐠☀️',bg:'linear-gradient(135deg,#BAE6FD,#38BDF8)',tx:'#0C4A6E',l:'Варіант А · Світлий спокійний'},
-    {id:'B',em:'🦑🌑⚡',bg:'linear-gradient(135deg,#0F172A,#1E293B)',tx:'#CBD5E1',l:'Варіант Б · Темна глибина'},
-    {id:'C',em:'🏄🔥🌊',bg:'linear-gradient(135deg,#0284C7,#1D4ED8)',tx:'#FEF08A',l:'Варіант В · Спортивний екстрим'}
-  ];
-  document.getElementById('oceanOpts').innerHTML = cards.map(c=>`<div class="cc ${st.oceanSel===c.id?'sel':''}" style="background:${c.bg};color:${c.tx};min-height:110px;border-width:3px" onclick="pickOcean('${c.id}')"><span style="font-size:28px">${c.em}</span><span>${c.l}</span></div>`).join('');
-  document.getElementById('oceanReasons').innerHTML = OCEAN_R.map(r=>`<div class="chk-card ${st.oceanReasons.includes(r.id)?'chk':''}" onclick="togOceanR('${r.id}')"><div class="chkb">${st.oceanReasons.includes(r.id)?'✓':''}</div>${r.l}</div>`).join('');
+function buildMood(){
+  document.getElementById('moodOpts').innerHTML = MOOD_OPTS.map(c=>{
+    let cls = '';
+    if (st.moodSel) {
+      if (c.id === 'A') cls = 'ok';
+      else if (st.moodSel === c.id) cls = 'warn-pick';
+    }
+    return `<div class="mood-card ${cls}" onclick="pickMood('${c.id}')">
+      <img src="${c.file}" alt="${c.l}">
+      <div class="mood-lbl">${c.l}</div>
+    </div>`;
+  }).join('');
+  if (st.moodSel) showMoodFeedback(st.moodSel);
 }
-function pickOcean(id){ st.oceanSel=id; document.getElementById('oceanReasonWrap').style.display='block'; buildOcean(); syncClient(); }
-function togOceanR(id){ const i=st.oceanReasons.indexOf(id); if(i>-1)st.oceanReasons.splice(i,1); else st.oceanReasons.push(id); buildOcean(); syncClient(); }
-function scoreOcean(){
-  st.done.vis2=true;
-  const gCnt = st.oceanReasons.filter(id=>OCEAN_R.find(x=>x.id===id)?.g).length;
-  const bad = st.oceanReasons.some(id=>!OCEAN_R.find(x=>x.id===id)?.g);
-  st.sc.vis2 = (st.oceanSel==='A'&&gCnt>=2&&!bad)?3:(st.oceanSel==='A')?2:(gCnt>=1?1:0);
+function showMoodFeedback(id){
+  if (id === 'A') {
+    showFB('ok', `Чудовий вибір! 🎨 Ти точно ${gForm('вловив','вловила')} настрій — м’яке світло, ніжні кольори та плавні лінії створюють відчуття справжнього спокою й затишку.`);
+  } else if (id === 'B') {
+    showFB('warn', 'Красива ілюстрація! Вона чудово передає загадковість і таємничість океанських глибин. А от відчуття спокою та затишку найкраще передає Варіант А — завдяки м’якому світлу й ніжним кольорам.');
+  } else {
+    showFB('warn', 'Класна, жива ілюстрація! У ній багато енергії, руху та пригод. А от відчуття спокою та затишку найкраще передає Варіант А — із м’яким освітленням і плавними лініями.');
+  }
+}
+function pickMood(id){
+  if (st.done.vis2) return;
+  st.moodSel = id;
+  st.done.vis2 = true;
+  st.sc.vis2 = (id === 'A') ? 3 : 0;
+  buildMood();
+  renderPlaylist();
 }
 
 /* alg3: Bug in robot */
@@ -2112,10 +2183,10 @@ function pickStyle(i){
   st.att.vis3=(st.att.vis3||0)+1;
   if(STYLE_IT[i].w){
     st.done.vis3=true; st.sc.vis3 = score3(st.att.vis3); buildStyle(); renderPlaylist();
-    showFB('ok', `✅ Супер! Ти справжній дизайнер-детектив! 🕵️‍♂️ Ти одразу ${gForm('помітив','помітила')}, що скриня намальована в реалістичному 3D-стилі, а інші чотири предмети — затишна казкова мультяшна 3D-графіка!`);
+    showFB('ok', `✅ Супер! Ти ${gForm('вгадав','вгадала')} — саме скриня намальована в іншому стилі!`);
   } else {
     document.getElementById('sty-'+i).classList.add('bad');
-    showFB('warn', `🤔 Цікава думка! «${STYLE_IT[i].l}» справді пасує до лісу, але зверни увагу на те, ЯК намальовані предмети: чотири з них кругленькі й мультяшні, а один — реалістичний, ніби з кіно. Спробуй знайти його!`);
+    showFB('warn', `🤔 «${STYLE_IT[i].l}» пасує до лісу за стилем. Подивись, який предмет виглядає реалістичним, а не мультяшним!`);
   }
 }
 
@@ -2143,48 +2214,119 @@ function pickRule(i){
   }
 }
 
-/* cr1: Chasm */
-const CHASM_IT=[
-  {id:'br',em:'🧱',l:'Міст із блоків',ok:true},{id:'jp',em:'🚀',l:'Реактивний ранець',ok:true},
-  {id:'rp',em:'🪢',l:'Мотузка',ok:true},{id:'tp',em:'🌀',l:'Телепорт',ok:true},
-  {id:'fl',em:'🔦',l:'Ліхтарик',ok:false},{id:'hp',em:'🎧',l:'Навушники',ok:false},
-  {id:'mp',em:'🗺️',l:'Карта',ok:false},{id:'pl',em:'🛏️',l:'Подушка',ok:false}
+/* cr1 (Task 7: New life for objects) & cr2 (Task 14: Tiny world) — open creative probes with 6 MIK tags */
+const CR1_ITEMS=[
+  {id:'o1', file:'creative-1.jpeg', alt:'Парасоля'},
+  {id:'o2', file:'creative-2.jpeg', alt:'Картонна коробка'},
+  {id:'o3', file:'creative-3.jpeg', alt:'Пластикова пляшка'},
+  {id:'o4', file:'creative-4.jpeg', alt:'Шкарпетка'},
+  {id:'o5', file:'creative-5.jpeg', alt:'Ложка'},
+  {id:'o6', file:'creative-6.jpeg', alt:'Рюкзак'},
+  {id:'o7', file:'creative-7.jpeg', alt:'Навушники'},
+  {id:'o8', file:'creative-8.jpeg', alt:'Кепка'}
 ];
-function buildChasm(){
-  document.getElementById('chasmCnt').textContent = `Обрано: ${st.chasmSel.length} / 3`;
-  document.getElementById('chasmGrid').innerHTML = CHASM_IT.map(x=>`<div class="cc ${st.chasmSel.includes(x.id)?'sel':''}" onclick="togChasm('${x.id}')"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
-}
-function togChasm(id){
-  const i=st.chasmSel.indexOf(id);
-  if(i>-1) st.chasmSel.splice(i,1); else if(st.chasmSel.length<3) st.chasmSel.push(id);
-  buildChasm(); syncClient();
-}
-function scoreChasm(){
-  st.done.cr1=true;
-  const g = st.chasmSel.filter(id=>CHASM_IT.find(x=>x.id===id)?.ok).length;
-  st.sc.cr1 = g>=3?3:g===2?2:g===1?1:0;
+const CR_TAGS = {
+  cr1: [
+    {id:'orig',   l:'✨ Нестандартна ідея'},
+    {id:'multi',  l:'💡 Більше ніж 1 ідея'},
+    {id:'combo',  l:'🧩 Поєднує предмети'},
+    {id:'how',    l:'⚙️ Пояснює, як працює'},
+    {id:'detail', l:'🔍 Додає деталі'},
+    {id:'indep',  l:'🚀 Самостійний варіант'}
+  ],
+  cr2: [
+    {id:'indep',  l:'🚀 Самостійно генерує ідеї'},
+    {id:'orig',   l:'✨ Оригінальна ідея'},
+    {id:'multi',  l:'💡 Кілька різних ідей'},
+    {id:'both',   l:'🔄 Бачить і плюси, і труднощі'},
+    {id:'how',    l:'⚙️ Пояснює, як це працюватиме'},
+    {id:'detail', l:'🔍 Додає деталі й розвиває думку'}
+  ]
+};
+
+function calcCreativeScore(cnt){
+  if (cnt >= 5) return { sc: 3, lbl: 'Виражені прояви креативного мислення' };
+  if (cnt >= 3) return { sc: 2, lbl: 'Помітні прояви креативного мислення' };
+  if (cnt >= 1) return { sc: 1, lbl: 'Поодинокі прояви креативності' };
+  return { sc: 0, lbl: 'Проявів майже не зафіксовано' };
 }
 
-/* cr2: Island expedition */
-const EXPED_IT=[
-  {id:'torch',em:'🔦',l:'Ліхтарик',ok:true},{id:'rope',em:'🪢',l:'Мотузка',ok:true},
-  {id:'map',em:'🗺️',l:'Карта',ok:true},{id:'tools',em:'🔧',l:'Інструменти',ok:true},
-  {id:'blanket',em:'🧣',l:'Ковдра',ok:true},{id:'speaker',em:'🔊',l:'Колонка',ok:false},
-  {id:'phone',em:'📱',l:'Телефон без зв\'язку',ok:false},{id:'cam',em:'📷',l:'Фотоапарат',ok:false}
-];
-function buildExped(){
-  document.getElementById('expedCnt').textContent = `Обрано: ${st.expedSel.length} / 3`;
-  document.getElementById('expedGrid').innerHTML = EXPED_IT.map(x=>`<div class="cc ${st.expedSel.includes(x.id)?'sel':''}" onclick="togExped('${x.id}')"><span class="ic">${x.em}</span><span>${x.l}</span></div>`).join('');
+function scoreCreative(taskId){
+  const tags = taskId === 'cr1' ? st.cr1Tags : st.cr2Tags;
+  const res = calcCreativeScore(tags.length);
+  st.sc[taskId] = res.sc;
+  st.done[taskId] = true;
 }
-function togExped(id){
-  const i=st.expedSel.indexOf(id);
-  if(i>-1) st.expedSel.splice(i,1); else if(st.expedSel.length<3) st.expedSel.push(id);
-  buildExped(); syncClient();
+
+function renderCreativityEvaluator(){
+  const card = document.getElementById('creEvalCard');
+  if (!card) return;
+  const id = st.curSlideId;
+  if (id !== 'cr1' && id !== 'cr2') {
+    card.classList.remove('on');
+    return;
+  }
+  card.classList.add('on');
+  const selTags = id === 'cr1' ? st.cr1Tags : st.cr2Tags;
+  const defs = CR_TAGS[id];
+  document.getElementById('creEvalTags').innerHTML = defs.map(t => {
+    const on = selTags.includes(t.id);
+    return `<button class="cre-tag-btn ${on?'on':''}" onclick="toggleCreativeTag('${id}','${t.id}')">
+      <span class="cre-tag-chk">${on?'✓':''}</span><span>${t.l}</span>
+    </button>`;
+  }).join('');
+  const res = calcCreativeScore(selTags.length);
+  document.getElementById('creScoreLbl').textContent = `Оцінка: ${res.sc} / 3 — ${res.lbl}`;
+  const fin = id === 'cr1' ? st.cr1Finished : st.cr2Finished;
+  const btn = document.getElementById('btnCreFinish');
+  if (btn) btn.textContent = fin ? '✅ Похвалу показано' : '✨ Показати похвалу учню';
 }
-function scoreExped(){
-  st.done.cr2=true;
-  const g = st.expedSel.filter(id=>EXPED_IT.find(x=>x.id===id)?.ok).length;
-  st.sc.cr2 = g>=3?3:g===2?2:g===1?1:0;
+
+function toggleCreativeTag(taskId, tagId){
+  const arr = taskId === 'cr1' ? st.cr1Tags : st.cr2Tags;
+  const i = arr.indexOf(tagId);
+  if (i > -1) arr.splice(i, 1); else arr.push(tagId);
+  scoreCreative(taskId);
+  renderCreativityEvaluator();
+  renderPlaylist();
+  saveSession();
+}
+
+function finishCreativeTask(){
+  const id = st.curSlideId;
+  if (id !== 'cr1' && id !== 'cr2') return;
+  scoreCreative(id);
+  if (id === 'cr1') {
+    st.cr1Finished = true;
+    showFB('ok', `Крута фантазія! 💡 Ти ${gForm('подивився','подивилася')} на звичайні речі зовсім по-новому — саме так народжуються найцікавіші винаходи!`);
+  } else {
+    st.cr2Finished = true;
+    showFB('ok', `Неймовірна уява! 💡 Ти ${gForm('придумав','придумала')} стільки цікавого про світ маленьких людей — саме з таких сміливих запитань «а що, якби?» починаються великі ідеї!`);
+  }
+  renderCreativityEvaluator();
+  renderPlaylist();
+}
+
+function buildCr1(){
+  document.getElementById('cre1Grid').innerHTML = CR1_ITEMS.map(x => `
+    <div class="cre-card ${st.cr1Sel.includes(x.id)?'sel':''}" onclick="togCr1('${x.id}')">
+      <img src="${x.file}" alt="${x.alt}">
+    </div>`).join('');
+  if (st.cr1Finished) {
+    showFB('ok', `Крута фантазія! 💡 Ти ${gForm('подивився','подивилася')} на звичайні речі зовсім по-новому — саме так народжуються найцікавіші винаходи!`);
+  }
+}
+function togCr1(id){
+  const i = st.cr1Sel.indexOf(id);
+  if (i > -1) st.cr1Sel.splice(i, 1); else st.cr1Sel.push(id);
+  buildCr1();
+  syncClient();
+}
+
+function buildCr2(){
+  if (st.cr2Finished) {
+    showFB('ok', `Неймовірна уява! 💡 Ти ${gForm('придумав','придумала')} стільки цікавого про світ маленьких людей — саме з таких сміливих запитань «а що, якби?» починаються великі ідеї!`);
+  }
 }
 
 /* seq1: Story sequence (6 shuffled 4:3 images, no text captions, 0-3 auto-scoring) */
