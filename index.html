@@ -1464,11 +1464,11 @@ function openClientWindow() {
           box-shadow:0 16px 46px rgba(46,67,164,.10)
         }
         #cRoot{zoom:1.08}
-        #cRoot:has(.cp-wrap),#cRoot:has(.story-cards),#cRoot:has(.tiny-world-wrap),#cRoot:has(.cre-grid){zoom:1}
+        #cRoot:has(.cp-wrap),#cRoot:has(.story-cards),#cRoot:has(.tiny-world-wrap),#cRoot:has(.cre-grid),#cRoot:has(.welcome-wrap){zoom:1}
         @media(max-width:960px){#cRoot{zoom:1}}
       </style>
       </head><body>
-      <div class="c-hdr"><div class="logo-badge"><span class="logo-pill">GoITeens</span> Діагностична подорож</div><div class="c-prog"><div class="c-prog-f" id="cProg" style="width:10%"></div></div></div>
+      <div class="c-hdr"><div class="logo-badge"><span class="logo-pill">GoITeens</span> Подорож відкриттів</div><div class="c-prog"><div class="c-prog-f" id="cProg" style="width:10%"></div></div></div>
       <div class="c-main"><div class="c-card"><div id="cRoot"></div></div></div>
       </body></html>`);
     clientWin.document.close();
@@ -1616,8 +1616,7 @@ function renderSlide() {
 
   // Notes & behavior tags
   if (id === 'intro') {
-    const ready = gForm('Готовий', 'Готова');
-    document.getElementById('noteSay').textContent = `«Привіт, ${st.name}! Сьогодні ми пограємо у короткі інтерактивні завдання. Тут немає правильних чи неправильних відповідей — просто кажи вголос, що обираєш, а я буду натискати на екрані. ${ready}?»`;
+    document.getElementById('noteSay').textContent = `«Привіт, ${st.name}! На тебе сьогодні чекає справжня подорож відкриттів — будемо розгадувати загадки, фантазувати й шукати незвичайні рішення. Тут немає неправильних відповідей, просто ділися своїми думками. Ну що, почнімо?»`;
     document.getElementById('noteWatch').textContent = `Спочатку поставте Питання 1 зверху (хто ініціатор), а потім переходьте до привітання та завдань.`;
     renderNotesTags(true);
   } else if (id === 'interest') {
@@ -1634,13 +1633,15 @@ function renderSlide() {
   const b = document.getElementById('pvStageBody');
 
   if (id === 'intro') {
-    b.innerHTML = `<div style="text-align:center;padding:24px 10px">
-      <div style="font-size:50px;margin-bottom:12px">🤖 🧩 🎨 🔍 📖</div>
-      <h2 class="t-h2" style="font-size:26px;margin-bottom:12px">Привіт, ${st.name}! 👋</h2>
-      <div style="background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:18px;max-width:540px;margin:0 auto;text-align:left;font-size:15px;line-height:1.65">
-        Сьогодні на тебе чекає <strong>інтерактивна подорож</strong>: будеш керувати роботом, розв'язувати логічні загадки, оцінювати обкладинки ігор та рятувати героя!<br><br>
-        Тут <strong>немає поганих відповідей</strong> — просто кажи вголос, що обираєш, а я буду натискати! 🚀
+    b.innerHTML = `<div class="welcome-wrap" style="text-align:center;padding:8px 10px">
+      <img src="welcome-hero.jpeg" alt="Подорож відкриттів" style="width:100%;max-width:440px;max-height:220px;object-fit:cover;border-radius:16px;display:block;margin:0 auto 12px;box-shadow:0 8px 24px rgba(46,67,164,.10)">
+      <h2 class="t-h2" style="font-size:26px;margin-bottom:10px">Привіт, ${st.name}! 👋</h2>
+      <div style="background:var(--surf);border:1.5px solid var(--brd);border-radius:14px;padding:15px 18px;max-width:560px;margin:0 auto;text-align:left;font-size:14.5px;line-height:1.55">
+        <p style="margin-bottom:8px">На тебе чекає <strong>подорож відкриттів</strong>!</p>
+        <p style="margin-bottom:8px">Сьогодні ми будемо розгадувати загадки, фантазувати, шукати незвичайні рішення та відкривати щось нове.</p>
+        <p style="margin:0">Не хвилюйся, якщо не знаєш відповіді. Просто ділися своїми думками, а я допоможу з усім іншим.</p>
       </div>
+      <button class="btn btn-p" style="margin-top:14px;padding:11px 26px;font-size:15px;border-radius:12px;box-shadow:0 6px 18px rgba(254,200,48,.35)" onclick="nextSlide()">Ну що, почнімо? 🚀</button>
     </div>`;
   } else if (id === 'alg1') {
     b.innerHTML = `<div class="t-tag">Завдання ${taskNum} · Алгоритмічне мислення</div>
