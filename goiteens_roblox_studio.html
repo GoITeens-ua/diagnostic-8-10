@@ -1,0 +1,3248 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoITeens × Roblox Studio — Космічна станція та Детонатор</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #1e1e24;
+    --bg-studio: #25252d;
+    --bg-panel: #2d2d37;
+    --bg-hover: #383846;
+    --border: #3f3f4e;
+    --text-main: #f3f4f6;
+    --text-muted: #a1a1aa;
+    --accent-blue: #00a2ff;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-yellow: #FEC830;
+    --goit-blue: #2E43A4;
+    --goit-yellow: #FEC830;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+  }
+
+  input, textarea, select {
+    user-select: text;
+    font-family: inherit;
+  }
+
+  /* ═══ APP SHELL ═══ */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+  }
+
+  /* ═══ TOP RIBBON (TABS + TOOLS) ═══ */
+  .ribbon-wrap {
+    background: var(--bg-studio);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .ribbon-tabs-bar {
+    height: 32px;
+    background: #18181d;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .ribbon-tabs-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+
+  .brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 12px;
+    margin-right: 8px;
+    color: #fff;
+  }
+
+  .brand-pill {
+    background: var(--goit-yellow);
+    color: #111827;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .tab-btn {
+    height: 100%;
+    padding: 0 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .tab-btn.active {
+    color: #fff;
+    border-bottom-color: var(--accent-blue);
+    background: var(--bg-studio);
+  }
+
+  .ribbon-tabs-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scenario-chip {
+    background: rgba(0, 162, 255, 0.15);
+    border: 1px solid rgba(0, 162, 255, 0.4);
+    color: #7dd3fc;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .icon-mini-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .icon-mini-btn:hover {
+    border-color: var(--accent-blue);
+    background: var(--bg-hover);
+  }
+
+  .ribbon-tools {
+    height: 48px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .tools-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid #484858;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .tool-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--accent-blue);
+    transform: translateY(-1px);
+  }
+
+  .tool-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .tool-btn.done {
+    border-color: rgba(34, 197, 94, 0.65);
+    background: rgba(34, 197, 94, 0.12);
+  }
+
+  .tool-btn.run-btn {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .tool-btn.play-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border: none;
+    color: #fff;
+    font-weight: 800;
+    padding: 6px 15px;
+    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.3);
+  }
+
+  .tool-btn.stop-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    color: #fff;
+    font-weight: 800;
+    padding: 6px 15px;
+  }
+
+  /* ═══ MAIN WORKSPACE ═══ */
+  .workspace-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ═══ 3D VIEWPORT ═══ */
+  .viewport-wrap {
+    flex: 1;
+    position: relative;
+    background: #090d16;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  #threeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Floating Top Step Hint Banner */
+  .step-hint-bar {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24, 24, 30, 0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100% - 28px);
+    z-index: 12;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .step-hint-badge {
+    background: var(--accent-blue);
+    color: #fff;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .step-hint-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #f8fafc;
+    line-height: 1.35;
+  }
+
+  /* Space Meteor Alert HUD */
+  .meteor-hud {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(220, 38, 38, 0.9);
+    border: 2px solid #fca5a5;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 12.5px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    z-index: 14;
+    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.5);
+    animation: pulseWarn 1.1s infinite;
+  }
+
+  .meteor-hud.visible {
+    display: inline-flex;
+  }
+
+  @keyframes pulseWarn {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.04); }
+  }
+
+  /* Roblox ProximityPrompt Overlay (Space Station) */
+  .proximity-prompt {
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    transform: translateX(-50%);
+    background: rgba(17, 24, 39, 0.92);
+    border: 2px solid var(--accent-blue);
+    border-radius: 14px;
+    padding: 10px 16px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 16;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 162, 255, 0.4);
+    transition: transform 0.12s;
+  }
+
+  .proximity-prompt.visible {
+    display: inline-flex;
+  }
+
+  .proximity-prompt:hover {
+    transform: translateX(-50%) scale(1.04);
+  }
+
+  .prompt-key {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: #fff;
+    color: #111827;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 #9ca3af;
+  }
+
+  .prompt-labels {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .prompt-obj {
+    font-size: 11px;
+    color: #93c5fd;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .prompt-act {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  /* Detonator Draggable / Clickable TextButton */
+  .roblox-ui-btn {
+    position: absolute;
+    left: 36px;
+    top: 86px;
+    min-width: 148px;
+    padding: 12px 20px;
+    background: #ef4444;
+    color: #fff;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    cursor: grab;
+    z-index: 14;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .roblox-ui-btn.visible { display: inline-flex; }
+  .roblox-ui-btn.selected-ui { outline: 3px dashed #38bdf8; outline-offset: 4px; }
+  .roblox-ui-btn.play-mode { cursor: pointer; outline: none; }
+  .roblox-ui-btn.cooldown { opacity: 0.55; cursor: wait; }
+
+  /* Bottom HUDs */
+  .viewport-bottom-left {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .hud-pill {
+    background: rgba(24, 24, 30, 0.86);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .kbd {
+    background: #334155;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #fff;
+    margin: 0 2px;
+  }
+
+  .cam-reset-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(24, 24, 30, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 12;
+  }
+
+  .cam-reset-btn:hover {
+    border-color: var(--accent-blue);
+    color: #fff;
+  }
+
+  /* Outcome Banner (Victory / Collision) */
+  .outcome-banner {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 14, 24, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 24;
+    padding: 16px;
+  }
+
+  .outcome-banner.visible { display: flex; }
+
+  .outcome-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--goit-yellow);
+    border-radius: 18px;
+    padding: 24px 28px;
+    text-align: center;
+    max-width: 440px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .outcome-card.danger { border-color: var(--accent-red); }
+  .outcome-card h2 { font-size: 21px; margin-bottom: 10px; color: var(--goit-yellow); }
+  .outcome-card.danger h2 { color: #fca5a5; }
+  .outcome-card p { font-size: 13.5px; color: #e2e8f0; line-height: 1.5; margin-bottom: 18px; }
+  .outcome-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ═══ STUDIO SIDEBAR (EXPLORER + PROPERTIES) ═══ */
+  .studio-sidebar {
+    width: 268px;
+    background: var(--bg-studio);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .panel-sec {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .panel-sec.explorer-sec {
+    flex: 0 0 46%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-sec.props-sec {
+    flex: 1;
+  }
+
+  .panel-hdr {
+    height: 30px;
+    background: #1b1b21;
+    border-bottom: 1px solid var(--border);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 7px;
+  }
+
+  /* Explorer Tree */
+  .tree-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #e2e8f0;
+    gap: 6px;
+  }
+
+  .tree-row:hover { background: var(--bg-hover); }
+  .tree-row.selected { background: rgba(0, 162, 255, 0.25); color: #fff; font-weight: 600; }
+
+  .tree-ind-1 { padding-left: 18px; }
+  .tree-ind-2 { padding-left: 32px; }
+  .tree-ind-3 { padding-left: 46px; }
+
+  .tree-add-btn {
+    background: rgba(0, 162, 255, 0.2);
+    border: 1px solid rgba(0, 162, 255, 0.55);
+    color: #7dd3fc;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tree-add-btn:hover {
+    background: var(--accent-blue);
+    color: #fff;
+  }
+
+  /* Properties */
+  .prop-group { margin-bottom: 11px; }
+  .prop-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .prop-input, .prop-select {
+    width: 100%;
+    background: #18181d;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .prop-input:focus, .prop-select:focus { border-color: var(--accent-blue); }
+  .prop-range { width: 100%; accent-color: var(--accent-blue); cursor: pointer; }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .color-swatch {
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .color-swatch.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--accent-blue);
+  }
+
+  /* ═══ MIK PANEL (GOITEENS ACCENTS) ═══ */
+  .mik-panel {
+    width: 332px;
+    background: #161822;
+    border-left: 2px solid var(--goit-yellow);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .mik-panel.visible { display: flex; }
+
+  .mik-hdr {
+    padding: 11px 13px;
+    background: linear-gradient(145deg, var(--goit-blue), #1b2559);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mik-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .mik-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .pin-badge {
+    background: rgba(254, 200, 48, 0.2);
+    border: 1px solid var(--goit-yellow);
+    color: var(--goit-yellow);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  /* Scenario Switcher */
+  .sc-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 3px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+  }
+
+  .sc-btn {
+    padding: 6px 6px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .sc-btn.active {
+    background: var(--goit-yellow);
+    color: #111827;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .live-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 7px;
+    color: #e2e8f0;
+  }
+
+  .copy-link-btn {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--goit-yellow);
+    color: #111827;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .copy-link-btn:hover { filter: brightness(1.06); }
+
+  .mik-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .mik-step-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--goit-yellow);
+  }
+
+  .mik-quote {
+    background: rgba(46, 67, 164, 0.28);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 0 8px 8px 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0f2fe;
+    font-style: italic;
+  }
+
+  .mik-steps-box {
+    background: #202330;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #f1f5f9;
+  }
+
+  .mik-steps-box ol { padding-left: 16px; margin-top: 4px; }
+  .mik-steps-box li { margin-bottom: 4px; }
+
+  .mik-watch {
+    background: rgba(254, 200, 48, 0.08);
+    border: 1px solid rgba(254, 200, 48, 0.28);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #fef08a;
+  }
+
+  .mik-parents {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1.5px solid rgba(34, 197, 94, 0.45);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #dcfce7;
+  }
+
+  .mik-footer {
+    padding: 9px 13px;
+    background: #1b1e29;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .mik-nav-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #2a2e3d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mik-nav-btn.primary {
+    background: var(--goit-blue);
+    border-color: #4f67d6;
+  }
+
+  .mik-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ═══ MODALS (SCRIPT EDITOR, RESET, PIN) ═══ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 16, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-hdr {
+    padding: 13px 16px;
+    background: #1d1d24;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-hdr h3 { font-size: 14.5px; font-weight: 800; }
+  .modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .modal-close:hover { color: #fff; }
+  .modal-body { padding: 16px; overflow-y: auto; }
+
+  .lua-wrap {
+    display: flex;
+    background: #14141a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .lua-lines {
+    width: 36px;
+    padding: 10px 6px;
+    background: #1c1c24;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    text-align: right;
+    border-right: 1px solid var(--border);
+  }
+
+  .lua-ta {
+    flex: 1;
+    min-height: 210px;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+  }
+
+  .lua-info {
+    background: rgba(0, 162, 255, 0.1);
+    border: 1px solid rgba(0, 162, 255, 0.3);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0f2fe;
+    margin-bottom: 14px;
+  }
+
+  .lua-info code {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #fde047;
+  }
+
+  .btn-primary {
+    padding: 8px 15px;
+    background: var(--accent-green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    padding: 8px 13px;
+    background: #383846;
+    color: #fff;
+    border: 1px solid #525266;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  /* PIN GATE */
+  .pin-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #1e293b, #0f172a);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .pin-overlay.visible { display: flex; }
+
+  .pin-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 28px;
+    width: 100%;
+    max-width: 370px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .pin-input {
+    width: 100%;
+    padding: 11px;
+    background: #18181d;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    letter-spacing: 10px;
+    text-align: center;
+    outline: none;
+    margin: 14px 0 10px;
+  }
+
+  .pin-input:focus { border-color: var(--accent-blue); }
+
+  /* DEVICE GUARD (<700px) */
+  .device-guard {
+    position: fixed;
+    inset: 0;
+    background: #14141a;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    z-index: 200;
+  }
+
+  @media (max-width: 699px) {
+    .device-guard { display: flex; }
+  }
+
+  /* TOASTS */
+  .toast-wrap {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: rgba(20, 22, 30, 0.95);
+    border: 1px solid var(--accent-blue);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .toast.ok { border-color: var(--accent-green); color: #bbf7d0; }
+  .toast.warn { border-color: var(--goit-yellow); color: #fef08a; }
+  .toast.err { border-color: var(--accent-red); color: #fecaca; }
+</style>
+</head>
+<body>
+
+<!-- DEVICE GUARD -->
+<div class="device-guard">
+  <div style="max-width:340px;">
+    <div style="font-size:46px;margin-bottom:12px;">💻</div>
+    <h2 style="font-size:19px;margin-bottom:8px;">Відкрий на комп'ютері або планшеті</h2>
+    <p style="color:#a1a1aa;font-size:13.5px;line-height:1.55;">
+      Веб-симулятор Roblox Studio працює на комп'ютері, ноутбуці або планшеті в горизонтальному положенні.
+    </p>
+  </div>
+</div>
+
+<!-- PIN LOCK SCREEN -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-card">
+    <div style="font-size:38px;">🚀</div>
+    <h2 style="font-size:19px;margin:8px 0 6px;">Доступ до Roblox Studio</h2>
+    <p id="pinDesc" style="color:var(--text-muted);font-size:13px;line-height:1.45;">
+      Введи 4-значний PIN-код, який надіслав викладач GoITeens.
+    </p>
+    <input type="text" id="pinInput" class="pin-input" maxlength="4" placeholder="••••" inputmode="numeric">
+    <div id="pinError" style="color:#fca5a5;font-size:12px;min-height:17px;margin-bottom:8px;"></div>
+    <button class="btn-primary" style="width:100%;padding:10px;" onclick="submitPin()">Увійти в проєкт →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-shell">
+  <!-- ROBLOX STUDIO RIBBON -->
+  <header class="ribbon-wrap">
+    <div class="ribbon-tabs-bar">
+      <div class="ribbon-tabs-left">
+        <div class="brand-tag">
+          <span class="brand-pill">GoITeens</span>
+          <span>Roblox Studio</span>
+        </div>
+        <button class="tab-btn active" id="tabModel" onclick="switchTab('Model')">Model</button>
+        <button class="tab-btn" id="tabTest" onclick="switchTab('Test')">Test</button>
+        <button class="tab-btn" id="tabToolbox" onclick="switchTab('Toolbox')">Toolbox</button>
+      </div>
+      <div class="ribbon-tabs-right">
+        <span class="scenario-chip" id="topScenarioChip">🚀 Космічна станція</span>
+        <button class="icon-mini-btn" id="btnMute" onclick="toggleMute()" title="Увімкнути/вимкнути звук">🔊 Звук</button>
+        <button class="icon-mini-btn" onclick="openResetModal()" title="Скинути сцену">🔄 Скинути сцену</button>
+      </div>
+    </div>
+
+    <div class="ribbon-tools" id="ribbonTools"></div>
+  </header>
+
+  <!-- WORKSPACE BODY -->
+  <div class="workspace-body">
+    <!-- 3D VIEWPORT -->
+    <main class="viewport-wrap" id="viewportWrap">
+      <canvas id="threeCanvas"></canvas>
+
+      <!-- Step Hint Banner -->
+      <div class="step-hint-bar">
+        <span class="step-hint-badge" id="hintBadge">Крок 1</span>
+        <span class="step-hint-text" id="hintText">Натисни вкладку Test → ▶ Run, щоб побачити, як метеорит летить до Землі!</span>
+      </div>
+
+      <!-- Meteor Alert HUD -->
+      <div class="meteor-hud" id="meteorHud">☄️ УВАГА! Метеорит летить до Землі!</div>
+
+      <!-- ProximityPrompt Interactive Overlay -->
+      <button class="proximity-prompt" id="proximityPrompt" onclick="triggerSpaceRescue()">
+        <div class="prompt-key" id="promptKeyChar">E</div>
+        <div class="prompt-labels">
+          <span class="prompt-obj" id="promptObjLabel">Панель керування</span>
+          <span class="prompt-act" id="promptActLabel">Активувати захист</span>
+        </div>
+      </button>
+
+      <!-- Detonator TextButton Overlay -->
+      <button class="roblox-ui-btn" id="robloxUiBtn">TextButton</button>
+
+      <!-- Bottom Left HUD -->
+      <div class="viewport-bottom-left" id="viewportHud"></div>
+
+      <!-- Reset Camera Button -->
+      <button class="cam-reset-btn" onclick="resetCamera()">🎥 Скинути камеру</button>
+
+      <!-- Outcome Banner -->
+      <div class="outcome-banner" id="outcomeBanner">
+        <div class="outcome-card" id="outcomeCard">
+          <h2 id="outcomeTitle">🌍 ПЛАНЕТУ ВРЯТОВАНО!</h2>
+          <p id="outcomeDesc">Метеорит знищено, а Земля та космічна станція залишились цілими!</p>
+          <div class="outcome-actions">
+            <button class="btn-primary" onclick="restartSimulation()">🔄 Спробувати ще раз</button>
+            <button class="btn-secondary" onclick="stopSimulation()">⏹ Повернутись у Studio</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- STUDIO EXPLORER & PROPERTIES -->
+    <aside class="studio-sidebar">
+      <section class="panel-sec explorer-sec">
+        <div class="panel-hdr">
+          <span>Explorer</span>
+          <span style="font-size:10px;opacity:.7">Ієрархія</span>
+        </div>
+        <div class="panel-body" id="explorerBody"></div>
+      </section>
+
+      <section class="panel-sec props-sec">
+        <div class="panel-hdr">
+          <span>Properties</span>
+          <span id="propTargetLabel" style="color:#7dd3fc;text-transform:none">—</span>
+        </div>
+        <div class="panel-body" id="propertiesBody"></div>
+      </section>
+    </aside>
+
+    <!-- MIK CONTROL PANEL -->
+    <aside class="mik-panel" id="mikPanel">
+      <div class="mik-hdr">
+        <div class="mik-top-row">
+          <span class="mik-title">🎛️ Пульт МІКа · Roblox</span>
+          <span class="pin-badge" id="mikPinBadge">PIN: ----</span>
+        </div>
+        <div class="sc-switcher">
+          <button class="sc-btn active" id="scBtnSpace" onclick="switchScenario('space')">🚀 Космічна станція</button>
+          <button class="sc-btn" id="scBtnDet" onclick="switchScenario('detonator')">💣 Детонатор</button>
+        </div>
+        <div class="live-row">
+          <span id="liveStatusText">🟡 Очікування учня...</span>
+          <span style="opacity:.7">PeerJS LIVE</span>
+        </div>
+        <button class="copy-link-btn" onclick="copyStudentLink()">📋 Скопіювати посилання для учня</button>
+      </div>
+
+      <div class="mik-body" id="mikBody"></div>
+
+      <div class="mik-footer">
+        <button class="mik-nav-btn" id="mikPrevBtn" onclick="mikChangeStep(-1)">← Назад</button>
+        <button class="mik-nav-btn primary" id="mikNextBtn" onclick="mikChangeStep(1)">Далі →</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- LUA SCRIPT EDITOR MODAL -->
+<div class="modal-overlay" id="scriptModal">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <h3 id="scriptModalTitle">📜 Script — Редактор коду Lua</h3>
+      <button class="modal-close" onclick="closeScriptModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="lua-wrap">
+        <div class="lua-lines" id="luaLineNums">1</div>
+        <textarea id="luaCodeInput" class="lua-ta" spellcheck="false" placeholder="-- Встав або напиши Lua-код..."></textarea>
+      </div>
+      <div class="lua-info" id="luaExplainBox"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="insertPresetLua()">📋 Вставити готовий скрипт</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="closeScriptModal()">Скасувати</button>
+          <button class="btn-primary" onclick="saveLuaScript()">💾 Зберегти скрипт</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESET CONFIRM MODAL -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-card" style="max-width:390px;">
+    <div class="modal-hdr">
+      <h3>🔄 Скинути сцену?</h3>
+      <button class="modal-close" onclick="closeResetModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted);line-height:1.5;margin-bottom:16px;">
+        Усі побудовані об'єкти та скрипти поточного сценарію будуть очищені до початкового стану.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeResetModal()">Скасувати</button>
+        <button class="btn-primary" style="background:var(--accent-red);" onclick="confirmResetScene()">Скинути</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   1. CONSTANTS, LUA PRESETS & MIK SCENARIO SCRIPTS
+═══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'goit_roblox_dual_v2';
+const STORAGE_TTL = 2 * 60 * 60 * 1000;
+const MIK_SECRET = 'goit2026';
+
+const SPACE_LUA = `local meteorit = workspace:WaitForChild("Meteor")
+local zemlya = workspace:WaitForChild("Earth")
+local prompt = script.Parent:WaitForChild("ProximityPrompt")
+local tween = game:GetService("TweenService"):Create(
+	meteorit, TweenInfo.new(20),
+	{Position = zemlya.Position + Vector3.new(0, 15, 0)}
+)
+tween:Play()
+
+prompt.Triggered:Connect(function()
+	tween:Cancel()
+	local ex = Instance.new("Explosion")
+	ex.Position = meteorit.Position
+	ex.Parent = workspace
+	meteorit:Destroy()
+end)`;
+
+const DETONATOR_LUA = `local function boom()
+exp = Instance.new("Explosion")
+exp.Position = Workspace.Part.Position
+exp.Parent = Workspace
+end
+
+script.Parent.Activated:Connect(boom)`;
+
+const COLOR_SWATCHES = [
+  { name: 'Чорний', hex: '#111827' },
+  { name: 'Червоний', hex: '#ef4444' },
+  { name: 'Блакитний', hex: '#06b6d4' },
+  { name: 'Жовтий', hex: '#facc15' },
+  { name: 'Білий', hex: '#f8fafc' },
+  { name: 'Металік', hex: '#64748b' },
+  { name: 'Зелений', hex: '#22c55e' },
+  { name: 'Фіолетовий', hex: '#a855f7' }
+];
+
+const SCENARIO_STEPS = {
+  space: [
+    {
+      title: 'Крок 1. Знайомство та запуск сцени (Run)',
+      hint: 'Відкрий вкладку Test і натисни ▶ Run — подивись, що зараз станеться із Землею!',
+      quote: '«Привіт! Сьогодні ти станеш розробником у Roblox Studio і врятуєш планету Земля від метеорита! Спочатку подивимось, що відбувається на сцені — відкрий вкладку Test і натисни ▶ Run.»',
+      steps: [
+        'Переходимо на вкладку <b>Test</b> і натискаємо <b>▶ Run</b>.',
+        'Дивимося, як метеорит летить до Землі, стикається з нею — і обидва об\'єкти вибухають.',
+        'Натискаємо <b>⏹ Stop</b>, щоб повернути планету й почати будувати захисну станцію!'
+      ],
+      watch: 'Ефектний старт одразу формулює мету гри: треба побудувати космічну станцію й кнопку порятунку.'
+    },
+    {
+      title: 'Крок 2. Перша стіна станції та прозоре вікно',
+      hint: 'У вкладці Model додай 🧱 Part (Стіна) та 📐 Wedge (Кути), потім налаштуй вікно в Properties (чорний, Transparency 0.5, Reflectance 0.5).',
+      quote: '«Почнемо з першої стіни нашої футуристичної станції! Додай базові деталі Part і скошені кути Wedge, а вікно зробимо напівпрозорим із дзеркальним блиском.»',
+      steps: [
+        'У вкладці <b>Model</b> натискаємо <b>🧱 Part (Стіна)</b>, а потім <b>📐 Wedge (Кути)</b>.',
+        'В <b>Explorer</b> клікаємо на <b>Window</b> (вікно) і в <b>Properties</b> виставляємо: <b>Color</b> — чорний, <b>Transparency</b> — <code>0.5</code>, <b>Reflectance</b> — <code>0.5</code>.'
+      ],
+      watch: 'Покажи дитині, як зміна Transparency і Reflectance перетворює звичайний блок на космічне скло.'
+    },
+    {
+      title: 'Крок 3. Групування (Wall1) і створення кімнати',
+      hint: 'Натисни 📦 Group (Wall1), потім 📑 Дублювати ×3 та 🏠 Дах (Part).',
+      quote: '«Щоб не будувати кожну стіну з нуля, справжні розробники групують деталі в модель і дублюють її! Згрупуй стіну в Wall1 і збери цілу станцію.»',
+      steps: [
+        'Натискаємо <b>📦 Group (Wall1)</b> — деталі об\'єднаються в модель <b>Wall1</b> в Explorer.',
+        'Натискаємо <b>📑 Дублювати ×3</b> — з\'являться 4 стіни кімнати з панорамним видом на Землю.',
+        'Натискаємо <b>🏠 Дах (Part)</b>, щоб накрити станцію зверху.'
+      ],
+      watch: 'Зверни увагу на Explorer: замість купи розрізнених деталей там охайні моделі Wall1..Wall4 та Roof.'
+    },
+    {
+      title: 'Крок 4. Додаємо космічні монітори',
+      hint: 'Додай 🖥️ Монітор (Part+Decal) у Model (і натисни + Decal в Explorer) АБО обери готовий монітор у вкладці Toolbox.',
+      quote: '«Справжня космічна станція не буває без радарів і моніторів! Можеш створити екран сам через Part + Decal або взяти готовий у Toolbox.»',
+      steps: [
+        '<b>Варіант 1 (Model):</b> натискаємо <b>🖥️ Монітор (Part+Decal)</b>, далі в Explorer біля Monitor тиснемо <b>+ Decal</b> і в Properties обираємо картинку радара.',
+        '<b>Варіант 2 (Toolbox):</b> відкриваємо вкладку <b>Toolbox</b> і додаємо готовий монітор (без зайвих скриптів).'
+      ],
+      watch: 'Дай дитині самій обрати текстуру монітора (Радар Землі, Тривога або Системи станції).'
+    },
+    {
+      title: 'Крок 5. Створюємо кнопку порятунку',
+      hint: 'У вкладці Model натисни 🔴 Кнопка (Part) і за бажанням зміни її колір у Properties.',
+      quote: '«Тепер головний елемент нашої місії — кнопка активації захисту всередині станції! Вона має бути яскравою і помітною.»',
+      steps: [
+        'У вкладці <b>Model</b> натискаємо <b>🔴 Кнопка (Part)</b>.',
+        'Клікаємо на <b>SaveButton</b> в Explorer — за бажанням у <b>Properties</b> змінюємо її колір.'
+      ],
+      watch: 'Кнопка з\'являється прямо перед місцем спавну гравця всередині станції.'
+    },
+    {
+      title: 'Крок 6. Додаємо взаємодію (ProximityPrompt)',
+      hint: 'В Explorer біля SaveButton натисни «+ Prompt» і налаштуй ActionText / ObjectText / клавішу E у Properties.',
+      quote: '«Щоб герой міг підійти до кнопки й натиснути клавішу E, додамо спеціальний елемент Roblox — ProximityPrompt!»',
+      steps: [
+        'В <b>Explorer</b> біля <b>SaveButton</b> натискаємо кнопку <b>+ Prompt</b>.',
+        'Клікаємо на <b>ProximityPrompt</b> і перевіряємо в <b>Properties</b>: <b>ActionText</b> — <code>Активувати захист</code>, <b>ObjectText</b> — <code>Панель керування</code>, <b>KeyboardKeyCode</b> — <code>E</code>.'
+      ],
+      watch: 'Дитина може змінити напис ActionText на свій, наприклад «Знищити метеорит!».'
+    },
+    {
+      title: 'Крок 7. Програмуємо порятунок (Lua Script)',
+      hint: 'В Explorer біля SaveButton натисни «+ Script», встав готовий Lua-код і натисни «💾 Зберегти скрипт».',
+      quote: '«Оживляємо кнопку справжнім кодом на мові Lua! Цей скрипт зупинить політ метеорита, створить вибух і знищить лише метеорит, зберігши Землю.»',
+      steps: [
+        'В <b>Explorer</b> біля <b>SaveButton</b> натискаємо <b>+ Script</b>.',
+        'У вікні редактора тиснемо <b>📋 Вставити готовий скрипт</b>.',
+        'Коротко показуємо 3 головні команди: <code>TweenService</code> (політ), <code>Instance.new("Explosion")</code> (вибух), <code>meteorit:Destroy()</code> (знищення).',
+        'Натискаємо <b>💾 Зберегти скрипт</b>.'
+      ],
+      watch: 'Поясни просто: «Коли гравець тисне E, спрацьовує prompt.Triggered — і метеорит вибухає в космосі!»'
+    },
+    {
+      title: 'Крок 8. Фінальний тест (▶ Play) та підсумок',
+      hint: 'Відкрий Test → ▶ Play, підійди героєм (WASD) до кнопки й натисни E, щоб врятувати Землю!',
+      quote: '«Усе готово! Тисни Test → ▶ Play! Підбігай на WASD до своєї кнопки й тисни клавішу E, поки метеорит не долетів до Землі!»',
+      steps: [
+        'Натискаємо <b>Test → ▶ Play</b>.',
+        'Рухаємося героєм (<b>W, A, S, D</b>) до кнопки <b>SaveButton</b> всередині станції.',
+        'Коли з\'явиться підказка <b>[E] Активувати захист</b> — натискаємо <b>E</b> (або клікаємо по підказці) і рятуємо планету!'
+      ],
+      watch: 'Святкуємо перемогу разом із дитиною!',
+      parentsNote: 'Обов\'язково проговоріть батькам: це полегшена веб-демо версія Roblox Studio, щоб не витрачати час пробного уроку на встановлення та реєстрацію. На повному курсі дитина працює у справжньому Roblox Studio, де створює повноцінні 3D-ігри та пише власні скрипти на Lua. Важливо: для навчання потрібен ПК або ноутбук на Windows 10/11 або macOS (на Windows 7/XP Roblox Studio не встановлюється).'
+    }
+  ],
+  detonator: [
+    {
+      title: 'Крок 1. Класична карта (Classic Baseplate)',
+      hint: 'Оглянь 3D-платформу (обертай камеру мишкою) і переходимо до створення блоку.',
+      quote: '«Сьогодні ми створимо міні-гру "Детонатор", де потрібно врятуватися від зомбі! Ось наша класична карта Classic Baseplate.»',
+      steps: [
+        'Знайомимося з 3D-сценою, панелями <b>Explorer</b> та <b>Properties</b>.',
+        'Проговорюємо керування у грі: <b>W, A, S, D</b> — рух, <b>Пробіл</b> — стрибок.'
+      ],
+      watch: 'Перевір, чи зручно дитині обертати камеру мишкою.'
+    },
+    {
+      title: 'Крок 2. Створюємо блок-детонатор (Part)',
+      hint: 'У вкладці Model натисни 🧱 Part (Block), щоб створити майбутній детонатор.',
+      quote: '«Додаймо блок-детонатор, який буде вибухати! Натисни вгорі Part (Block).»',
+      steps: [
+        'У вкладці <b>Model</b> натискаємо <b>🧱 Part (Block)</b>.',
+        'Дивимося, як блок з\'явився на карті та в <b>Explorer → Workspace → Part</b>.'
+      ],
+      watch: 'Блок одразу виділяється в Properties.'
+    },
+    {
+      title: 'Крок 3. Колір і матеріал блоку',
+      hint: 'У панелі Properties зміни колір і матеріал блоку Part (напр. Neon або Brick).',
+      quote: '«Зробімо детонатор яскравим і помітним — обери колір і матеріал у Properties справа!»',
+      steps: [
+        'В <b>Properties</b> обираємо яскравий колір.',
+        'Змінюємо <b>Material</b> (Neon, Metal, DiamondPlate, Brick) та за бажанням розмір.'
+      ],
+      watch: 'Хвалимо за вибір кольору та матеріалу.'
+    },
+    {
+      title: 'Крок 4. Кнопка інтерфейсу (ScreenGUI → TextButton)',
+      hint: 'Натисни 🖼️ UI (ScreenGUI → TextButton), перетягни кнопку по сцені та перейменуй у Properties.',
+      quote: '«Тепер додамо кнопку на екран, щоб підривати детонатор на відстані! Натискай UI.»',
+      steps: [
+        'Натискаємо <b>🖼️ UI (ScreenGUI → TextButton)</b>.',
+        'Перетягуємо кнопку мишкою по сцені у зручний кут.',
+        'У <b>Properties → Text</b> змінюємо напис (напр. <b>БУМ! 💣</b>).'
+      ],
+      watch: 'Переконайся, що кнопка не перекриває центр екрана.'
+    },
+    {
+      title: 'Крок 5. Програмуємо кнопку (LocalScript)',
+      hint: 'Натисни 📜 LocalScript (або + Script в Explorer), встав Lua-код і збережи.',
+      quote: '«Оживляємо кнопку кодом Lua! Коли натиснемо кнопку, у позиції нашого блоку Part створиться вибух.»',
+      steps: [
+        'Натискаємо <b>📜 LocalScript</b> на панелі (або <b>+ Script</b> біля TextButton в Explorer).',
+        'Тиснемо <b>📋 Вставити готовий скрипт</b> і <b>💾 Зберегти скрипт</b>.'
+      ],
+      watch: 'Зверни увагу на рядок script.Parent.Activated:Connect(boom).'
+    },
+    {
+      title: 'Крок 6. Зомбі та запуск гри (▶ Play)',
+      hint: 'У вкладці Toolbox додай 3–5 зомбі, потім натисни Test → ▶ Play і підірви їх!',
+      quote: '«Додаймо противників у Toolbox і запускаймо гру! Тікай на WASD, заманюй зомбі до блоку й тисни свою кнопку!»',
+      steps: [
+        'У вкладці <b>Toolbox</b> натискаємо <b>🧟 Додати зомбі</b> 3–5 разів.',
+        'У вкладці <b>Test</b> тиснемо <b>▶ Play</b>, тікаємо на <b>WASD + Пробіл</b> і тиснемо кнопку детонатора!'
+      ],
+      watch: 'Святкуємо перемогу!',
+      parentsNote: 'Обов\'язково проговоріть батькам: це полегшена веб-демо версія Roblox Studio для пробного уроку. На курсі діти працюють у справжньому Roblox Studio на Windows 10/11 або macOS.'
+    }
+  ]
+};
+
+/* ═══ 2-HOUR DYNAMIC PIN ═══ */
+function pinForBucket(bucket) {
+  const h = ((bucket * 2654435761) ^ 0x7B4D3) >>> 0;
+  return String(1000 + (h % 9000));
+}
+function getCurrentPin() {
+  return pinForBucket(Math.floor(Date.now() / (2 * 3600 * 1000)));
+}
+function isValidPin(code) {
+  if (!code || code.length !== 4) return false;
+  const b = Math.floor(Date.now() / (2 * 3600 * 1000));
+  return code === pinForBucket(b) || code === pinForBucket(b - 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. APP STATE & DEFAULTS
+═══════════════════════════════════════════════════════════════ */
+const urlParams = new URLSearchParams(window.location.search);
+const isPreviewEnv = (
+  window.location.protocol === 'about:' ||
+  window.location.protocol === 'blob:' ||
+  window.location.hostname === ''
+);
+const isMikMode = urlParams.get('mik') === MIK_SECRET || (isPreviewEnv && !urlParams.get('pin'));
+const initialSc = urlParams.get('sc') === 'detonator' ? 'detonator' : 'space';
+
+function createDefaultSpaceState() {
+  return {
+    wallBase: false,
+    wallWedge: false,
+    wallGrouped: false,
+    wallName: 'Wall1',
+    roomDuplicated: false,
+    roofAdded: false,
+    windowColor: '#111827',
+    windowTransparency: 0.2,
+    windowReflectance: 0.1,
+    monitorAdded: false,
+    decalAdded: false,
+    decalTexture: 'radar', // 'radar' | 'alert' | 'systems'
+    buttonAdded: false,
+    buttonColor: '#ef4444',
+    promptAdded: false,
+    promptAction: 'Активувати захист',
+    promptObject: 'Панель керування',
+    promptKey: 'E',
+    scriptAdded: false,
+    scriptSaved: false,
+    scriptCode: ''
+  };
+}
+
+function createDefaultDetonatorState() {
+  return {
+    partAdded: false,
+    partColor: '#ef4444',
+    partMaterial: 'Plastic',
+    partSize: 4,
+    uiAdded: false,
+    uiText: 'TextButton',
+    uiColor: '#ef4444',
+    uiLeft: 36,
+    uiTop: 86,
+    scriptAdded: false,
+    scriptSaved: false,
+    scriptCode: '',
+    zombies: []
+  };
+}
+
+let state = {
+  scenario: initialSc,
+  activeTab: 'Model',
+  step: 0,
+  selectedId: null,
+  simMode: 'edit', // 'edit' | 'run' | 'play'
+  muted: false,
+  space: createDefaultSpaceState(),
+  detonator: createDefaultDetonatorState()
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   3. WEB AUDIO SYNTHESIZED SFX
+═══════════════════════════════════════════════════════════════ */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playSfx(type) {
+  if (state.muted) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (type === 'click') {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === 'prompt') {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'boom') {
+      const dur = 0.85;
+      const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.0);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(480, now);
+      flt.frequency.exponentialRampToValueAtTime(55, now + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.8, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start(now);
+    } else if (type === 'victory') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        g.gain.setValueAtTime(0.18, now + idx * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.32);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.33);
+      });
+    }
+  } catch (e) {}
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  document.getElementById('btnMute').textContent = state.muted ? '🔇 Без звуку' : '🔊 Звук';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. PEERJS LIVE SYNC & LOCALSTORAGE
+═══════════════════════════════════════════════════════════════ */
+let peer = null;
+let peerConn = null;
+let roomId = urlParams.get('room') || ('goitrblx-' + Math.random().toString(36).slice(2, 8));
+
+function initPeer() {
+  if (typeof Peer === 'undefined') return;
+  try {
+    if (isMikMode) {
+      peer = new Peer(roomId);
+      peer.on('connection', (conn) => {
+        peerConn = conn;
+        setLiveBadge(true);
+        conn.on('data', (msg) => handlePeerMsg(msg));
+        conn.on('close', () => { peerConn = null; setLiveBadge(false); });
+        setTimeout(() => {
+          sendPeer({ type: 'mikSync', scenario: state.scenario, step: state.step });
+        }, 400);
+      });
+    } else if (urlParams.get('room')) {
+      peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(urlParams.get('room'));
+        conn.on('open', () => {
+          peerConn = conn;
+          sendStudentSync();
+        });
+        conn.on('data', (msg) => handlePeerMsg(msg));
+      });
+    }
+  } catch (e) {}
+}
+
+function setLiveBadge(online) {
+  const el = document.getElementById('liveStatusText');
+  if (!el) return;
+  el.textContent = online ? '🟢 Учень онлайн (LIVE)' : '🟡 Очікування учня...';
+  el.style.color = online ? '#86efac' : '#fde047';
+}
+
+function sendPeer(payload) {
+  if (peerConn && peerConn.open) {
+    try { peerConn.send(payload); } catch (e) {}
+  }
+}
+
+function sendStudentSync() {
+  saveToStorage();
+  if (!isMikMode) {
+    sendPeer({
+      type: 'studentState',
+      scenario: state.scenario,
+      simMode: state.simMode,
+      space: state.space,
+      detonator: state.detonator
+    });
+  }
+}
+
+function handlePeerMsg(msg) {
+  if (!msg || !msg.type) return;
+  if (msg.type === 'mikSync' && !isMikMode) {
+    if (msg.scenario && msg.scenario !== state.scenario) {
+      applyScenarioSwitch(msg.scenario, true);
+    }
+    if (typeof msg.step === 'number') {
+      state.step = msg.step;
+      renderStepHint();
+    }
+  } else if (msg.type === 'mikReset' && !isMikMode) {
+    performSceneReset(true);
+  } else if (msg.type === 'studentState' && isMikMode) {
+    if (msg.scenario && msg.scenario !== state.scenario) {
+      applyScenarioSwitch(msg.scenario, true);
+    }
+    if (msg.space) state.space = msg.space;
+    if (msg.detonator) state.detonator = msg.detonator;
+    rebuildActiveScene();
+    renderAllUI();
+    if (msg.simMode && msg.simMode !== state.simMode) {
+      setSimMode(msg.simMode, true);
+    }
+  } else if (msg.type === 'spaceRescue' && isMikMode) {
+    executeSpaceRescue(true);
+  } else if (msg.type === 'detBoom' && isMikMode) {
+    executeDetonatorBoom(true);
+  }
+}
+
+function copyStudentLink() {
+  const pin = getCurrentPin();
+  const url = `${window.location.origin}${window.location.pathname}?pin=${pin}&room=${roomId}&sc=${state.scenario}`;
+  const ta = document.createElement('textarea');
+  ta.value = url;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('Посилання для учня скопійовано! (діє 2 години)', 'ok');
+  } catch (e) {
+    showToast('Посилання: ' + url, 'warn');
+  }
+  document.body.removeChild(ta);
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ts: Date.now(), state }));
+  } catch (e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed.ts || Date.now() - parsed.ts > STORAGE_TTL) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    if (parsed.state) {
+      state.space = Object.assign(createDefaultSpaceState(), parsed.state.space || {});
+      state.detonator = Object.assign(createDefaultDetonatorState(), parsed.state.detonator || {});
+      if (!urlParams.get('sc') && parsed.state.scenario) {
+        state.scenario = parsed.state.scenario;
+      }
+      state.step = parsed.state.step || 0;
+      state.simMode = 'edit';
+    }
+  } catch (e) {}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   5. THREE.JS 3D ENGINE (SPACE STATION + DETONATOR)
+═══════════════════════════════════════════════════════════════ */
+let scene, camera, renderer;
+let worldGroup = null;
+let playerGroup = null;
+let fxParticles = [];
+
+// Space Scenario Refs
+let earthMesh = null, earthAtmo = null, meteorGroup = null;
+let meteorTrail = [];
+let meteorActive = false, meteorDestroyed = false, earthDestroyed = false;
+let meteorProgress = 0;
+const METEOR_START = new THREE.Vector3(-42, 24, -46);
+const EARTH_POS = new THREE.Vector3(0, 12, -38);
+const BUTTON_POS = new THREE.Vector3(0, 0, -4.2);
+
+// Detonator Scenario Refs
+let detPartMesh = null;
+let detZombies = [];
+let detDefeated = 0, detTotal = 0, detCooldown = false, detHitPause = 0;
+
+// Camera & Controls
+let camYaw = 0.55, camPitch = 0.42, camDist = 26;
+let isDraggingCam = false, lastMX = 0, lastMY = 0;
+const keysPressed = {};
+let playerPos = new THREE.Vector3(0, 0, 2);
+let playerVelY = 0, playerYaw = Math.PI, playerOnGround = true, walkCycle = 0;
+let camShake = 0;
+
+/* ═══ PROCEDURAL TEXTURES ═══ */
+function makeEarthTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  // Ocean
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#1d4ed8');
+  grad.addColorStop(0.5, '#0284c7');
+  grad.addColorStop(1, '#1e3a8a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+  // Continents
+  ctx.fillStyle = '#22c55e';
+  const blobs = [
+    [90, 95, 52, 32], [135, 145, 38, 45], [260, 88, 65, 34],
+    [305, 145, 42, 38], [415, 105, 58, 36], [440, 168, 32, 22]
+  ];
+  blobs.forEach(([x, y, rx, ry]) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  // Polar ice
+  ctx.fillStyle = 'rgba(248,250,252,0.85)';
+  ctx.fillRect(0, 0, 512, 18);
+  ctx.fillRect(0, 238, 512, 18);
+  // Clouds
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  for (let i = 0; i < 24; i++) {
+    ctx.beginPath();
+    ctx.ellipse(Math.random() * 512, 25 + Math.random() * 206, 20 + Math.random() * 35, 5 + Math.random() * 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeMonitorTexture(type) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#071324';
+  ctx.fillRect(0, 0, 256, 160);
+  ctx.strokeStyle = '#0ea5e9';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 248, 152);
+
+  if (type === 'alert') {
+    ctx.fillStyle = '#450a0a';
+    ctx.fillRect(8, 8, 240, 144);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 22px Inter, sans-serif';
+    ctx.fillText('⚠️ ТРИВОГА!', 52, 54);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 16px JetBrains Mono, monospace';
+    ctx.fillText('METEOR DETECTED', 42, 92);
+    ctx.fillStyle = '#fca5a5';
+    ctx.fillText('TARGET: EARTH', 54, 122);
+  } else if (type === 'systems') {
+    ctx.fillStyle = '#22c55e';
+    ctx.font = 'bold 15px JetBrains Mono, monospace';
+    ctx.fillText('STATION SYSTEMS: OK', 24, 38);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(24, 56, 175, 14);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(24, 84, 130, 14);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(24, 112, 200, 14);
+  } else {
+    // Radar
+    ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+    ctx.lineWidth = 2;
+    [22, 42, 60].forEach(r => {
+      ctx.beginPath(); ctx.arc(128, 84, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(128, 84, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(82, 46, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.fillText('RADAR: EARTH ORBIT', 48, 22);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeStudTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#8b95a5';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#737d8c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, 126, 126);
+  [[32,32],[96,32],[32,96],[96,96]].forEach(([x,y]) => {
+    ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = '#9ea8b8'; ctx.fill();
+    ctx.strokeStyle = '#6c7685'; ctx.stroke();
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(24, 24);
+  return t;
+}
+
+const earthTexture = makeEarthTexture();
+const studTexture = makeStudTexture();
+
+function initThree() {
+  const canvas = document.getElementById('threeCanvas');
+  const wrap = document.getElementById('viewportWrap');
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(55, wrap.clientWidth / wrap.clientHeight, 0.1, 300);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+
+  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+  scene.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+  dir.position.set(22, 34, 24);
+  dir.castShadow = true;
+  scene.add(dir);
+
+  worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  playerGroup = createBlockyCharacter('#facc15', '#2563eb', '#16a34a', false);
+  playerGroup.visible = false;
+  scene.add(playerGroup);
+
+  // Orbit Camera Controls
+  canvas.addEventListener('mousedown', (e) => {
+    isDraggingCam = true;
+    lastMX = e.clientX; lastMY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => { isDraggingCam = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDraggingCam) return;
+    const dx = e.clientX - lastMX;
+    const dy = e.clientY - lastMY;
+    lastMX = e.clientX; lastMY = e.clientY;
+    camYaw -= dx * 0.0065;
+    camPitch = Math.max(0.12, Math.min(1.3, camPitch + dy * 0.0065));
+  });
+  canvas.addEventListener('wheel', (e) => {
+    if (state.simMode === 'play') return;
+    camDist = Math.max(11, Math.min(58, camDist + e.deltaY * 0.025));
+  }, { passive: true });
+
+  window.addEventListener('resize', onResize);
+  onResize();
+}
+
+function onResize() {
+  const wrap = document.getElementById('viewportWrap');
+  if (!wrap || !renderer || !camera) return;
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+
+function resetCamera() {
+  camYaw = state.scenario === 'space' ? 0.45 : 0.65;
+  camPitch = state.scenario === 'space' ? 0.36 : 0.52;
+  camDist = state.scenario === 'space' ? 27 : 25;
+}
+
+function createBlockyCharacter(headC, torsoC, legC, isZombie) {
+  const g = new THREE.Group();
+  const mH = new THREE.MeshStandardMaterial({ color: headC, roughness: 0.45 });
+  const mT = new THREE.MeshStandardMaterial({ color: torsoC, roughness: 0.55 });
+  const mL = new THREE.MeshStandardMaterial({ color: legC, roughness: 0.6 });
+
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.68), mL);
+  legL.position.set(-0.36, 0.68, 0);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.68), mL);
+  legR.position.set(0.36, 0.68, 0);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.55, 0.78), mT);
+  torso.position.set(0, 2.12, 0);
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.45, 0.58), mH);
+  armL.position.set(-1.0, 2.12, isZombie ? 0.52 : 0);
+  if (isZombie) armL.rotation.x = -Math.PI / 2.2;
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.45, 0.58), mH);
+  armR.position.set(1.0, 2.12, isZombie ? 0.52 : 0);
+  if (isZombie) armR.rotation.x = -Math.PI / 2.2;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.02, 1.02), mH);
+  head.position.set(0, 3.45, 0);
+
+  const eyeM = new THREE.MeshBasicMaterial({ color: isZombie ? '#dc2626' : '#111827' });
+  const eL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.08), eyeM);
+  eL.position.set(-0.22, 3.52, 0.5);
+  const eR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.08), eyeM);
+  eR.position.set(0.22, 3.52, 0.5);
+
+  g.add(legL, legR, torso, armL, armR, head, eL, eR);
+  g.userData = { legL, legR, armL, armR };
+  return g;
+}
+
+function clearWorldGroup() {
+  while (worldGroup.children.length > 0) {
+    worldGroup.remove(worldGroup.children[0]);
+  }
+  fxParticles.forEach(p => scene.remove(p.mesh));
+  fxParticles = [];
+  earthMesh = null; earthAtmo = null; meteorGroup = null; meteorTrail = [];
+  detPartMesh = null; detZombies = [];
+}
+
+/* ═══ BUILD SPACE STATION 3D SCENE ═══ */
+function buildWallAssembly(s) {
+  const wg = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.65, roughness: 0.35 });
+
+  // Base & top Parts
+  const bottom = new THREE.Mesh(new THREE.BoxGeometry(14, 1.4, 0.8), frameMat);
+  bottom.position.set(0, 0.7, 0);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 0.8), frameMat);
+  top.position.set(0, 6.4, 0);
+  wg.add(bottom, top);
+
+  if (s.wallWedge) {
+    // Left & Right Pillars + Angled Wedges
+    const pL = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.5, 0.85), frameMat);
+    pL.position.set(-6.25, 3.65, 0);
+    const pR = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.5, 0.85), frameMat);
+    pR.position.set(6.25, 3.65, 0);
+
+    const wedgeGeo = new THREE.ConeGeometry(1.2, 1.8, 3);
+    const wL = new THREE.Mesh(wedgeGeo, frameMat);
+    wL.position.set(-5.0, 5.2, 0); wL.rotation.z = -Math.PI / 4;
+    const wR = new THREE.Mesh(wedgeGeo, frameMat);
+    wR.position.set(5.0, 5.2, 0); wR.rotation.z = Math.PI / 4;
+
+    // Futuristic Window Part
+    const winMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(s.windowColor || '#111827'),
+      transparent: true,
+      opacity: Math.max(0.08, 1 - Number(s.windowTransparency)),
+      metalness: Number(s.windowReflectance),
+      roughness: Math.max(0.05, 0.6 - Number(s.windowReflectance) * 0.5)
+    });
+    const win = new THREE.Mesh(new THREE.BoxGeometry(11, 4.4, 0.35), winMat);
+    win.position.set(0, 3.6, 0);
+
+    wg.add(pL, pR, wL, wR, win);
+  }
+  return wg;
+}
+
+function buildSpaceScene() {
+  scene.background = new THREE.Color('#050814');
+  scene.fog = new THREE.Fog('#050814', 95, 220);
+
+  // 1. Starfield (700 stars)
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(700 * 3);
+  for (let i = 0; i < 700; i++) {
+    const r = 80 + Math.random() * 110;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    starPos[i * 3 + 1] = r * Math.cos(ph);
+    starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 }));
+  worldGroup.add(stars);
+
+  // 2. Planet Earth
+  earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(9.5, 36, 36),
+    new THREE.MeshStandardMaterial({ map: earthTexture, roughness: 0.65, metalness: 0.05 })
+  );
+  earthMesh.position.copy(EARTH_POS);
+  worldGroup.add(earthMesh);
+
+  earthAtmo = new THREE.Mesh(
+    new THREE.SphereGeometry(10.1, 32, 32),
+    new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.16, side: THREE.BackSide })
+  );
+  earthAtmo.position.copy(EARTH_POS);
+  worldGroup.add(earthAtmo);
+
+  // 3. Meteor with fiery glow
+  meteorGroup = new THREE.Group();
+  const rock = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(2.6, 1),
+    new THREE.MeshStandardMaterial({ color: '#7c2d12', emissive: '#ea580c', emissiveIntensity: 0.75, roughness: 0.85 })
+  );
+  const fireHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(3.2, 16, 16),
+    new THREE.MeshBasicMaterial({ color: '#f97316', transparent: true, opacity: 0.35 })
+  );
+  meteorGroup.add(rock, fireHalo);
+  meteorGroup.position.copy(METEOR_START);
+  worldGroup.add(meteorGroup);
+
+  // 4. SpaceDeck Platform & SpawnLocation
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(18, 0.9, 18),
+    new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.55, roughness: 0.4 })
+  );
+  deck.position.set(0, -0.45, 0);
+  deck.receiveShadow = true;
+  worldGroup.add(deck);
+
+  const deckTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(18.4, 0.25, 18.4),
+    new THREE.MeshStandardMaterial({ color: '#00a2ff', emissive: '#00a2ff', emissiveIntensity: 0.6 })
+  );
+  deckTrim.position.set(0, -0.85, 0);
+  worldGroup.add(deckTrim);
+
+  const spawnPad = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.14, 3.2),
+    new THREE.MeshStandardMaterial({ color: '#0ea5e9', emissive: '#0284c7', emissiveIntensity: 0.5 })
+  );
+  spawnPad.position.set(0, 0.07, 3.8);
+  worldGroup.add(spawnPad);
+
+  const s = state.space;
+
+  // 5. Station Walls & Roof
+  if (s.wallBase) {
+    const w1 = buildWallAssembly(s);
+    w1.position.set(0, 0, -7.2); // Front panoramic wall facing Earth
+    worldGroup.add(w1);
+
+    if (s.roomDuplicated) {
+      const w2 = buildWallAssembly(s);
+      w2.position.set(-7.2, 0, 0); w2.rotation.y = Math.PI / 2;
+      const w3 = buildWallAssembly(s);
+      w3.position.set(7.2, 0, 0); w3.rotation.y = -Math.PI / 2;
+      const w4 = buildWallAssembly(s);
+      w4.position.set(0, 0, 7.2); w4.rotation.y = Math.PI;
+      w4.scale.set(0.65, 1, 1); // Leave sleek entrance gap
+      worldGroup.add(w2, w3, w4);
+    }
+  }
+
+  if (s.roofAdded) {
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(15.6, 0.7, 15.6),
+      new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.7, roughness: 0.35 })
+    );
+    roof.position.set(0, 7.35, 0);
+    worldGroup.add(roof);
+  }
+
+  // 6. Monitor (Part + Decal)
+  if (s.monitorAdded) {
+    const monGroup = new THREE.Group();
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, 2.2, 0.5),
+      new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.7 })
+    );
+    stand.position.set(0, 1.1, 0);
+    const screen = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 2.5, 0.3),
+      new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.4 })
+    );
+    screen.position.set(0, 2.7, 0);
+    monGroup.add(stand, screen);
+
+    if (s.decalAdded) {
+      const decalPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.85, 2.18),
+        new THREE.MeshBasicMaterial({ map: makeMonitorTexture(s.decalTexture) })
+      );
+      decalPlane.position.set(0, 2.7, 0.17);
+      monGroup.add(decalPlane);
+    }
+    monGroup.position.set(-4.3, 0, -4.4);
+    monGroup.rotation.y = 0.45;
+    worldGroup.add(monGroup);
+  }
+
+  // 7. Rescue Button (SaveButton)
+  if (s.buttonAdded) {
+    const ped = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 1.05, 1.8, 16),
+      new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.65, roughness: 0.35 })
+    );
+    ped.position.set(BUTTON_POS.x, 0.9, BUTTON_POS.z);
+    const capCol = new THREE.Color(s.buttonColor || '#ef4444');
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.68, 0.68, 0.42, 18),
+      new THREE.MeshStandardMaterial({ color: capCol, emissive: capCol, emissiveIntensity: 0.65 })
+    );
+    cap.position.set(BUTTON_POS.x, 1.98, BUTTON_POS.z);
+    worldGroup.add(ped, cap);
+  }
+}
+
+/* ═══ BUILD DETONATOR 3D SCENE ═══ */
+function buildDetonatorScene() {
+  scene.background = new THREE.Color('#87ceeb');
+  scene.fog = new THREE.Fog('#87ceeb', 65, 145);
+
+  const bp = new THREE.Mesh(
+    new THREE.BoxGeometry(64, 1, 64),
+    new THREE.MeshStandardMaterial({ map: studTexture, roughness: 0.85 })
+  );
+  bp.position.y = -0.5;
+  bp.receiveShadow = true;
+  worldGroup.add(bp);
+
+  const d = state.detonator;
+  if (d.partAdded) {
+    const sz = Number(d.partSize) || 4;
+    const col = new THREE.Color(d.partColor || '#ef4444');
+    let mat;
+    if (d.partMaterial === 'Neon') {
+      mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.8, roughness: 0.2 });
+    } else if (d.partMaterial === 'Metal' || d.partMaterial === 'DiamondPlate') {
+      mat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.82, roughness: 0.28 });
+    } else {
+      mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.55 });
+    }
+    detPartMesh = new THREE.Mesh(new THREE.BoxGeometry(sz, sz * 0.65, sz), mat);
+    detPartMesh.position.set(0, (sz * 0.65) / 2, 0);
+    detPartMesh.castShadow = true;
+    worldGroup.add(detPartMesh);
+  }
+
+  detZombies = [];
+  d.zombies.forEach(z => {
+    const zg = createBlockyCharacter('#65a30d', '#78350f', '#3f6212', true);
+    zg.position.set(z.x, 0, z.z);
+    worldGroup.add(zg);
+    detZombies.push({
+      id: z.id,
+      group: zg,
+      alive: true,
+      flying: false,
+      vel: new THREE.Vector3(),
+      rot: new THREE.Vector3()
+    });
+  });
+}
+
+function rebuildActiveScene() {
+  clearWorldGroup();
+  if (state.scenario === 'space') {
+    buildSpaceScene();
+  } else {
+    buildDetonatorScene();
+  }
+}
+
+/* ═══ 3D EXPLOSION FX ═══ */
+function spawnExplosion(pos, scale = 1) {
+  playSfx('boom');
+  camShake = 0.7 * scale;
+
+  const fb = new THREE.Mesh(
+    new THREE.SphereGeometry(1.2 * scale, 20, 20),
+    new THREE.MeshBasicMaterial({ color: '#ff6b0a', transparent: true, opacity: 0.92 })
+  );
+  fb.position.copy(pos);
+  scene.add(fb);
+  fxParticles.push({ type: 'fb', mesh: fb, age: 0, maxAge: 0.7, scale });
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1 * scale, 2 * scale, 32),
+    new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+  );
+  ring.position.copy(pos);
+  ring.lookAt(camera.position);
+  scene.add(ring);
+  fxParticles.push({ type: 'ring', mesh: ring, age: 0, maxAge: 0.6, scale });
+
+  for (let i = 0; i < 38; i++) {
+    const sp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45 * scale, 0.45 * scale, 0.45 * scale),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#facc15' : '#ef4444' })
+    );
+    sp.position.copy(pos);
+    const vel = new THREE.Vector3(
+      (Math.random() - 0.5) * 24 * scale,
+      (Math.random() - 0.3) * 22 * scale,
+      (Math.random() - 0.5) * 24 * scale
+    );
+    scene.add(sp);
+    fxParticles.push({ type: 'spark', mesh: sp, vel, age: 0, maxAge: 0.95 + Math.random() * 0.4 });
+  }
+}
+
+/* ═══ ANIMATION LOOP ═══ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // Earth slow rotation
+  if (earthMesh && earthMesh.visible) {
+    earthMesh.rotation.y += dt * 0.14;
+  }
+
+  // Update Explosion FX
+  for (let i = fxParticles.length - 1; i >= 0; i--) {
+    const p = fxParticles[i];
+    p.age += dt;
+    const t = p.age / p.maxAge;
+    if (t >= 1) {
+      scene.remove(p.mesh);
+      fxParticles.splice(i, 1);
+      continue;
+    }
+    if (p.type === 'fb') {
+      const sc = 1 + t * 6.5 * p.scale;
+      p.mesh.scale.setScalar(sc);
+      p.mesh.material.opacity = (1 - t) * 0.9;
+    } else if (p.type === 'ring') {
+      const sc = 1 + t * 9 * p.scale;
+      p.mesh.scale.setScalar(sc);
+      p.mesh.material.opacity = (1 - t) * 0.85;
+    } else {
+      if (state.scenario === 'detonator') p.vel.y -= 24 * dt;
+      p.mesh.position.addScaledVector(p.vel, dt);
+      p.mesh.rotation.x += 7 * dt;
+      p.mesh.scale.setScalar(1 - t);
+    }
+  }
+
+  if (state.scenario === 'space') {
+    updateSpaceLoop(dt);
+  } else {
+    updateDetonatorLoop(dt);
+  }
+
+  // Camera
+  if (state.simMode === 'play') {
+    const targetCam = new THREE.Vector3(
+      playerPos.x + Math.sin(camYaw) * 11.5,
+      playerPos.y + 6.5,
+      playerPos.z + Math.cos(camYaw) * 11.5
+    );
+    camera.position.lerp(targetCam, 0.14);
+    if (camShake > 0) {
+      camera.position.x += (Math.random() - 0.5) * camShake;
+      camera.position.y += (Math.random() - 0.5) * camShake;
+      camShake = Math.max(0, camShake - dt * 1.8);
+    }
+    camera.lookAt(playerPos.x, playerPos.y + 2.4, playerPos.z - (state.scenario === 'space' ? 6 : 0));
+  } else {
+    const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    const cy = Math.sin(camPitch) * camDist + 3;
+    const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    camera.position.set(cx, cy, cz);
+    if (camShake > 0) {
+      camera.position.x += (Math.random() - 0.5) * camShake;
+      camera.position.y += (Math.random() - 0.5) * camShake;
+      camShake = Math.max(0, camShake - dt * 1.8);
+    }
+    camera.lookAt(0, 2, state.scenario === 'space' ? -10 : 0);
+  }
+
+  renderer.render(scene, camera);
+}
+
+function updatePlayerMovement(dt, bound) {
+  let mx = 0, mz = 0;
+  if (keysPressed['KeyW'] || keysPressed['ArrowUp']) mz -= 1;
+  if (keysPressed['KeyS'] || keysPressed['ArrowDown']) mz += 1;
+  if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) mx -= 1;
+  if (keysPressed['KeyD'] || keysPressed['ArrowRight']) mx += 1;
+
+  if (mx !== 0 || mz !== 0) {
+    const len = Math.hypot(mx, mz);
+    mx /= len; mz /= len;
+    const speed = 10.5;
+    playerPos.x = Math.max(-bound, Math.min(bound, playerPos.x + mx * speed * dt));
+    playerPos.z = Math.max(-bound, Math.min(bound, playerPos.z + mz * speed * dt));
+    playerYaw = Math.atan2(mx, mz);
+    walkCycle += dt * 11;
+    const sw = Math.sin(walkCycle) * 0.55;
+    playerGroup.userData.legL.rotation.x = sw;
+    playerGroup.userData.legR.rotation.x = -sw;
+    playerGroup.userData.armL.rotation.x = -sw * 0.7;
+    playerGroup.userData.armR.rotation.x = sw * 0.7;
+  } else {
+    playerGroup.userData.legL.rotation.x *= 0.8;
+    playerGroup.userData.legR.rotation.x *= 0.8;
+  }
+
+  if (keysPressed['Space'] && playerOnGround) {
+    playerVelY = 12;
+    playerOnGround = false;
+  }
+  playerVelY -= 30 * dt;
+  playerPos.y += playerVelY * dt;
+  if (playerPos.y <= 0) {
+    playerPos.y = 0; playerVelY = 0; playerOnGround = true;
+  }
+  playerGroup.position.copy(playerPos);
+  playerGroup.rotation.y = playerYaw;
+}
+
+function updateSpaceLoop(dt) {
+  if (state.simMode === 'play') {
+    updatePlayerMovement(dt, 7.6);
+    // Check distance to SaveButton for ProximityPrompt
+    const s = state.space;
+    const promptEl = document.getElementById('proximityPrompt');
+    const nearBtn = s.buttonAdded && s.promptAdded && !meteorDestroyed && !earthDestroyed &&
+                    playerPos.distanceTo(BUTTON_POS) < 5.2;
+    promptEl.classList.toggle('visible', nearBtn);
+  } else {
+    document.getElementById('proximityPrompt').classList.remove('visible');
+  }
+
+  if ((state.simMode === 'run' || state.simMode === 'play') && meteorActive && !meteorDestroyed && !earthDestroyed && meteorGroup) {
+    const duration = state.simMode === 'run' ? 6.0 : 13.5;
+    meteorProgress = Math.min(1, meteorProgress + dt / duration);
+    meteorGroup.position.lerpVectors(METEOR_START, EARTH_POS, meteorProgress);
+    meteorGroup.rotation.x += dt * 2.2;
+    meteorGroup.rotation.y += dt * 1.6;
+
+    // Trail spark
+    if (Math.random() < 0.45) {
+      const sp = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.55, 0.55),
+        new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? '#f97316' : '#facc15' })
+      );
+      sp.position.copy(meteorGroup.position).add(new THREE.Vector3((Math.random()-0.5)*1.5, (Math.random()-0.5)*1.5, (Math.random()-0.5)*1.5));
+      scene.add(sp);
+      fxParticles.push({ type: 'spark', mesh: sp, vel: new THREE.Vector3(0, 0.5, 0), age: 0, maxAge: 0.45 });
+    }
+
+    if (meteorProgress >= 1) {
+      earthDestroyed = true;
+      meteorDestroyed = true;
+      meteorActive = false;
+      if (earthMesh) earthMesh.visible = false;
+      if (earthAtmo) earthAtmo.visible = false;
+      if (meteorGroup) meteorGroup.visible = false;
+      document.getElementById('meteorHud').classList.remove('visible');
+      spawnExplosion(EARTH_POS, 2.2);
+      showOutcome(
+        true,
+        '💥 Зіткнення! Планета знищена',
+        'Метеорит врізався в Землю! Натисни «Повернутись у Studio», побудуй станцію та запрограмуй кнопку захисту.'
+      );
+    }
+  }
+}
+
+function updateDetonatorLoop(dt) {
+  if (state.simMode !== 'play') return;
+  if (detHitPause > 0) { detHitPause -= dt; return; }
+  updatePlayerMovement(dt, 28);
+
+  detZombies.forEach((z, idx) => {
+    if (z.flying) {
+      z.vel.y -= 28 * dt;
+      z.group.position.addScaledVector(z.vel, dt);
+      z.group.rotation.x += z.rot.x * dt;
+      z.group.rotation.y += z.rot.y * dt;
+      if (z.group.position.y < -8) { z.flying = false; z.group.visible = false; }
+      return;
+    }
+    if (!z.alive) return;
+    const toP = new THREE.Vector3(playerPos.x - z.group.position.x, 0, playerPos.z - z.group.position.z);
+    if (toP.length() > 1.45) {
+      toP.normalize();
+      z.group.position.x += toP.x * 5.2 * dt;
+      z.group.position.z += toP.z * 5.2 * dt;
+      z.group.rotation.y = Math.atan2(toP.x, toP.z);
+      const sw = Math.sin(clock.elapsedTime * 7 + idx) * 0.45;
+      z.group.userData.legL.rotation.x = sw;
+      z.group.userData.legR.rotation.x = -sw;
+    } else {
+      showToast('Ой! Зомбі наздогнав! Тікай швидше й тисни детонатор!', 'err');
+      detHitPause = 1.2;
+      setTimeout(() => { if (state.simMode === 'play') playerPos.set(0, 0, 18); }, 1150);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   6. SIMULATION CONTROLS (RUN / PLAY / STOP / RESCUE / BOOM)
+═══════════════════════════════════════════════════════════════ */
+function setSimMode(mode, fromRemote = false) {
+  state.simMode = mode;
+  clearAllKeys();
+  document.getElementById('outcomeBanner').classList.remove('visible');
+  document.getElementById('proximityPrompt').classList.remove('visible');
+
+  if (mode === 'edit') {
+    playerGroup.visible = false;
+    meteorActive = false;
+    meteorDestroyed = false;
+    earthDestroyed = false;
+    meteorProgress = 0;
+    document.getElementById('meteorHud').classList.remove('visible');
+    rebuildActiveScene();
+  } else if (state.scenario === 'space') {
+    rebuildActiveScene();
+    meteorActive = true;
+    meteorDestroyed = false;
+    earthDestroyed = false;
+    meteorProgress = 0;
+    document.getElementById('meteorHud').classList.add('visible');
+
+    if (mode === 'play') {
+      playerPos.set(0, 0, 3.8);
+      playerYaw = Math.PI;
+      camYaw = 0;
+      playerGroup.visible = true;
+      showToast('▶ Play запущено! Підійди на WASD до кнопки й натисни E!', 'ok');
+    } else {
+      playerGroup.visible = false;
+      showToast('▶ Run запущено! Спостерігай за польотом метеорита.', 'warn');
+    }
+  } else {
+    // Detonator Play
+    rebuildActiveScene();
+    playerPos.set(0, 0, 16);
+    playerYaw = Math.PI;
+    camYaw = 0;
+    playerGroup.visible = true;
+    detDefeated = 0;
+    detTotal = detZombies.length;
+    detCooldown = false;
+    showToast('▶ Play запущено! Тікай на WASD + Пробіл і тисни кнопку детонатора!', 'ok');
+  }
+
+  renderAllUI();
+  if (!fromRemote) sendStudentSync();
+}
+
+function stopSimulation() {
+  playSfx('click');
+  setSimMode('edit', false);
+}
+
+function restartSimulation() {
+  const prev = state.simMode === 'run' ? 'run' : 'play';
+  setSimMode('edit', true);
+  setSimMode(prev, false);
+}
+
+function showOutcome(isDanger, title, desc) {
+  const card = document.getElementById('outcomeCard');
+  card.classList.toggle('danger', isDanger);
+  document.getElementById('outcomeTitle').textContent = title;
+  document.getElementById('outcomeDesc').textContent = desc;
+  document.getElementById('outcomeBanner').classList.add('visible');
+}
+
+function triggerSpaceRescue() {
+  if (state.simMode !== 'play' || state.scenario !== 'space') return;
+  if (!state.space.scriptSaved) {
+    showToast('Кнопка ще не запрограмована! Натисни Stop і додай Script до SaveButton.', 'warn');
+    return;
+  }
+  executeSpaceRescue(false);
+}
+
+function executeSpaceRescue(fromRemote) {
+  if (meteorDestroyed || earthDestroyed) return;
+  playSfx('prompt');
+  meteorDestroyed = true;
+  meteorActive = false;
+  document.getElementById('meteorHud').classList.remove('visible');
+  document.getElementById('proximityPrompt').classList.remove('visible');
+
+  const boomPos = meteorGroup ? meteorGroup.position.clone() : new THREE.Vector3(-12, 16, -38);
+  if (meteorGroup) meteorGroup.visible = false;
+  spawnExplosion(boomPos, 1.8);
+  setTimeout(() => playSfx('victory'), 350);
+
+  if (!fromRemote && !isMikMode) sendPeer({ type: 'spaceRescue' });
+
+  setTimeout(() => {
+    if (state.simMode === 'play') {
+      showOutcome(
+        false,
+        '🌍 ПЛАНЕТУ ВРЯТОВАНО!',
+        'Метеорит знищено в космосі! Земля та твоя космічна станція залишились цілими. Ти справжній розробник у Roblox!'
+      );
+    }
+  }, 750);
+}
+
+function executeDetonatorBoom(fromRemote) {
+  if (!state.detonator.partAdded) {
+    showToast('Спочатку додай блок Part!', 'warn');
+    return;
+  }
+  const center = new THREE.Vector3(0, 1.4, 0);
+  spawnExplosion(center, 1.35);
+
+  let hits = 0;
+  detZombies.forEach(z => {
+    if (!z.alive) return;
+    if (z.group.position.distanceTo(center) <= 13.5) {
+      z.alive = false; z.flying = true;
+      const dir = z.group.position.clone().sub(center).normalize();
+      z.vel.set(dir.x * 16, 15, dir.z * 16);
+      z.rot.set(8, 9, 7);
+      detDefeated++; hits++;
+    }
+  });
+
+  renderViewportHud();
+  if (!fromRemote && !isMikMode) sendPeer({ type: 'detBoom' });
+
+  if (hits > 0) {
+    showToast(`💥 БУМ! Знешкоджено зомбі: +${hits}!`, 'ok');
+    if (detTotal > 0 && detDefeated >= detTotal) {
+      setTimeout(() => {
+        playSfx('victory');
+        if (state.simMode === 'play') {
+          showOutcome(false, '🏆 Перемога!', 'Ти врятувався від усіх зомбі за допомогою свого детонатора!');
+        }
+      }, 800);
+    }
+  } else {
+    showToast('💥 БУМ! Підведи зомбі ближче до блоку-детонатора!', 'warn');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7. STUDIO ACTIONS (SPACE STATION & DETONATOR)
+═══════════════════════════════════════════════════════════════ */
+function switchTab(tab) {
+  playSfx('click');
+  state.activeTab = tab;
+  ['Model', 'Test', 'Toolbox'].forEach(t => {
+    document.getElementById('tab' + t).classList.toggle('active', t === tab);
+  });
+  renderRibbonTools();
+}
+
+function switchScenario(sc) {
+  if (sc === state.scenario) return;
+  playSfx('click');
+  applyScenarioSwitch(sc, false);
+}
+
+function applyScenarioSwitch(sc, fromRemote) {
+  state.scenario = sc;
+  state.step = 0;
+  state.selectedId = null;
+  state.simMode = 'edit';
+  playerGroup.visible = false;
+  document.getElementById('outcomeBanner').classList.remove('visible');
+  document.getElementById('meteorHud').classList.remove('visible');
+  resetCamera();
+  rebuildActiveScene();
+  renderAllUI();
+  saveToStorage();
+  if (!fromRemote && isMikMode) {
+    sendPeer({ type: 'mikSync', scenario: state.scenario, step: state.step });
+  }
+}
+
+// Space Actions
+function spaceAction(act, arg) {
+  if (state.simMode !== 'edit') return;
+  playSfx('click');
+  const s = state.space;
+
+  if (act === 'wallBase') {
+    s.wallBase = true; state.selectedId = 'wallBase';
+    showToast('🧱 Основу першої стіни (Part) додано!', 'ok');
+  } else if (act === 'wallWedge') {
+    s.wallBase = true; s.wallWedge = true; state.selectedId = 'window';
+    showToast('📐 Кути Wedge та прозоре вікно додано! Налаштуй вікно в Properties.', 'ok');
+  } else if (act === 'groupWall') {
+    if (!s.wallBase) { showToast('Спочатку додай деталі стіни!', 'warn'); return; }
+    s.wallGrouped = true; state.selectedId = 'wallGroup';
+    showToast('📦 Стіну згруповано в модель Wall1!', 'ok');
+  } else if (act === 'dupWalls') {
+    if (!s.wallGrouped) { showToast('Спочатку згрупуй першу стіну (Group Wall1)!', 'warn'); return; }
+    s.roomDuplicated = true;
+    showToast('📑 Стіну продубльовано ×3 — кімната станції готова!', 'ok');
+  } else if (act === 'roof') {
+    s.roofAdded = true;
+    showToast('🏠 Металевий дах станції додано!', 'ok');
+  } else if (act === 'monitor') {
+    s.monitorAdded = true; state.selectedId = 'monitor';
+    showToast('🖥️ Монітор додано! Натисни «+ Decal» біля Monitor в Explorer.', 'ok');
+  } else if (act === 'toolboxMonitor') {
+    s.monitorAdded = true; s.decalAdded = true; s.decalTexture = arg || 'radar';
+    state.selectedId = 'decal';
+    showToast('🖥️ Готовий монітор із Toolbox додано (без зайвих скриптів)!', 'ok');
+  } else if (act === 'addDecal') {
+    s.monitorAdded = true; s.decalAdded = true; state.selectedId = 'decal';
+    showToast('🖼️ Decal додано до монітора! Обери текстуру в Properties.', 'ok');
+  } else if (act === 'button') {
+    s.buttonAdded = true; state.selectedId = 'saveButton';
+    showToast('🔴 Кнопку SaveButton додано всередині станції!', 'ok');
+  } else if (act === 'addPrompt') {
+    s.buttonAdded = true; s.promptAdded = true; state.selectedId = 'prompt';
+    showToast('⚡ ProximityPrompt додано до SaveButton!', 'ok');
+  } else if (act === 'openScript') {
+    if (!s.buttonAdded) { showToast('Спочатку додай кнопку SaveButton!', 'warn'); return; }
+    s.scriptAdded = true; state.selectedId = 'spaceScript';
+    openScriptModal();
+    return;
+  }
+
+  rebuildActiveScene();
+  renderAllUI();
+  sendStudentSync();
+}
+
+// Detonator Actions
+function detAction(act) {
+  if (state.simMode !== 'edit') return;
+  playSfx('click');
+  const d = state.detonator;
+
+  if (act === 'part') {
+    d.partAdded = true; state.selectedId = 'detPart';
+    showToast('🧱 Блок Part створено! Зміни колір і матеріал у Properties.', 'ok');
+  } else if (act === 'ui') {
+    d.uiAdded = true; state.selectedId = 'detBtn';
+    showToast('🔘 ScreenGUI → TextButton додано! Перетягни кнопку й перейменуй.', 'ok');
+  } else if (act === 'script') {
+    if (!d.uiAdded) { showToast('Спочатку додай кнопку TextButton!', 'warn'); return; }
+    d.scriptAdded = true; state.selectedId = 'detScript';
+    openScriptModal();
+    return;
+  } else if (act === 'zombie') {
+    if (d.zombies.length >= 8) { showToast('Максимум 8 зомбі! Тисни ▶ Play!', 'warn'); return; }
+    const a = d.zombies.length * 1.15 + 0.4;
+    const r = 14 + (d.zombies.length % 3) * 4;
+    d.zombies.push({ id: 'z-' + (d.zombies.length + 1), x: Math.round(Math.cos(a) * r), z: Math.round(Math.sin(a) * r) });
+    showToast(`🧟 Зомбі #${d.zombies.length} додано на карту!`, 'ok');
+  }
+
+  rebuildActiveScene();
+  renderAllUI();
+  sendStudentSync();
+}
+
+/* ═══ LUA SCRIPT MODAL ═══ */
+function openScriptModal() {
+  clearAllKeys();
+  const isSpace = state.scenario === 'space';
+  document.getElementById('scriptModalTitle').textContent = isSpace
+    ? '📜 Script (SaveButton) — Редактор Lua'
+    : '📜 LocalScript (TextButton) — Редактор Lua';
+  document.getElementById('luaCodeInput').value = isSpace
+    ? (state.space.scriptCode || '')
+    : (state.detonator.scriptCode || '');
+  document.getElementById('luaExplainBox').innerHTML = isSpace
+    ? `<strong>💡 Як працює скрипт порятунку:</strong><br>
+       • <code>TweenService:Create(meteorit, ...)</code> — плавний політ метеорита до Землі.<br>
+       • <code>prompt.Triggered:Connect(...)</code> — спрацьовує, коли гравець тисне <b>E</b> біля кнопки.<br>
+       • <code>tween:Cancel()</code> + <code>Instance.new("Explosion")</code> + <code>meteorit:Destroy()</code> — зупиняє і знищує <b>лише метеорит</b>!`
+    : `<strong>💡 Як працює скрипт детонатора:</strong><br>
+       • <code>Instance.new("Explosion")</code> — створює вибух у позиції <code>Workspace.Part.Position</code>.<br>
+       • <code>script.Parent.Activated:Connect(boom)</code> — підключає вибух до натискання твоєї кнопки.`;
+  updateLuaLines();
+  document.getElementById('scriptModal').classList.add('visible');
+}
+
+function closeScriptModal() {
+  document.getElementById('scriptModal').classList.remove('visible');
+  clearAllKeys();
+}
+
+function insertPresetLua() {
+  playSfx('click');
+  document.getElementById('luaCodeInput').value = state.scenario === 'space' ? SPACE_LUA : DETONATOR_LUA;
+  updateLuaLines();
+  showToast('Готовий Lua-код вставлено! Натисни «💾 Зберегти скрипт».', 'ok');
+}
+
+function updateLuaLines() {
+  const n = Math.max(10, document.getElementById('luaCodeInput').value.split('\n').length);
+  document.getElementById('luaLineNums').innerHTML = Array.from({ length: n }, (_, i) => i + 1).join('<br>');
+}
+
+function saveLuaScript() {
+  const code = document.getElementById('luaCodeInput').value.trim();
+  if (!code.includes('Explosion')) {
+    showToast('У коді не вистачає Instance.new("Explosion") — натисни «Вставити готовий скрипт»!', 'err');
+    return;
+  }
+  playSfx('prompt');
+  if (state.scenario === 'space') {
+    state.space.scriptCode = code;
+    state.space.scriptSaved = true;
+  } else {
+    state.detonator.scriptCode = code;
+    state.detonator.scriptSaved = true;
+  }
+  closeScriptModal();
+  renderAllUI();
+  sendStudentSync();
+  showToast('✅ Скрипт збережено! Можна тестувати у Test → ▶ Play!', 'ok');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   8. RENDERING UI (RIBBON, EXPLORER, PROPERTIES, MIK PANEL)
+═══════════════════════════════════════════════════════════════ */
+function renderAllUI() {
+  document.getElementById('topScenarioChip').textContent =
+    state.scenario === 'space' ? '🚀 Космічна станція' : '💣 Детонатор';
+  document.getElementById('scBtnSpace').classList.toggle('active', state.scenario === 'space');
+  document.getElementById('scBtnDet').classList.toggle('active', state.scenario === 'detonator');
+
+  renderRibbonTools();
+  renderExplorer();
+  renderProperties();
+  renderDetonatorOverlay();
+  renderViewportHud();
+  renderStepHint();
+  if (isMikMode) renderMikPanel();
+}
+
+function renderRibbonTools() {
+  const el = document.getElementById('ribbonTools');
+  const dis = state.simMode !== 'edit' ? 'disabled' : '';
+
+  if (state.activeTab === 'Test') {
+    const isSpace = state.scenario === 'space';
+    el.innerHTML = `
+      <div class="tools-group">
+        ${isSpace ? `<button class="tool-btn run-btn" onclick="setSimMode('run')" ${state.simMode==='run'?'disabled':''}>▶ Run (Фізика)</button>` : ''}
+        <button class="tool-btn play-btn" onclick="setSimMode('play')" ${state.simMode==='play'?'disabled':''}>▶ Play (Гравець)</button>
+        <button class="tool-btn stop-btn" onclick="stopSimulation()" ${state.simMode==='edit'?'disabled':''}>⏹ Stop</button>
+      </div>
+      <div style="color:var(--text-muted);font-size:11.5px;">
+        ${isSpace ? 'Run — перегляд зіткнення · Play — гра від імені персонажа' : 'Play — бігати від зомбі та підривати детонатор'}
+      </div>
+    `;
+    return;
+  }
+
+  if (state.activeTab === 'Toolbox') {
+    if (state.scenario === 'space') {
+      el.innerHTML = `
+        <div class="tools-group">
+          <button class="tool-btn" ${dis} onclick="spaceAction('toolboxMonitor','radar')">📡 Радар Землі</button>
+          <button class="tool-btn" ${dis} onclick="spaceAction('toolboxMonitor','alert')">⚠️ Екран Тривоги</button>
+          <button class="tool-btn" ${dis} onclick="spaceAction('toolboxMonitor','systems')">💻 Панель Систем</button>
+        </div>
+        <div style="color:#86efac;font-size:11.5px;">✅ Перевірені моделі без зайвих скриптів</div>
+      `;
+    } else {
+      el.innerHTML = `
+        <div class="tools-group">
+          <button class="tool-btn" ${dis} onclick="detAction('zombie')">🧟 Додати зомбі (${state.detonator.zombies.length}/8)</button>
+        </div>
+        <div style="color:var(--text-muted);font-size:11.5px;">Додай 3–5 зомбі на карту перед запуском Play</div>
+      `;
+    }
+    return;
+  }
+
+  // Model Tab
+  if (state.scenario === 'space') {
+    const s = state.space;
+    el.innerHTML = `
+      <div class="tools-group">
+        <button class="tool-btn ${s.wallBase?'done':''}" ${dis} onclick="spaceAction('wallBase')">🧱 Part (Стіна)</button>
+        <button class="tool-btn ${s.wallWedge?'done':''}" ${dis} onclick="spaceAction('wallWedge')">📐 Wedge (Кути)</button>
+        <button class="tool-btn ${s.wallGrouped?'done':''}" ${dis} onclick="spaceAction('groupWall')">📦 Group (Wall1)</button>
+        <button class="tool-btn ${s.roomDuplicated?'done':''}" ${dis} onclick="spaceAction('dupWalls')">📑 Дублювати ×3</button>
+        <button class="tool-btn ${s.roofAdded?'done':''}" ${dis} onclick="spaceAction('roof')">🏠 Дах (Part)</button>
+        <button class="tool-btn ${s.monitorAdded?'done':''}" ${dis} onclick="spaceAction('monitor')">🖥️ Монітор</button>
+        <button class="tool-btn ${s.buttonAdded?'done':''}" ${dis} onclick="spaceAction('button')">🔴 Кнопка (Part)</button>
+      </div>
+      <button class="tool-btn play-btn" onclick="setSimMode('play')" ${state.simMode==='play'?'disabled':''}>▶ Play</button>
+    `;
+  } else {
+    const d = state.detonator;
+    el.innerHTML = `
+      <div class="tools-group">
+        <button class="tool-btn ${d.partAdded?'done':''}" ${dis} onclick="detAction('part')">🧱 Part (Block)</button>
+        <button class="tool-btn ${d.uiAdded?'done':''}" ${dis} onclick="detAction('ui')">🖼️ UI (ScreenGUI → TextButton)</button>
+        <button class="tool-btn ${d.scriptSaved?'done':''}" ${dis} onclick="detAction('script')">📜 LocalScript</button>
+        <button class="tool-btn" ${dis} onclick="detAction('zombie')">🧟 + Зомбі (${d.zombies.length})</button>
+      </div>
+      <button class="tool-btn play-btn" onclick="setSimMode('play')" ${state.simMode==='play'?'disabled':''}>▶ Play</button>
+    `;
+  }
+}
+
+function renderExplorer() {
+  const el = document.getElementById('explorerBody');
+  const sel = (id) => state.selectedId === id ? 'selected' : '';
+
+  if (state.scenario === 'space') {
+    const s = state.space;
+    let html = `
+      <div class="tree-row"><span>🌐 Workspace</span></div>
+      <div class="tree-row tree-ind-1"><span>🌍 Earth</span></div>
+      <div class="tree-row tree-ind-1"><span>☄️ Meteor</span></div>
+      <div class="tree-row tree-ind-1"><span>🛰️ SpaceDeck</span></div>
+    `;
+    if (s.wallBase) {
+      if (s.wallGrouped) {
+        html += `<div class="tree-row tree-ind-1 ${sel('wallGroup')}" onclick="selectObj('wallGroup')"><span>📦 ${s.wallName}</span></div>`;
+        if (s.wallWedge) {
+          html += `<div class="tree-row tree-ind-2 ${sel('window')}" onclick="selectObj('window')"><span>🪟 Window (Part)</span></div>`;
+        }
+        if (s.roomDuplicated) {
+          html += `
+            <div class="tree-row tree-ind-1"><span>📦 Wall2</span></div>
+            <div class="tree-row tree-ind-1"><span>📦 Wall3</span></div>
+            <div class="tree-row tree-ind-1"><span>📦 Wall4</span></div>
+          `;
+        }
+      } else {
+        html += `<div class="tree-row tree-ind-1 ${sel('wallBase')}" onclick="selectObj('wallBase')"><span>🧱 Part (Base)</span></div>`;
+        if (s.wallWedge) {
+          html += `<div class="tree-row tree-ind-1"><span>📐 Wedge</span></div>`;
+          html += `<div class="tree-row tree-ind-1 ${sel('window')}" onclick="selectObj('window')"><span>🪟 Window (Part)</span></div>`;
+        }
+      }
+    }
+    if (s.roofAdded) {
+      html += `<div class="tree-row tree-ind-1"><span>🏠 Roof (Part)</span></div>`;
+    }
+    if (s.monitorAdded) {
+      html += `
+        <div class="tree-row tree-ind-1 ${sel('monitor')}" onclick="selectObj('monitor')">
+          <span>🖥️ Monitor</span>
+          ${!s.decalAdded ? `<button class="tree-add-btn" onclick="event.stopPropagation();spaceAction('addDecal')">+ Decal</button>` : ''}
+        </div>
+      `;
+      if (s.decalAdded) {
+        html += `<div class="tree-row tree-ind-2 ${sel('decal')}" onclick="selectObj('decal')"><span>🖼️ Decal</span></div>`;
+      }
+    }
+    if (s.buttonAdded) {
+      html += `
+        <div class="tree-row tree-ind-1 ${sel('saveButton')}" onclick="selectObj('saveButton')">
+          <span>🔴 SaveButton</span>
+          <span style="display:flex;gap:3px;">
+            ${!s.promptAdded ? `<button class="tree-add-btn" onclick="event.stopPropagation();spaceAction('addPrompt')">+ Prompt</button>` : ''}
+            <button class="tree-add-btn" onclick="event.stopPropagation();spaceAction('openScript')">+ Script</button>
+          </span>
+        </div>
+      `;
+      if (s.promptAdded) {
+        html += `<div class="tree-row tree-ind-2 ${sel('prompt')}" onclick="selectObj('prompt')"><span>⚡ ProximityPrompt</span></div>`;
+      }
+      if (s.scriptAdded) {
+        html += `<div class="tree-row tree-ind-2 ${sel('spaceScript')}" onclick="selectObj('spaceScript')" ondblclick="spaceAction('openScript')"><span>📜 Script ${s.scriptSaved?'✅':''}</span></div>`;
+      }
+    }
+    el.innerHTML = html;
+  } else {
+    const d = state.detonator;
+    let html = `
+      <div class="tree-row"><span>🌐 Workspace</span></div>
+      <div class="tree-row tree-ind-1"><span>⬜ Baseplate</span></div>
+    `;
+    if (d.partAdded) {
+      html += `<div class="tree-row tree-ind-1 ${sel('detPart')}" onclick="selectObj('detPart')"><span>🧱 Part</span></div>`;
+    }
+    d.zombies.forEach((z, i) => {
+      html += `<div class="tree-row tree-ind-1"><span>🧟 Zombie ${i + 1}</span></div>`;
+    });
+    html += `<div class="tree-row" style="margin-top:4px;"><span>🖥️ StarterGui</span></div>`;
+    if (d.uiAdded) {
+      html += `<div class="tree-row tree-ind-1"><span>📄 ScreenGui</span></div>`;
+      html += `
+        <div class="tree-row tree-ind-2 ${sel('detBtn')}" onclick="selectObj('detBtn')">
+          <span>🔘 TextButton</span>
+          <button class="tree-add-btn" onclick="event.stopPropagation();detAction('script')">+ Script</button>
+        </div>
+      `;
+    }
+    if (d.scriptAdded) {
+      html += `<div class="tree-row tree-ind-3 ${sel('detScript')}" onclick="selectObj('detScript')" ondblclick="detAction('script')"><span>📜 LocalScript ${d.scriptSaved?'✅':''}</span></div>`;
+    }
+    el.innerHTML = html;
+  }
+}
+
+function selectObj(id) {
+  state.selectedId = id;
+  renderExplorer();
+  renderProperties();
+}
+
+function renderProperties() {
+  const body = document.getElementById('propertiesBody');
+  const lbl = document.getElementById('propTargetLabel');
+  const s = state.space;
+  const d = state.detonator;
+
+  if (state.scenario === 'space') {
+    if (state.selectedId === 'window' && s.wallWedge) {
+      lbl.textContent = 'Window';
+      const sw = COLOR_SWATCHES.map(c => `<div class="color-swatch ${s.windowColor===c.hex?'active':''}" style="background:${c.hex}" title="${c.name}" onclick="setSpaceProp('windowColor','${c.hex}')"></div>`).join('');
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Color (Колір)</span></div><div class="color-grid">${sw}</div></div>
+        <div class="prop-group"><div class="prop-label"><span>Transparency</span><span>${s.windowTransparency}</span></div>
+          <input type="range" class="prop-range" min="0" max="1" step="0.1" value="${s.windowTransparency}" oninput="setSpaceProp('windowTransparency', Number(this.value))">
+        </div>
+        <div class="prop-group"><div class="prop-label"><span>Reflectance</span><span>${s.windowReflectance}</span></div>
+          <input type="range" class="prop-range" min="0" max="1" step="0.1" value="${s.windowReflectance}" oninput="setSpaceProp('windowReflectance', Number(this.value))">
+        </div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'wallGroup' && s.wallGrouped) {
+      lbl.textContent = s.wallName;
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Name (Назва моделі)</span></div>
+          <input type="text" class="prop-input" value="${s.wallName}" oninput="setSpaceProp('wallName', this.value || 'Wall1')">
+        </div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'decal' && s.decalAdded) {
+      lbl.textContent = 'Decal';
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Texture (Зображення екрана)</span></div>
+          <select class="prop-select" onchange="setSpaceProp('decalTexture', this.value)">
+            <option value="radar" ${s.decalTexture==='radar'?'selected':''}>📡 Радар Землі</option>
+            <option value="alert" ${s.decalTexture==='alert'?'selected':''}>⚠️ Тривога: Метеорит</option>
+            <option value="systems" ${s.decalTexture==='systems'?'selected':''}>💻 Системи станції</option>
+          </select>
+        </div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'saveButton' && s.buttonAdded) {
+      lbl.textContent = 'SaveButton';
+      const sw = COLOR_SWATCHES.map(c => `<div class="color-swatch ${s.buttonColor===c.hex?'active':''}" style="background:${c.hex}" onclick="setSpaceProp('buttonColor','${c.hex}')"></div>`).join('');
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Color (Колір кнопки)</span></div><div class="color-grid">${sw}</div></div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'prompt' && s.promptAdded) {
+      lbl.textContent = 'ProximityPrompt';
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>ActionText</span></div>
+          <input type="text" class="prop-input" value="${s.promptAction}" oninput="setSpaceProp('promptAction', this.value)">
+        </div>
+        <div class="prop-group"><div class="prop-label"><span>ObjectText</span></div>
+          <input type="text" class="prop-input" value="${s.promptObject}" oninput="setSpaceProp('promptObject', this.value)">
+        </div>
+        <div class="prop-group"><div class="prop-label"><span>KeyboardKeyCode</span></div>
+          <select class="prop-select" onchange="setSpaceProp('promptKey', this.value)">
+            <option value="E" ${s.promptKey==='E'?'selected':''}>E</option>
+            <option value="F" ${s.promptKey==='F'?'selected':''}>F</option>
+            <option value="R" ${s.promptKey==='R'?'selected':''}>R</option>
+          </select>
+        </div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'spaceScript' && s.scriptAdded) {
+      lbl.textContent = 'Script';
+      body.innerHTML = `<button class="btn-primary" style="width:100%;" onclick="spaceAction('openScript')">✏️ Відкрити редактор Lua</button>`;
+      return;
+    }
+  } else {
+    if (state.selectedId === 'detPart' && d.partAdded) {
+      lbl.textContent = 'Part';
+      const sw = COLOR_SWATCHES.map(c => `<div class="color-swatch ${d.partColor===c.hex?'active':''}" style="background:${c.hex}" onclick="setDetProp('partColor','${c.hex}')"></div>`).join('');
+      const mats = ['Plastic','Neon','Metal','DiamondPlate','Brick'].map(m => `<option value="${m}" ${d.partMaterial===m?'selected':''}>${m}</option>`).join('');
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Color</span></div><div class="color-grid">${sw}</div></div>
+        <div class="prop-group"><div class="prop-label"><span>Material</span></div><select class="prop-select" onchange="setDetProp('partMaterial', this.value)">${mats}</select></div>
+        <div class="prop-group"><div class="prop-label"><span>Size</span><span>${d.partSize}</span></div><input type="range" class="prop-range" min="2" max="8" step="0.5" value="${d.partSize}" oninput="setDetProp('partSize', Number(this.value))"></div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'detBtn' && d.uiAdded) {
+      lbl.textContent = 'TextButton';
+      const sw = COLOR_SWATCHES.map(c => `<div class="color-swatch ${d.uiColor===c.hex?'active':''}" style="background:${c.hex}" onclick="setDetProp('uiColor','${c.hex}')"></div>`).join('');
+      body.innerHTML = `
+        <div class="prop-group"><div class="prop-label"><span>Text (Напис)</span></div><input type="text" class="prop-input" value="${d.uiText}" oninput="setDetProp('uiText', this.value)"></div>
+        <div class="prop-group"><div class="prop-label"><span>BackgroundColor3</span></div><div class="color-grid">${sw}</div></div>
+      `;
+      return;
+    }
+    if (state.selectedId === 'detScript' && d.scriptAdded) {
+      lbl.textContent = 'LocalScript';
+      body.innerHTML = `<button class="btn-primary" style="width:100%;" onclick="detAction('script')">✏️ Відкрити редактор Lua</button>`;
+      return;
+    }
+  }
+
+  lbl.textContent = '—';
+  body.innerHTML = `<div style="color:var(--text-muted);font-size:12px;line-height:1.5;padding:6px;">Обери об'єкт в <b>Explorer</b>, щоб змінити його властивості.</div>`;
+}
+
+function setSpaceProp(k, v) {
+  state.space[k] = v;
+  if (k === 'promptAction') document.getElementById('promptActLabel').textContent = v || 'Активувати захист';
+  if (k === 'promptObject') document.getElementById('promptObjLabel').textContent = v || 'Панель керування';
+  if (k === 'promptKey') document.getElementById('promptKeyChar').textContent = v || 'E';
+  rebuildActiveScene();
+  if (k !== 'wallName' && k !== 'promptAction' && k !== 'promptObject') renderProperties();
+  else renderExplorer();
+  sendStudentSync();
+}
+
+function setDetProp(k, v) {
+  state.detonator[k] = v;
+  rebuildActiveScene();
+  renderDetonatorOverlay();
+  if (k !== 'uiText') renderProperties();
+  sendStudentSync();
+}
+
+function renderDetonatorOverlay() {
+  const btn = document.getElementById('robloxUiBtn');
+  const show = state.scenario === 'detonator' && state.detonator.uiAdded;
+  btn.classList.toggle('visible', show);
+  btn.classList.toggle('play-mode', state.simMode === 'play');
+  btn.classList.toggle('selected-ui', state.simMode === 'edit' && state.selectedId === 'detBtn');
+  btn.textContent = state.detonator.uiText || 'TextButton';
+  btn.style.background = state.detonator.uiColor || '#ef4444';
+  btn.style.left = state.detonator.uiLeft + 'px';
+  btn.style.top = state.detonator.uiTop + 'px';
+}
+
+function renderViewportHud() {
+  const hud = document.getElementById('viewportHud');
+  if (state.simMode === 'play') {
+    const extra = state.scenario === 'detonator'
+      ? `<div class="hud-pill">💥 Знешкоджено зомбі: ${detDefeated} / ${detTotal}</div>`
+      : `<div class="hud-pill">🛰️ Підійди до червоної кнопки й натисни <span class="kbd">${state.space.promptKey}</span></div>`;
+    hud.innerHTML = `
+      ${extra}
+      <div class="hud-pill">Керування: <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> рух · <span class="kbd">Пробіл</span> стрибок</div>
+    `;
+  } else {
+    hud.innerHTML = `<div class="hud-pill" style="opacity:.8;">🖱️ Затисни мишку на фоні — обертати камеру · Колесо — зум</div>`;
+  }
+}
+
+function renderStepHint() {
+  const steps = SCENARIO_STEPS[state.scenario];
+  const s = steps[state.step] || steps[0];
+  document.getElementById('hintBadge').textContent = `Крок ${state.step + 1} / ${steps.length}`;
+  document.getElementById('hintText').textContent = s.hint;
+}
+
+function renderMikPanel() {
+  const steps = SCENARIO_STEPS[state.scenario];
+  const s = steps[state.step] || steps[0];
+  document.getElementById('mikPinBadge').textContent = `PIN: ${getCurrentPin()}`;
+
+  const list = s.steps.map(x => `<li>${x}</li>`).join('');
+  const parents = s.parentsNote
+    ? `<div class="mik-parents"><strong>👨‍👩‍👧 Що сказати батькам:</strong><br>${s.parentsNote}</div>`
+    : '';
+
+  document.getElementById('mikBody').innerHTML = `
+    <div class="mik-step-title">${s.title}</div>
+    <div class="mik-quote">${s.quote}</div>
+    <div class="mik-steps-box"><strong>Інструкція:</strong><ol>${list}</ol></div>
+    <div class="mik-watch"><strong>👀 На що звернути увагу:</strong> ${s.watch}</div>
+    ${parents}
+  `;
+  document.getElementById('mikPrevBtn').disabled = state.step === 0;
+  document.getElementById('mikNextBtn').disabled = state.step >= steps.length - 1;
+}
+
+function mikChangeStep(delta) {
+  playSfx('click');
+  const max = SCENARIO_STEPS[state.scenario].length - 1;
+  state.step = Math.max(0, Math.min(max, state.step + delta));
+  renderStepHint();
+  renderMikPanel();
+  sendPeer({ type: 'mikSync', scenario: state.scenario, step: state.step });
+}
+
+/* ═══ DETONATOR BUTTON DRAG & CLICK ═══ */
+(function initDetButtonDrag() {
+  const btn = document.getElementById('robloxUiBtn');
+  const wrap = document.getElementById('viewportWrap');
+  let dragging = false, ox = 0, oy = 0;
+
+  btn.addEventListener('mousedown', (e) => {
+    if (state.simMode === 'play') {
+      if (detCooldown) return;
+      if (!state.detonator.scriptSaved) {
+        showToast('Кнопка ще не запрограмована! Натисни Stop і додай LocalScript.', 'warn');
+        return;
+      }
+      detCooldown = true;
+      btn.classList.add('cooldown');
+      executeDetonatorBoom(false);
+      setTimeout(() => { detCooldown = false; btn.classList.remove('cooldown'); }, 2200);
+      return;
+    }
+    e.stopPropagation();
+    state.selectedId = 'detBtn';
+    renderExplorer(); renderProperties(); renderDetonatorOverlay();
+    dragging = true;
+    const r = btn.getBoundingClientRect();
+    ox = e.clientX - r.left; oy = e.clientY - r.top;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging || state.simMode !== 'edit') return;
+    const wr = wrap.getBoundingClientRect();
+    state.detonator.uiLeft = Math.max(8, Math.min(wr.width - btn.offsetWidth - 8, Math.round(e.clientX - wr.left - ox)));
+    state.detonator.uiTop = Math.max(58, Math.min(wr.height - btn.offsetHeight - 8, Math.round(e.clientY - wr.top - oy)));
+    btn.style.left = state.detonator.uiLeft + 'px';
+    btn.style.top = state.detonator.uiTop + 'px';
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    sendStudentSync();
+  });
+})();
+
+/* ═══════════════════════════════════════════════════════════════
+   9. RESET, KEYBOARD GUARD, PIN GATE & BOOTSTRAP
+═══════════════════════════════════════════════════════════════ */
+function openResetModal() { document.getElementById('resetModal').classList.add('visible'); }
+function closeResetModal() { document.getElementById('resetModal').classList.remove('visible'); }
+
+function confirmResetScene() {
+  closeResetModal();
+  performSceneReset(false);
+  if (isMikMode) sendPeer({ type: 'mikReset' });
+}
+
+function performSceneReset(fromRemote) {
+  if (state.scenario === 'space') state.space = createDefaultSpaceState();
+  else state.detonator = createDefaultDetonatorState();
+  state.selectedId = null;
+  state.step = 0;
+  setSimMode('edit', true);
+  rebuildActiveScene();
+  renderAllUI();
+  saveToStorage();
+  if (!fromRemote) showToast('Сцену скинуто до початку!', 'ok');
+}
+
+function showToast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+function clearAllKeys() {
+  Object.keys(keysPressed).forEach(k => { keysPressed[k] = false; });
+}
+
+window.addEventListener('keydown', (e) => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.getElementById('scriptModal').classList.contains('visible')) {
+    clearAllKeys();
+    return;
+  }
+  keysPressed[e.code] = true;
+  if (state.simMode === 'play' && e.code === 'Space') e.preventDefault();
+
+  // Trigger ProximityPrompt with configured key (default E)
+  if (state.simMode === 'play' && state.scenario === 'space') {
+    const keyCode = 'Key' + (state.space.promptKey || 'E').toUpperCase();
+    if (e.code === keyCode && document.getElementById('proximityPrompt').classList.contains('visible')) {
+      triggerSpaceRescue();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => { keysPressed[e.code] = false; });
+window.addEventListener('blur', clearAllKeys);
+document.getElementById('luaCodeInput').addEventListener('input', updateLuaLines);
+
+function checkAccessGate() {
+  if (isMikMode) {
+    document.getElementById('mikPanel').classList.add('visible');
+    return true;
+  }
+  const p = urlParams.get('pin');
+  if (isValidPin(p)) return true;
+  document.getElementById('pinOverlay').classList.add('visible');
+  if (p) {
+    document.getElementById('pinDesc').textContent = 'Час цієї пробної сесії вичерпано. Введи новий 4-значний PIN-код від викладача.';
+  }
+  return false;
+}
+
+function submitPin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (isValidPin(val)) {
+    document.getElementById('pinOverlay').classList.remove('visible');
+    startApp();
+  } else {
+    document.getElementById('pinError').textContent = 'Невірний або прострочений PIN-код.';
+  }
+}
+
+function startApp() {
+  loadFromStorage();
+  resetCamera();
+  rebuildActiveScene();
+  renderAllUI();
+  initPeer();
+}
+
+window.onload = function () {
+  initThree();
+  animate();
+  if (checkAccessGate()) {
+    startApp();
+  }
+};
+</script>
+</body>
+</html>
